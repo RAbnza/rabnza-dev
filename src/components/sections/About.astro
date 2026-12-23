@@ -1,0 +1,65 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import LineDrawing from "@/components/ui/LineDrawing.astro";
+---
+
+<section
+  id="about"
+  class="scene about"
+  data-journey="about"
+  aria-labelledby="about-title"
+>
+  <div class="scene-stage">
+    <div class="about-world" data-about-world>
+      <svg class="line-overlay" aria-hidden="true">
+        <path class="line" data-connector></path>
+        <path class="line" data-connector></path>
+        <path class="line" data-connector></path>
+        <path class="line" data-connector></path>
+        <path class="line" data-connector></path>
+        <path class="line" data-connector></path>
+      </svg>
+      <div class="about-panel" data-panel>
+        <div class="about-words" data-words>
+          <h2 id="about-title">About me</h2>
+          <p class="about-statement">
+            I studied Computer Science at the Polytechnic University of the
+            Philippines and graduated cum laude.
+          </p>
+        </div>
+        <LineDrawing name="cap" />
+      </div>
+      <div class="about-panel about-panel-flip" data-panel>
+        <LineDrawing name="window" />
+        <div class="about-words" data-words>
+          <p class="about-statement">
+            Now I’m looking for my first professional role, with a focus on
+            full-stack work.
+          </p>
+          <p>
+            I like both sides of an app: the screen someone uses, and the logic
+            and data behind it.
+          </p>
+        </div>
+      </div>
+      <div class="about-panel about-panel-row" data-panel>
+        <div class="about-drawings">
+          <LineDrawing name="pencil" />
+          <LineDrawing name="controller" />
+          <LineDrawing name="headphones" />
+        </div>
+        <div class="about-words" data-words>
+          <p class="about-statement">
+            Away from code, I draw, play games, and listen to OPM.
+          </p>
+          <p>
+            A good playlist tends to follow me into whatever I’m making.
+            <a class="text-link" href="/resume/">
+              Read my résumé <Icon name="ArrowUpRight" size={16} />
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

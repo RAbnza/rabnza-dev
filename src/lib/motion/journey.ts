@@ -1,4 +1,4 @@
-﻿import { createTimeline } from "animejs";
+import { createTimeline } from "animejs";
 import { motionEasings } from "./config";
 
 /** Cached geometry, native scroll, one scheduler; each scene has its own rhythm. */
@@ -6,7 +6,7 @@ export function setupJourney(prepare = true) {
   type Scene = {
     element: HTMLElement;
     timeline: ReturnType<typeof createTimeline>;
-    range: "enter" | "travel" | "transition" | "exit";
+    range: "enter" | "travel" | "transition";
     start: number;
     distance: number;
     last: number;
@@ -35,47 +35,6 @@ export function setupJourney(prepare = true) {
     });
   };
   document.documentElement.dataset.journeyMotion = "true";
-  add("#home", "exit", (timeline, element) => {
-    timeline
-      .add(
-        element.querySelector(".opening-identity")!,
-        {
-          translateY: [0, mobile ? -18 : -64],
-          duration: 1000,
-        },
-        0,
-      )
-      .add(
-        element.querySelector(".lab-grid")!,
-        {
-          scale: [1, 1.08],
-          rotate: [0, 3],
-          opacity: [1, 0.3],
-          duration: 1000,
-        },
-        0,
-      );
-  });
-  add("#about", "travel", (timeline, element) => {
-    timeline.add(
-      element.querySelector("[data-thread-line]")!,
-      {
-        [mobile ? "scaleX" : "scaleY"]: [0, 1],
-        duration: 1000,
-      },
-      0,
-    );
-    element.querySelectorAll(".about-thread .mono").forEach((step, i) => {
-      timeline.add(
-        step,
-        {
-          color: ["#5e5e6b", "#6b469c"],
-          duration: 230,
-        },
-        i * 300,
-      );
-    });
-  });
   add(".capability", "enter", (timeline, element) => {
     timeline.add(
       element,
@@ -238,11 +197,7 @@ export function setupJourney(prepare = true) {
     maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
     // Sticky offsets depend on scroll position. Measure their normal flow once,
     // without changing sizing, then restore before the browser paints.
-    const sticky = [
-      ...document.querySelectorAll<HTMLElement>(
-        ".about-statement, .tech-heading",
-      ),
-    ]
+    const sticky = [...document.querySelectorAll<HTMLElement>(".tech-heading")]
       .filter((element) => getComputedStyle(element).position === "sticky")
       .map((element) => ({ element, position: element.style.position }));
     sticky.forEach(({ element }) => {
@@ -259,8 +214,7 @@ export function setupJourney(prepare = true) {
       const size = scene.element.offsetHeight;
       // Decorative journeys follow section travel; media establish at their
       // upper third so the composition is readable before it passes the header.
-      scene.start =
-        scene.range === "exit" ? top : top - header - available * 0.88;
+      scene.start = top - header - available * 0.88;
       const focus =
         header +
         available *
@@ -272,7 +226,7 @@ export function setupJourney(prepare = true) {
               size - available * 0.45,
             )
           : Math.min(size * 0.3, available * 0.32);
-      const end = scene.range === "exit" ? top + size : top + anchor - focus;
+      const end = top + anchor - focus;
       scene.distance = Math.max(1, Math.min(maxScroll, end) - scene.start);
       scene.last = -1;
     }

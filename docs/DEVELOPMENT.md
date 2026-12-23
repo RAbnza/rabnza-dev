@@ -25,7 +25,7 @@ npm run format:check
 npm test
 ```
 
-Playwright tests the **built `dist/` site**, automatically serving it on `127.0.0.1:4322`. The test configuration uses installed Microsoft Edge. On a machine without Edge, install Playwright Chromium (`npx playwright install chromium`) and remove `channel: "msedge"` in `playwright.config.ts`. Browser tests cover routes/images, 320–1920px reflow, startup and identity interaction, chapter motion and preferences, navigation, no-JS fallback, enlarged text, keyboard access, clipboard interaction, form validation and mocked delivery, and axe accessibility checks. No test sends real email.
+Playwright tests the **built `dist/` site**, automatically serving it on `127.0.0.1:4322`. The test configuration uses installed Microsoft Edge. On a machine without Edge, install Playwright Chromium (`npx playwright install chromium`) and remove `channel: "msedge"` in `playwright.config.ts`. Browser tests cover routes/images, 320–1920px reflow, the landing and About scenes, chapter motion and preferences, navigation, no-JS fallback, enlarged text, keyboard access, clipboard interaction, form validation and mocked delivery, and axe accessibility checks. No test sends real email.
 
 `npm run test:motion` runs motion-related journeys. `npm run test:performance` builds and runs repeatable throttled Chromium measurements and asset budgets. Reports and screenshots are written to ignored `artifacts/`, `test-results/`, and `playwright-report/` directories.
 
@@ -35,7 +35,7 @@ Playwright tests the **built `dist/` site**, automatically serving it on `127.0.
 - `src/data/`: profile, navigation, and evidence-linked capabilities.
 - `src/layouts/`: shared document and project layouts.
 - `src/components/`: header/footer, static UI, flagship narrative, and engineering detail.
-- `src/lib/motion/`: intro, identity interaction, scroll scenes, and persistent motion preferences.
+- `src/lib/motion/`: held scenes, scroll scenes, and persistent motion preferences.
 - `src/lib/contact.ts`: validated EmailJS submission with timeout and retry states.
 - `src/styles/`: finalized tokens and responsive editorial styles.
 - `src/assets/`: authentic project media optimized by Astro.

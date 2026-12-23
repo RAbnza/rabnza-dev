@@ -49,7 +49,8 @@ export function setupSite() {
       if (!disposed)
         disposeMotion = setupMotion(document.querySelector("[data-story]"));
     } catch {
-      document.documentElement.removeAttribute("data-intro");
+      document.documentElement.removeAttribute("data-scenes");
+      document.documentElement.removeAttribute("data-field");
       document.documentElement.removeAttribute("data-motion-boot");
     }
   };

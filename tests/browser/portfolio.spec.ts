@@ -15,13 +15,12 @@ const routes = [
   "/404/",
 ];
 
-test("every route renders, internal links resolve, and images load", async ({
-  page,
-}) => {
-  test.setTimeout(60000);
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  for (const route of routes) {
+for (const route of routes)
+  test(`${route} renders, internal links resolve, and images load`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
     const response = await page.goto(route);
     expect(response?.status()).toBe(route === "/404/" ? 404 : 200);
     await expect(page.locator("h1")).toHaveCount(1);
@@ -56,14 +55,11 @@ test("every route renders, internal links resolve, and images load", async ({
           .toBeTruthy();
       }
     }
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
 
-test("responsive routes fit narrow mobile through desktop", async ({
-  page,
-}) => {
-  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+for (const width of [320, 390, 768, 1024, 1440, 1920])
+  test(`responsive routes fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const route of [
       "/",
@@ -82,8 +78,7 @@ test("responsive routes fit narrow mobile through desktop", async ({
         dimensions.viewport + 1,
       );
     }
-  }
-});
+  });
 
 test("motion chapters support forward/reverse scrolling, anchors, and live preferences", async ({
   page,
@@ -156,35 +151,30 @@ test("static pages retain all content without JavaScript", async ({
   await page.goto("http://127.0.0.1:4322/");
   await expect(page.locator(".story-inline-media")).toHaveCount(4);
   await expect(page.locator(".story-inline-media").last()).toBeVisible();
-  await page.getByRole("link", { name: "View my résumé", exact: true }).click();
+  await page.getByRole("link", { name: "Read my résumé", exact: true }).click();
   await expect(page.locator("h1")).toContainText("Rendel Abainza");
   await context.close();
 });
 
-test("WCAG automated audit on all pages and narrow mobile", async ({
-  page,
-}) => {
-  test.setTimeout(60000);
-  for (const route of routes) {
+for (const [route, width] of [
+  ...routes.map((route) => [route, 1440] as const),
+  ["/", 320] as const,
+])
+  test(`WCAG automated audit of ${route} at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 740 : 900 });
     await page.goto(route);
-    const result = await new AxeBuilder({ page })
+    // The landing has finished building itself.
+    if (route === "/") await page.waitForTimeout(4500);
+    const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(
-      result.violations,
-      `${route}: ${JSON.stringify(result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })))}`,
+      violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
     ).toEqual([]);
-  }
-  await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto("/");
-  expect(
-    (
-      await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-        .analyze()
-    ).violations,
-  ).toEqual([]);
-});
+  });
 
 test("motion survives denied storage, live OS changes, and history restoration", async ({
   page,

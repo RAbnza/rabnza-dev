@@ -3,7 +3,8 @@ import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/ui/Icon.astro";
 import ProjectCard from "@/components/ui/ProjectCard.astro";
-import PersonalOpening from "@/components/sections/PersonalOpening.astro";
+import Intro from "@/components/sections/Intro.astro";
+import About from "@/components/sections/About.astro";
 import FlagshipStory from "@/components/sections/FlagshipStory.astro";
 import ContactForm from "@/components/sections/ContactForm.astro";
 import TechStack from "@/components/sections/TechStack.astro";
@@ -19,58 +20,8 @@ const supporting = (
 
 <BaseLayout>
   <main id="main-content">
-    <PersonalOpening />
-    <section
-      id="about"
-      class="section container-main about-grid journey-section"
-      data-journey="about"
-      aria-labelledby="about-title"
-    >
-      <div class="about-statement">
-        <p class="eyebrow" data-arrival="label">
-          01 / The person
-        </p>
-        <h2 id="about-title" data-arrival="title">
-          Curiosity first.
-          <br />
-          <span class="accent-text">Care in the details.</span>
-        </h2>
-        <div class="about-thread" aria-hidden="true">
-          <span data-thread-line></span>
-          <span class="mono">Observe</span>
-          <span class="mono">Understand</span>
-          <span class="mono">Build</span>
-        </div>
-      </div>
-      <div class="about-copy">
-        <p class="lead" data-arrival="body">
-          I’m Rendel Abainza, a Computer Science graduate from the Polytechnic
-          University of the Philippines.
-        </p>
-        <div class="about-notes">
-          <div class="about-note" data-arrival="body">
-            <h3>What I’m working toward</h3>
-            <p>
-              I’m looking for my first professional development role, with a
-              focus on full-stack work. I’m interested in both sides of an
-              application: the interface someone uses and the logic and data
-              behind it.
-            </p>
-          </div>
-          <div class="about-note" data-arrival="body">
-            <h3>What keeps me curious</h3>
-            <p>
-              Away from code, I enjoy drawing, gaming, and listening to OPM. A
-              little curiosity, a little iteration, and a good playlist tend to
-              follow me into whatever I’m making.
-            </p>
-          </div>
-        </div>
-        <a class="text-link about-resume" href="/resume/" data-arrival="action">
-          View my résumé <Icon name="ArrowUpRight" />
-        </a>
-      </div>
-    </section>
+    <Intro />
+    <About />
     <section
       id="capabilities"
       class="capabilities-section section journey-section"

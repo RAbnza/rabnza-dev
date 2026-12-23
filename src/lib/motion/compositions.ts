@@ -139,9 +139,7 @@ export function setupCompositions(
     const available = innerHeight - header;
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     const sticky = [
-      ...document.querySelectorAll<HTMLElement>(
-        ".about-statement, .story-stage",
-      ),
+      ...document.querySelectorAll<HTMLElement>(".story-stage"),
     ].map((element) => ({ element, position: element.style.position }));
     sticky.forEach(({ element }) => {
       element.style.position = "relative";
@@ -166,20 +164,14 @@ export function setupCompositions(
         band = enhanced ? 0.86 : 0.8;
       } else {
         const selector =
-          element.id === "about"
-            ? ".about-copy .lead"
-            : element.id === "capabilities"
-              ? ".capability-grid"
-              : element.id === "more-work"
-                ? ".project-grid"
-                : ".contact-copy > p:not(.eyebrow)";
+          element.id === "capabilities"
+            ? ".capability-grid"
+            : element.id === "more-work"
+              ? ".project-grid"
+              : ".contact-copy > p:not(.eyebrow)";
         anchor = element.querySelector<HTMLElement>(selector)!;
         depth =
-          element.id === "about" || element.id === "contact"
-            ? anchor.offsetHeight
-            : mobile
-              ? 70
-              : 140;
+          element.id === "contact" ? anchor.offsetHeight : mobile ? 70 : 140;
       }
       scene.start = Math.max(0, start);
       scene.end = Math.min(

@@ -1,5 +1,5 @@
 /* global document, window */
-import { chromium, expect } from "@playwright/test";
+import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import process from "node:process";
 
@@ -10,14 +10,9 @@ const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 const origin = process.env.REVIEW_URL ?? "http://127.0.0.1:4322";
 await page.goto(origin, { waitUntil: "domcontentloaded" });
-await expect(page.locator("html")).toHaveAttribute("data-intro", "playing");
-await page.waitForTimeout(1000);
-await page.screenshot({ path: "artifacts/cinematic/loader.png" });
-await expect(page.locator(".intro-scene")).toHaveCSS("opacity", "1");
-await page.waitForTimeout(950);
+await page.waitForTimeout(900);
 await page.screenshot({ path: "artifacts/cinematic/intro.png" });
-await expect(page.locator("[data-startup]")).not.toBeVisible();
-await page.waitForTimeout(1300);
+await page.waitForTimeout(2500);
 await page.screenshot({ path: "artifacts/cinematic/hero.png" });
 for (const width of [1440, 390, 320]) {
   await page.setViewportSize({ width, height: 900 });
@@ -25,7 +20,7 @@ for (const width of [1440, 390, 320]) {
     "about",
     "tech-stack",
     "work",
-    "track",
+    "debts",
     "more-work",
     "contact",
   ]) {

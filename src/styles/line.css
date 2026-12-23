@@ -1,0 +1,700 @@
+/* One drawn line: held scenes that scrolling plays. Everything also works as an
+   ordinary stacked page; [data-scenes] switches the held version on. */
+:root {
+  --violet-deep: #2a1650;
+  --violet-line: #6b469c;
+}
+.line {
+  fill: none;
+  stroke: var(--violet-line);
+  stroke-width: calc(4px * var(--line-scale, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line-fill {
+  fill: var(--lavender);
+  opacity: 0.55;
+}
+[data-turned] [data-line] {
+  transform: translateX(400px) scaleX(-1);
+}
+.line-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.line-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.scene {
+  position: relative;
+}
+html[data-scenes] .scene {
+  /* Links land on the first moment of the scene, not below the header. */
+  scroll-margin-top: calc(-1 * (var(--header-height) + 24px));
+}
+html[data-scenes] .scene-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+/* Landing */
+.site-header {
+  transition:
+    background 300ms,
+    border-color 300ms;
+}
+.landing {
+  --build: #1b0e35;
+  --build-line: #cdbcf7;
+  --tile: 60px;
+  margin-top: calc(-1 * var(--header-height));
+}
+html[data-scenes] .landing {
+  height: 250svh;
+}
+html[data-field="on"] .site-header {
+  background: transparent;
+  border-color: transparent;
+}
+html[data-field="on"] .reading-progress {
+  opacity: 0;
+}
+html[data-field="on"][data-scenes="on"]
+  .site-header
+  :is(.wordmark > span, nav a) {
+  /* Before the script runs the build covers the page, so start light. */
+  --at: var(--cut, 0px);
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    var(--violet-deep) var(--at),
+    #e6dcff var(--at)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+html[data-field="on"][data-scenes="on"] .wordmark > svg {
+  color: #e6dcff;
+}
+html[data-field="on"][data-scenes="on"] .wordmark > svg[data-over="finished"] {
+  color: var(--violet-deep);
+}
+.landing-screen {
+  position: relative;
+  transform-origin: 50% 45%;
+}
+html[data-scenes] .landing-screen {
+  height: 100%;
+}
+.landing-bezel {
+  position: absolute;
+  inset: -16px;
+  border-radius: 38px;
+  background: var(--violet-deep);
+  opacity: 0;
+}
+html:not([data-scenes]) .landing-bezel {
+  display: none;
+}
+.landing-field {
+  position: relative;
+  height: max(100svh, 34rem);
+  overflow: hidden;
+  background: var(--lavender);
+  color: var(--violet-deep);
+}
+html[data-scenes] .landing-field {
+  height: 100%;
+}
+.landing-layer {
+  position: absolute;
+  inset: 0;
+}
+.landing-tiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landing-finished {
+  /* The same squares without a script. */
+  background:
+    linear-gradient(rgb(255 255 255 / 0.28) 2px, transparent 2px) 0 0 / 100%
+      var(--tile),
+    linear-gradient(90deg, rgb(255 255 255 / 0.28) 2px, transparent 2px) 0 0 /
+      var(--tile) 100%;
+}
+html[data-scenes] .landing-finished {
+  background: none;
+}
+
+.landing-name {
+  position: absolute;
+  top: calc(var(--header-height) + 2svh);
+  left: 0;
+  right: 0;
+  font-size: min(28.5vw, 47svh);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  text-align: center;
+  white-space: nowrap;
+}
+.landing-name > span {
+  position: relative;
+  display: inline-block;
+}
+/* On wide screens the surname stays in the heading for screen readers; the
+   header shows the full name right above. */
+.landing-last:not(#_) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The outline the letters were built from, still showing at their edge. */
+.landing-finished .landing-name > span::before {
+  content: attr(data-echo) / "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  color: transparent;
+  -webkit-text-stroke: clamp(1.5px, 0.007em, 3px) #8f6bd6;
+  transform: translate(0.028em, 0.028em);
+}
+.landing-finished .landing-name {
+  isolation: isolate;
+}
+
+.landing-figure {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 67svh;
+  aspect-ratio: 1069 / 1451;
+  /* Half its width, a touch to the right. */
+  margin-left: -23.7svh;
+}
+.landing-portrait {
+  position: absolute;
+  inset: 0;
+}
+.landing-portrait :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.landing-finished .landing-portrait {
+  filter: drop-shadow(-0.9vw 0.5vw 0 rgb(74 42 128 / 0.42));
+}
+
+/* One line runs behind you and makes these on the way. */
+.piece {
+  position: absolute;
+  width: 45%;
+}
+.piece-left {
+  right: 89%;
+  top: 34%;
+}
+.piece-right {
+  left: 86%;
+  top: 36%;
+}
+.piece-wide {
+  display: none;
+}
+.landing-finished .line {
+  stroke: var(--violet-deep);
+  stroke-width: calc(5px * var(--line-scale, 1));
+}
+.landing-finished .line-fill {
+  fill: #fff;
+  opacity: 1;
+}
+.landing-finished .piece-right .line-fill {
+  fill: var(--pink-mist);
+}
+.landing-finished .piece .line-fill {
+  filter: drop-shadow(-14px 10px 0 rgb(74 42 128 / 0.3));
+}
+
+/* The unfinished build */
+.landing-build {
+  display: none;
+  background:
+    linear-gradient(rgb(205 188 247 / 0.1) 1px, transparent 1px) 0 0 / 100%
+      var(--tile),
+    linear-gradient(90deg, rgb(205 188 247 / 0.1) 1px, transparent 1px) 0 0 /
+      var(--tile) 100%,
+    var(--build);
+  color: var(--build-line);
+  clip-path: inset(0 0 0 var(--sweep, 0%));
+  pointer-events: none;
+  user-select: none;
+}
+html[data-scenes] .landing-build {
+  display: block;
+}
+.landing-build .landing-name > span {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--build-line);
+}
+.landing-build .line {
+  stroke: var(--build-line);
+  stroke-width: 2.6;
+  fill: var(--build);
+}
+.landing-build .piece .line {
+  stroke-width: calc(2.6px * var(--line-scale, 1));
+  fill: none;
+}
+.landing-build .line-overlay .line {
+  fill: none;
+}
+.landing-build .line-fill {
+  opacity: 0;
+}
+.tag {
+  position: absolute;
+  font: 500 13px/1.6 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--pink-mist);
+  white-space: pre;
+  -webkit-text-stroke: 0;
+}
+.piece .tag {
+  left: 40%;
+  top: 100%;
+}
+.piece-right .tag {
+  left: 112%;
+}
+.tag-name {
+  right: 4vw;
+  top: -6px;
+}
+.tag-source {
+  right: 4vw;
+  bottom: 7svh;
+  text-align: left;
+  color: var(--build-line);
+}
+.tag-source b {
+  font-weight: 500;
+  color: #a98bf0;
+}
+.tag-source em {
+  font-style: normal;
+  color: var(--pink-mist);
+}
+
+.landing-words {
+  position: absolute;
+  left: max(20px, calc((100% - var(--container-main)) / 2));
+  bottom: 7svh;
+  width: min(19.5vw, 17.5rem);
+}
+.landing-words p {
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
+  font-weight: 500;
+}
+.build-button {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  margin-top: 24px;
+  border-radius: 12px;
+  background: var(--violet-deep);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  isolation: isolate;
+}
+.build-button > span:first-child {
+  padding: 15px 20px;
+}
+.build-button-cell {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  margin: 4px;
+  border-radius: 9px;
+  background: var(--pink-mist);
+  color: var(--violet-deep);
+  overflow: hidden;
+}
+/* Its own outline, slightly out of place until you point at it. */
+.build-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 2px solid var(--violet-deep);
+  border-radius: 12px;
+  transform: translate(7px, 7px);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.build-button:is(:hover, :focus-visible)::before {
+  transform: none;
+}
+.build-button:active {
+  scale: 0.98;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.build-button:is(:hover, :focus-visible) svg {
+    animation: build-button-drop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes build-button-drop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(36px);
+  }
+  46% {
+    transform: translateY(-36px);
+  }
+}
+.landing-build .build-button {
+  background: none;
+  color: var(--build-line);
+  outline: 2px dashed var(--build-line);
+  outline-offset: -2px;
+}
+.landing-build .build-button::before {
+  display: none;
+}
+.landing-build .build-button-cell {
+  background: rgb(205 188 247 / 0.22);
+  color: var(--build-line);
+}
+.landing-build .build-button .tag {
+  left: 0;
+  top: calc(100% + 6px);
+}
+
+.landing-sweep {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--sweep, 0%);
+  width: 48px;
+  margin-left: -24px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+html[data-scenes] .landing-sweep {
+  display: block;
+}
+.landing-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0 22px;
+  background: var(--violet-line);
+}
+.landing-sweep span {
+  position: absolute;
+  top: 78%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--violet-deep);
+  box-shadow: 0 6px 20px rgb(27 14 53 / 0.35);
+  transform: translate(-50%, -50%);
+  transition: scale 180ms;
+}
+.landing-sweep svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing-sweep:is(:hover, [data-dragging]) span {
+  scale: 1.1;
+}
+.landing-sweep:focus-visible span {
+  outline: 3px solid var(--violet-line);
+  outline-offset: 3px;
+}
+
+/* Short laptop screens: keep the words below the line. */
+@media (max-height: 47rem) and (min-width: 48rem) {
+  .landing-words {
+    bottom: 5svh;
+  }
+  .landing-words p {
+    font-size: 1.0625rem;
+  }
+  .build-button {
+    margin-top: 14px;
+  }
+}
+
+/* Phones and upright tablets: name, then you, then the words, all centred. */
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  .landing {
+    --tile: 48px;
+  }
+  .landing-layer {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    padding: calc(var(--header-height) + 1.5svh) 20px max(22px, 3.5svh);
+  }
+  .landing-build {
+    display: none;
+  }
+  html[data-scenes] .landing-build {
+    display: grid;
+  }
+  .landing-name {
+    position: relative;
+    top: auto;
+    font-size: min(25vw, 13svh);
+  }
+  .landing-name > span,
+  .landing-last:not(#_) {
+    position: relative;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .landing-figure {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    height: calc(100% + 3svh);
+    max-width: 92vw;
+    margin: -1svh 0 0;
+  }
+  .landing-portrait {
+    -webkit-mask: linear-gradient(#000 82%, transparent);
+    mask: linear-gradient(#000 82%, transparent);
+  }
+  .landing-finished .landing-portrait {
+    filter: drop-shadow(-7px 4px 0 rgb(74 42 128 / 0.42));
+  }
+  .piece {
+    display: none;
+  }
+  /* One window behind you, centred, so the lean in the photo reads as a pose.
+     --window-top is where its top edge meets you: 0% hair, 21% top of the ears. */
+  .piece-wide {
+    --window-top: 25%;
+    --window-width: min(126%, 100vw);
+    display: block;
+    top: var(--window-top);
+    left: calc(50% - var(--window-width) / 2);
+    width: var(--window-width);
+    /* The drawing has this much air above the window. */
+    margin-top: calc(var(--window-width) * -0.125);
+  }
+  .landing-finished .piece-wide .line-fill {
+    filter: drop-shadow(-6px 5px 0 rgb(74 42 128 / 0.3));
+  }
+  /* The title bar */
+  .landing-finished .piece-wide .line:nth-child(4) {
+    fill: #cbb4f2;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(-n + 3) {
+    stroke-width: 6px;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(3) {
+    stroke: #7b4fc9;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(2) {
+    stroke: #cbb4f2;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(1) {
+    stroke: #e6bcd6;
+  }
+  .landing-finished .line {
+    stroke-width: calc(3.5px * var(--line-scale, 1));
+  }
+  .landing-words {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 25rem;
+    text-align: center;
+  }
+  .landing-words p {
+    text-wrap: balance;
+  }
+  .build-button {
+    margin-top: 16px;
+  }
+  .landing-sweep span {
+    top: 64%;
+  }
+  .tag {
+    font-size: 11px;
+  }
+  .tag-name {
+    right: 0;
+    top: -14px;
+  }
+  .tag-source,
+  .landing-build .build-button .tag,
+  .piece .tag {
+    display: none;
+  }
+}
+
+/* About: a camera moves across one large drawing. */
+.about {
+  background: var(--silver-canvas);
+}
+.about-world {
+  position: relative;
+}
+.about-panel {
+  position: relative;
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  width: min(100% - 40px, 72rem);
+  margin-inline: auto;
+  padding-block: 56px;
+}
+.about-panel h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  color: var(--violet-line);
+  margin-bottom: 20px;
+}
+.about-statement {
+  font-size: clamp(1.75rem, min(3.7vw, 6.6svh), 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.about-statement + p {
+  max-width: 44ch;
+  margin-top: 20px;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  color: var(--muted-light);
+}
+.about-statement + p .text-link {
+  margin-left: 8px;
+  font-size: inherit;
+  color: var(--violet-line);
+}
+.about-drawings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 3vw, 48px);
+}
+@media (min-width: 48rem) {
+  .about-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 6vw, 96px);
+  }
+  .about-panel-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(24px, 6svh, 64px);
+  }
+  .about-panel-row .about-words {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 48px;
+    align-items: end;
+  }
+  .about-panel-row .about-drawings {
+    max-width: calc(100svh * 1.35);
+  }
+}
+html[data-scenes] .about {
+  height: 520svh;
+}
+html[data-scenes] .about-world {
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+html[data-scenes] .about-panel {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  align-content: center;
+  padding: calc(var(--header-height) + 16px)
+    max(20px, calc((100% - var(--container-main)) / 2)) 32px;
+}
+html[data-scenes] .about-panel:nth-of-type(2) {
+  left: 100%;
+  top: 40%;
+}
+html[data-scenes] .about-panel:nth-of-type(3) {
+  left: 100%;
+  top: 150%;
+}
+@media (max-width: 47.99rem) {
+  html[data-scenes] .about {
+    height: 460svh;
+  }
+  /* Drawing above, words below, and the last panel beside the second so the
+     line never crosses the text. */
+  .about-panel .line-drawing {
+    width: min(100%, 46svh);
+  }
+  .about-panel > .line-drawing {
+    order: -1;
+  }
+  /* Two above, one below, so each drawing stays big enough to enjoy. */
+  .about-drawings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+  }
+  .about-drawings .line-drawing {
+    width: 100%;
+  }
+  .about-drawings .line-drawing:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 56%;
+  }
+  html[data-scenes] .about-panel:nth-of-type(3) {
+    left: 200%;
+    top: 80%;
+  }
+}
+@media print {
+  html[data-scenes] :is(.scene, .scene-stage, .about-world, .about-panel) {
+    position: relative;
+    inset: auto !important;
+    height: auto;
+    overflow: visible;
+    transform: none !important;
+  }
+  .about .line-overlay {
+    display: none;
+  }
+}

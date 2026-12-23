@@ -1,5 +1,5 @@
 import { animate } from "animejs";
-import { motionDurations, motionEasings, textDurations } from "./config";
+import { motionEasings, textDurations } from "./config";
 import { textTargets } from "./targets";
 
 type Pattern = keyof typeof textTargets;
@@ -37,28 +37,15 @@ export function setupTextReveals(seen: WeakSet<Element>, prepare: boolean) {
     if (seen.has(element)) return;
     seen.add(element);
     const mobile = matchMedia("(max-width: 47.99rem)").matches;
-    const opening = !!element.closest("#home");
     const parameters: Parameters<typeof animate>[1] = {
       opacity: [1, 1],
       clipPath: ["inset(0 0 100% 0)", "inset(0 0 0% 0)"],
       translateY: [mobile ? 6 : 10, 0],
-      duration: opening
-        ? motionDurations.reveal
-        : textDurations[pattern === "hero" ? "title" : pattern],
+      duration: textDurations[pattern],
       ease: motionEasings.reading,
       autoplay: false,
       onComplete: () => settle(element),
     };
-    if (pattern === "hero")
-      Object.assign(parameters, {
-        clipPath: [
-          "polygon(0 0, 100% 0, 100% 0, 0 18%)",
-          "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
-        ],
-        scale: [0.96, 1],
-        transformOrigin: "0% 50%",
-        duration: 1050,
-      });
     if (pattern === "title" || pattern === "support")
       Object.assign(parameters, {
         clipPath: [
@@ -81,12 +68,6 @@ export function setupTextReveals(seen: WeakSet<Element>, prepare: boolean) {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
-        if (
-          element.closest("#home") &&
-          document.documentElement.hasAttribute("data-intro") &&
-          document.documentElement.dataset.heroReady !== "true"
-        )
-          continue;
         play(records.get(element)!);
         observer.unobserve(element);
       }
@@ -99,27 +80,15 @@ export function setupTextReveals(seen: WeakSet<Element>, prepare: boolean) {
   records.forEach(({ element }) => {
     if (!seen.has(element)) observer.observe(element);
   });
-  const open = () =>
-    records.forEach((record) => {
-      if (
-        record.element.closest("#home") &&
-        record.element.getBoundingClientRect().top < innerHeight
-      ) {
-        play(record);
-        observer.unobserve(record.element);
-      }
-    });
   const focus = (event: FocusEvent) => {
     const target = event.target as HTMLElement;
     records.forEach(({ element }) => {
       if (element.contains(target) || target.contains(element)) settle(element);
     });
   };
-  document.addEventListener("portfolio:hero-ready", open);
   document.addEventListener("focusin", focus);
   return () => {
     observer.disconnect();
-    document.removeEventListener("portfolio:hero-ready", open);
     document.removeEventListener("focusin", focus);
     records.forEach(({ element }) => {
       running.get(element)?.cancel();

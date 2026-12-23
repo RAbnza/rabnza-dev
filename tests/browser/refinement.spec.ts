@@ -1,107 +1,19 @@
 import { test, expect } from "@playwright/test";
 
-test("motion opening hands off once and does not replay across breakpoints", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    const counts: Record<string, number> = {};
-    Object.assign(window, { motionStarts: counts });
-    const travel: number[] = [];
-    Object.assign(window, { introTravel: travel });
-    document.addEventListener("portfolio:hero-ready", () => {
-      Object.assign(window, {
-        heroReleasedDuringOpening:
-          document.documentElement.dataset.intro === "playing",
-      });
-    });
-    const start = performance.now();
-    const sample = () => {
-      const phrase = document.querySelector("[data-intro-phrase]");
-      const scene = document.querySelector(".intro-scene");
-      if (
-        phrase &&
-        scene &&
-        Number(getComputedStyle(scene).opacity) > 0.05 &&
-        document.documentElement.hasAttribute("data-intro")
-      )
-        travel.push(new DOMMatrix(getComputedStyle(phrase).transform).m42);
-      if (performance.now() - start < 6500) requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
-    new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        const element = mutation.target as HTMLElement;
-        if (
-          mutation.attributeName === "data-text-state" &&
-          element.dataset.textState === "running"
-        )
-          counts[element.id || element.className] =
-            (counts[element.id || element.className] || 0) + 1;
-      }
-    }).observe(document, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-text-state"],
-    });
-  });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("html")).toHaveAttribute("data-intro", "playing");
-  await expect(page.locator("#hero-title")).toHaveCSS("visibility", "hidden");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.locator("#hero-title")).toHaveAttribute(
-    "data-text-state",
-    "running",
-  );
-  expect(
-    await page.evaluate(
-      () =>
-        (window as unknown as { heroReleasedDuringOpening: boolean })
-          .heroReleasedDuringOpening,
-    ),
-  ).toBe(true);
-  await expect(page.locator("#hero-title")).toHaveAttribute(
-    "data-text-state",
-    "settled",
-  );
-  await expect(page.locator("[data-startup]")).not.toBeVisible();
-  const travel = await page.evaluate(
-    () => (window as unknown as { introTravel: number[] }).introTravel,
-  );
-  expect(travel.length).toBeGreaterThan(10);
-  for (let index = 1; index < travel.length; index++)
-    expect(travel[index]! - travel[index - 1]!).toBeLessThan(1);
-  for (const width of [767, 768, 1023, 1024, 390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expect(page.locator("#hero-title")).toHaveAttribute(
-      "data-text-state",
-      "settled",
-    );
-  }
-  expect(
-    await page.evaluate(
-      () =>
-        (window as unknown as { motionStarts: Record<string, number> })
-          .motionStarts["hero-title"],
-    ),
-  ).toBe(1);
-});
-
-test("native typography keeps its markup, wrapping and height after entrances", async ({
-  browser,
-  page,
-}) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const staticPage = await context.newPage();
-  const selectors = [
-    "#hero-title",
-    ".opening-tagline",
-    "#about-title",
-    "#capabilities-title",
-    ".about-copy .lead",
-    "#contact-title",
-  ];
-  for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 768, 1440])
+  test(`native typography keeps its markup, wrapping and height at ${width}px`, async ({
+    browser,
+    page,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const staticPage = await context.newPage();
+    const selectors = [
+      "#about-title",
+      "#capabilities-title",
+      "[data-panel]:first-of-type .about-statement",
+      "#tech-title",
+      "#contact-title",
+    ];
     await page.setViewportSize({ width, height: 900 });
     await staticPage.setViewportSize({ width, height: 900 });
     await Promise.all([
@@ -127,11 +39,10 @@ test("native typography keeps its markup, wrapping and height after entrances", 
       expect(animated, `${selector} at ${width}`).toEqual(natural);
     }
     await expect(page.locator(".text-word, .text-mask")).toHaveCount(0);
-  }
-  await context.close();
-});
+    await context.close();
+  });
 
-test("mobile viewport stays at scale one throughout scrolling and identity interaction", async ({
+test("mobile viewport stays at scale one throughout scrolling", async ({
   browser,
 }) => {
   test.setTimeout(60000);
@@ -178,12 +89,6 @@ test("mobile viewport stays at scale one throughout scrolling and identity inter
       expect(dimensions.inner).toBe(width);
       expect(dimensions.scale).toBe(1);
     }
-    for (const name of ["Logic", "Data", "Interface"]) {
-      await page.getByRole("button", { name, exact: true }).click();
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(width + 1);
-    }
   }
   await context.close();
 });
@@ -222,7 +127,8 @@ test("text stays settled on reentry and responsive rebuilds do not accumulate ob
     };
   });
   await page.goto("/#about");
-  const paragraph = page.locator(".about-copy .lead");
+  const paragraph = page.locator(".tech-heading > p:not(.eyebrow)").first();
+  await paragraph.scrollIntoViewIfNeeded();
   await expect(paragraph).toHaveAttribute("data-text-state", "settled");
   const baseline = await page.evaluate(
     () =>

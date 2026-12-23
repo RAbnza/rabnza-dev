@@ -1,5 +1,5 @@
 import { observeMotionPreference, shouldReduceMotion } from "./preferences";
-import { setupOpening } from "./opening";
+import { scenesQuery, setupScenes } from "./scenes";
 import { setupJourney } from "./journey";
 import { setupTextReveals } from "./text";
 import { setupCompositions } from "./compositions";
@@ -14,11 +14,25 @@ export function setupMotion(root: HTMLElement | null) {
   let stopText = () => {};
   let disposeScene = () => {};
   let disposed = false;
+  // The landing draws itself once; responsive rebuilds show the finished line.
+  let entrance = !window.location.hash && window.scrollY < 50;
+  // After a very late load the plain page may already be being read. Switching to
+  // held scenes would change its height, so leave it until motion is next rebuilt.
+  let held =
+    document.documentElement.dataset.scenes === "on" ||
+    shouldReduceMotion() ||
+    window.scrollY < 50;
   const query = window.matchMedia("(min-width: 64rem) and (min-height: 45rem)");
+  const tallQuery = window.matchMedia(scenesQuery);
   const mobileQuery = window.matchMedia("(max-width: 47.99rem)");
   const rebuild = () => {
     disposeScene();
     if (disposed || shouldReduceMotion()) return;
+    const stopScenes =
+      tallQuery.matches && held ? setupScenes(prepare && entrance) : () => {};
+    if (!tallQuery.matches) delete document.documentElement.dataset.scenes;
+    entrance = false;
+    held = true;
     const stopStory = root && query.matches ? setupStory(root) : () => {};
     const stopJourney = setupJourney(prepare);
     const stopCompositions = setupCompositions(progress, prepare);
@@ -26,12 +40,12 @@ export function setupMotion(root: HTMLElement | null) {
       stopCompositions();
       stopStory();
       stopJourney();
+      stopScenes();
     };
   };
   let reduced = shouldReduceMotion();
   if (!reduced) stopText = setupTextReveals(seen, prepare);
   // Text owns a document lifetime, independently of responsive scroll geometry.
-  const stopOpening = setupOpening();
   const stopPreference = observeMotionPreference(() => {
     const next = shouldReduceMotion();
     if (next === reduced) return;
@@ -44,6 +58,7 @@ export function setupMotion(root: HTMLElement | null) {
   });
   query.addEventListener("change", rebuild);
   mobileQuery.addEventListener("change", rebuild);
+  tallQuery.addEventListener("change", rebuild);
   rebuild();
   delete document.documentElement.dataset.motionBoot;
   document.dispatchEvent(new Event("portfolio:motion-ready"));
@@ -52,10 +67,10 @@ export function setupMotion(root: HTMLElement | null) {
     disposed = true;
     stopText();
     disposeScene();
-    stopOpening();
     stopPreference();
     query.removeEventListener("change", rebuild);
     mobileQuery.removeEventListener("change", rebuild);
+    tallQuery.removeEventListener("change", rebuild);
     activeCleanup = undefined;
   };
   return activeCleanup;

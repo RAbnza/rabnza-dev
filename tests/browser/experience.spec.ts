@@ -1,52 +1,5 @@
 import { test, expect } from "@playwright/test";
 
-test("cinematic startup completes and identity controls are keyboard accessible", async ({
-  page,
-}) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-startup]")).toBeVisible();
-  await expect(page.locator("[data-startup]")).not.toBeVisible({
-    timeout: 6000,
-  });
-  await expect(page.locator("h1")).toContainText("Rendel");
-  await expect(page.locator(".personal-opening img")).toHaveCount(0);
-  const logic = page.getByRole("button", { name: "Logic", exact: true });
-  await logic.focus();
-  await page.keyboard.press("Enter");
-  await expect(logic).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-identity-caption]")).toHaveText(
-    "Logic that gives every action a reason.",
-  );
-  await page.getByRole("button", { name: "Data", exact: true }).click();
-  await expect(page.locator("[data-identity-caption]")).toHaveText(
-    "Data that keeps the whole picture connected.",
-  );
-  await page.reload();
-  await expect(page.locator("[data-startup]")).not.toBeVisible({
-    timeout: 6000,
-  });
-});
-
-test("reduced motion skips startup and failed JS cannot leave an overlay", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator("[data-startup]")).not.toBeVisible();
-  await page.getByRole("button", { name: "Logic", exact: true }).click();
-  await expect(page.locator('[data-identity-choice="1"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.route("**/*.js", (route) => route.abort());
-  await page.goto("/");
-  await expect(page.locator("[data-startup]")).not.toBeVisible({
-    timeout: 2000,
-  });
-  await expect(page.locator("h1")).toBeVisible();
-});
-
 test("portfolio flow, section state and secondary return paths are clear", async ({
   page,
 }) => {
@@ -88,68 +41,12 @@ test("portfolio flow, section state and secondary return paths are clear", async
   await expect(page).toHaveURL(/\/#work$/);
 });
 
-test("blocked session storage cannot trap the intro and mobile identity controls remain clear", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "sessionStorage", {
-      get() {
-        throw new DOMException("Blocked", "SecurityError");
-      },
-    });
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.locator("[data-startup]")).not.toBeVisible();
-  const controls = page.locator(".identity-controls");
-  await expect(controls).toBeVisible();
-  const bounds = await page.evaluate(() => ({
-    bottom: Math.max(
-      ...Array.from(
-        document.querySelectorAll(".identity-layer"),
-        (layer) => layer.getBoundingClientRect().bottom,
-      ),
-    ),
-    controls: document
-      .querySelector(".identity-controls")!
-      .getBoundingClientRect().top,
-  }));
-  expect(bounds.bottom).toBeLessThan(bounds.controls);
-  await page.getByRole("button", { name: "Data", exact: true }).click();
-  await expect(page.locator('[data-identity-choice="2"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-});
-
-test("motion opening holds the loader, introduces the idea, and remains skippable", async ({
-  page,
-}) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("html")).toHaveAttribute("data-intro", "playing");
-  await page.waitForTimeout(800);
-  await expect(page.locator("[data-startup]")).toBeVisible();
-  await expect(page.locator(".startup-center")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".intro-scene")).toHaveCSS("opacity", "1", {
-    timeout: 3000,
-  });
-  await expect(page.locator("[data-startup]")).toBeVisible();
-  await page.getByRole("button", { name: "Skip intro" }).click();
-  await expect(page.locator("[data-startup]")).not.toBeVisible();
-  await expect(page.locator("h1")).toContainText("Rendel");
-  await page.goto("/#tech-stack");
-  await expect(page.locator("[data-startup]")).not.toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Tech stack." }),
-  ).toBeVisible();
-});
-
 test("motion journey progresses and reverses on desktop and mobile, then cleans up", async ({
   page,
 }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/#about");
+    await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("html")).toHaveAttribute(
       "data-journey-motion",

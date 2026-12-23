@@ -6,10 +6,9 @@ const browser = await chromium.launch({ channel: "msedge" });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on("pageerror", (error) => console.log("PAGE ERROR", error.message));
 await page.goto("http://localhost:4321/", { waitUntil: "domcontentloaded" });
-if (await page.locator("[data-startup]").isVisible())
-  await page.screenshot({ path: "artifacts/startup-desktop.png" });
 await page.evaluate(() => document.fonts.ready);
-await expect(page.locator("[data-startup]")).not.toBeVisible();
+// The landing draws itself in about 2.5 seconds.
+await page.waitForTimeout(3000);
 await page.screenshot({ path: "artifacts/home-desktop.png" });
 await page.locator("#about").scrollIntoViewIfNeeded();
 await page.screenshot({ path: "artifacts/about-desktop.png" });
@@ -37,7 +36,7 @@ await expect(page.locator('[data-frame="1"]')).toHaveCSS("opacity", "1");
 await page.screenshot({ path: "artifacts/story-desktop.png" });
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto("http://localhost:4321/");
-await expect(page.locator("[data-startup]")).not.toBeVisible();
+await page.waitForTimeout(3000);
 for (const img of await page.locator("main img").all()) {
   if (await img.isVisible()) {
     await img.scrollIntoViewIfNeeded();

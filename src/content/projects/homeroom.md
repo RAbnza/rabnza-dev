@@ -2,7 +2,7 @@
 title: HomeRoom
 summary: A shared place for landlords and tenants to keep rental payments, households, and announcements organized.
 type: full-stack
-priority: 2
+priority: 3
 featured: true
 status: completed
 technologies: [Laravel, PHP, Tailwind CSS, SQLite]

@@ -5,7 +5,8 @@ export async function getStaticPaths() {
   return (
     await getCollection(
       "projects",
-      ({ id, data }) => data.publication.published && id !== "tindatrack",
+      ({ id, data }) =>
+        data.publication.published && id !== "salapiya" && id !== "tindatrack",
     )
   ).map((project) => ({ params: { id: project.id }, props: { project } }));
 }

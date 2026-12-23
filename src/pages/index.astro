@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/ui/Icon.astro";
 import ProjectCard from "@/components/ui/ProjectCard.astro";
@@ -9,11 +9,10 @@ import ContactForm from "@/components/sections/ContactForm.astro";
 import TechStack from "@/components/sections/TechStack.astro";
 import { profile } from "@/data/profile";
 import { capabilities } from "@/data/capabilities";
-const flagship = (await getEntry("projects", "tindatrack"))!;
 const supporting = (
   await getCollection(
     "projects",
-    ({ data, id }) => data.publication.homepage && id !== "tindatrack",
+    ({ data, id }) => data.publication.homepage && id !== "salapiya",
   )
 ).sort((a, b) => a.data.priority - b.data.priority);
 ---
@@ -127,7 +126,7 @@ const supporting = (
       <div data-environment-light></div>
       <span class="mono">And here’s what that looks like.</span>
     </div>
-    <FlagshipStory project={flagship} />
+    <FlagshipStory />
     <div class="daybreak-bridge" aria-hidden="true">
       <span data-daybreak></span>
       <p class="mono">The curiosity continues.</p>
@@ -153,7 +152,7 @@ const supporting = (
           View all projects <Icon name="ArrowUpRight" />
         </a>
       </div>
-      <div class="project-grid">
+      <div class="project-grid project-grid-three">
         {supporting.map((project) => (
           <ProjectCard project={project} />
         ))}

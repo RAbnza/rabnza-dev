@@ -4,18 +4,31 @@
 export const technologyGroups = [
   {
     title: "The interface",
-    tools: ["React", "TypeScript", "Tailwind CSS"],
-    context: "Interfaces, components, and responsive layouts.",
+    tools: ["Flutter", "Dart", "React", "TypeScript", "Tailwind CSS"],
+    context: "Interfaces, components, and layouts that adapt to the screen.",
     references: [
+      { label: "Salapiya", href: "/projects/salapiya/" },
       { label: "Original portfolio", href: "/projects/original-portfolio/" },
       { label: "TindaTrack", href: "/projects/tindatrack/" },
     ],
   },
   {
     title: "Behind the screen",
-    tools: ["Node.js", "Express", "PostgreSQL", "Prisma"],
-    context: "APIs, relational data, and transactional workflows.",
+    tools: [
+      "PostgreSQL",
+      "SQLite",
+      "Supabase",
+      "PowerSync",
+      "Node.js",
+      "Express",
+      "Prisma",
+    ],
+    context: "APIs, relational data, transactions, and offline sync.",
     references: [
+      {
+        label: "Salapiya architecture",
+        href: "/projects/salapiya/#engineering",
+      },
       {
         label: "TindaTrack architecture",
         href: "/projects/tindatrack/#engineering",
@@ -24,7 +37,7 @@ export const technologyGroups = [
   },
   {
     title: "Other ways to build",
-    tools: ["PHP", "Laravel", "SQLite", "Java", "JavaFX", "MySQL"],
+    tools: ["PHP", "Laravel", "Java", "JavaFX", "MySQL"],
     context: "Tools encountered across collaborative web and desktop projects.",
     references: [
       { label: "HomeRoom · team project", href: "/projects/homeroom/" },
@@ -41,9 +54,10 @@ export const technologyGroups = [
       "Vitest",
       "React Testing Library",
       "Supertest",
+      "GitHub Actions",
     ],
     context:
-      "Astro, Anime.js, and Playwright power this portfolio. Vitest, React Testing Library, and Supertest are documented in TindaTrack.",
+      "Astro, Anime.js, and Playwright power this portfolio. Vitest, React Testing Library, and Supertest are documented in TindaTrack, and GitHub Actions checks Salapiya.",
     references: [
       {
         label: "TindaTrack testing",

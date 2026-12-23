@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 const routes = [
   "/",
   "/projects/",
+  "/projects/salapiya/",
   "/projects/tindatrack/",
   "/projects/homeroom/",
   "/projects/travelwise/",
@@ -17,6 +18,7 @@ const routes = [
 test("every route renders, internal links resolve, and images load", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   for (const route of routes) {
@@ -66,6 +68,7 @@ test("responsive routes fit narrow mobile through desktop", async ({
     for (const route of [
       "/",
       "/projects/",
+      "/projects/salapiya/",
       "/projects/tindatrack/",
       "/resume/",
     ]) {
@@ -88,7 +91,7 @@ test("motion chapters support forward/reverse scrolling, anchors, and live prefe
   await page.goto("/#work");
   const story = page.locator("[data-story]");
   await expect(story).toHaveAttribute("data-enhanced", "true");
-  for (const id of ["track", "review", "sell"]) {
+  for (const id of ["debts", "groups", "life", "groups", "debts", "money"]) {
     await page.evaluate(
       (id) =>
         document.getElementById(id)!.scrollIntoView({ behavior: "instant" }),
@@ -98,7 +101,7 @@ test("motion chapters support forward/reverse scrolling, anchors, and live prefe
       "aria-current",
       "step",
     );
-    const index = ["sell", "track", "review"].indexOf(id);
+    const index = ["money", "debts", "groups", "life"].indexOf(id);
     await expect(page.locator(`[data-frame="${index}"]`)).toHaveCSS(
       "opacity",
       "1",
@@ -151,7 +154,7 @@ test("static pages retain all content without JavaScript", async ({
   });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4322/");
-  await expect(page.locator(".story-inline-media")).toHaveCount(3);
+  await expect(page.locator(".story-inline-media")).toHaveCount(4);
   await expect(page.locator(".story-inline-media").last()).toBeVisible();
   await page.getByRole("link", { name: "View my résumé", exact: true }).click();
   await expect(page.locator("h1")).toContainText("Rendel Abainza");
@@ -161,6 +164,7 @@ test("static pages retain all content without JavaScript", async ({
 test("WCAG automated audit on all pages and narrow mobile", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   for (const route of routes) {
     await page.goto(route);
     const result = await new AxeBuilder({ page })
@@ -192,12 +196,12 @@ test("motion survives denied storage, live OS changes, and history restoration",
       },
     });
   });
-  await page.goto("/#review");
+  await page.goto("/#life");
   await expect(page.locator("[data-story]")).toHaveAttribute(
     "data-enhanced",
     "true",
   );
-  await expect(page.locator('[data-frame="2"]')).toHaveCSS("opacity", "1");
+  await expect(page.locator('[data-frame="3"]')).toHaveCSS("opacity", "1");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("[data-story]")).not.toHaveAttribute(
     "data-enhanced",
@@ -210,7 +214,7 @@ test("motion survives denied storage, live OS changes, and history restoration",
   await page
     .getByRole("link", { name: "Read the case study", exact: true })
     .click();
-  await expect(page.locator("h1")).toHaveText("TindaTrack");
+  await expect(page.locator("h1")).toHaveText("Salapiya");
   await page.goBack();
   await expect(page.locator("h1")).toContainText("Rendel");
   await page.selectOption("#motion-preference", "reduced");

@@ -4,18 +4,18 @@ export const capabilities = [
     title: "Usable interfaces",
     description:
       "Clear workflows, responsive layouts, and interfaces that make the next step understandable.",
-    technologies: ["React", "TypeScript", "Tailwind CSS"],
-    evidence: "Explore the sales workflow",
-    href: "/projects/tindatrack/#sell",
+    technologies: ["Flutter", "React", "TypeScript"],
+    evidence: "Explore Salapiya’s screens",
+    href: "/projects/salapiya/#money",
   },
   {
     icon: "Database",
     title: "Dependable systems",
     description:
       "Server-side validation, transactional data, and traceable changes behind everyday interactions.",
-    technologies: ["Node.js", "Express", "PostgreSQL"],
-    evidence: "Inside TindaTrack’s architecture",
-    href: "/projects/tindatrack/#engineering",
+    technologies: ["PostgreSQL", "SQLite", "Node.js"],
+    evidence: "Inside Salapiya’s architecture",
+    href: "/projects/salapiya/#engineering",
   },
   {
     icon: "Code2",

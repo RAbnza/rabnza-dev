@@ -31,7 +31,7 @@ const next =
           <span aria-current="page">{data.title}</span>
         </nav>
         <p class="eyebrow">
-          {project.id === "tindatrack"
+          {project.id === "salapiya"
             ? "Flagship case study"
             : data.status === "archived" || data.status === "retrospective"
               ? "Project archive"
@@ -47,9 +47,11 @@ const next =
           )}
           {data.links.demo && (
             <a class="button secondary" href={data.links.demo}>
-              {project.id === "radmedics"
-                ? "Visit website"
-                : "Open live project"}{" "}
+              {project.id === "salapiya"
+                ? "Get the app"
+                : project.id === "radmedics"
+                  ? "Visit website"
+                  : "Open live project"}{" "}
               <Icon name="ArrowUpRight" />
             </a>
           )}

@@ -1,4 +1,3 @@
-import { createTimeline } from "animejs";
 import { observeMotionPreference, shouldReduceMotion } from "./preferences";
 import { setupOpening } from "./opening";
 import { setupJourney } from "./journey";
@@ -73,27 +72,23 @@ function setupStory(root: HTMLElement) {
   const fill = root.querySelector<HTMLElement>("[data-story-progress]")!;
   const light = root.querySelector<HTMLElement>("[data-story-light]")!;
   const stage = root.querySelector<HTMLElement>(".story-stage")!;
-  if (chapters.length !== 3 || frames.length !== 3) return () => {};
+  const last = chapters.length - 1;
+  if (last < 1 || frames.length !== chapters.length) return () => {};
   root.dataset.enhanced = "true";
-  const timeline = createTimeline({ autoplay: false });
-  for (let i = 0; i < 2; i++) {
-    const at = i * 1000 + 350;
-    timeline.add(
-      frames[i]!,
-      { opacity: [1, 0], translateY: [0, -12], duration: 300, ease: "linear" },
-      at,
-    );
-    timeline.add(
-      frames[i + 1]!,
-      { opacity: [0, 1], translateY: [12, 0], duration: 300, ease: "linear" },
-      at,
-    );
-  }
-  timeline.add(
-    light,
-    { opacity: [1, 0.25], duration: 2000, ease: "linear" },
-    0,
-  );
+  // Each frame is worked out from the scroll position alone, so jumping back
+  // over a chapter shows the same thing as scrolling to it.
+  const fade = (value: number) =>
+    Math.max(0, Math.min(1, (value - 0.35) / 0.3));
+  const paint = (progress: number) => {
+    frames.forEach((frame, index) => {
+      const entered = index === 0 ? 1 : fade(progress - index + 1);
+      const left = index === last ? 0 : fade(progress - index);
+      frame.style.opacity = String(Math.min(entered, 1 - left));
+      frame.style.transform = `translateY(${12 * (1 - entered) - 12 * left}px)`;
+    });
+    light.style.opacity = String(1 - 0.75 * (progress / last));
+    fill.style.transform = `scaleX(${progress / last})`;
+  };
   let positions: number[] = [];
   let near = true;
   let frameId = 0;
@@ -102,10 +97,11 @@ function setupStory(root: HTMLElement) {
   let fits = true;
   const render = () => {
     frameId = 0;
-    if (!alive || !near || document.hidden || !fits || positions.length !== 3)
+    if (!alive || !near || document.hidden || !fits || !positions.length)
       return;
     const y = window.scrollY;
-    const segment = y < positions[1]! ? 0 : 1;
+    let segment = 0;
+    while (segment < last - 1 && y >= positions[segment + 1]!) segment++;
     const fraction = Math.max(
       0,
       Math.min(
@@ -117,9 +113,8 @@ function setupStory(root: HTMLElement) {
     const progress = segment + fraction;
     if (progress === lastProgress) return;
     lastProgress = progress;
-    timeline.seek(progress * 1000, true);
-    fill.style.transform = `scaleX(${progress / 2})`;
-    const active = Math.min(2, Math.floor(progress + 0.35));
+    paint(progress);
+    const active = Math.min(last, Math.floor(progress + 0.35));
     links.forEach((link, index) =>
       index === active
         ? link.setAttribute("aria-current", "step")
@@ -173,13 +168,17 @@ function setupStory(root: HTMLElement) {
     cancelAnimationFrame(frameId);
     observer.disconnect();
     resizeObserver.disconnect();
-    timeline.revert();
     window.removeEventListener("scroll", schedule);
     window.removeEventListener("resize", measure);
     window.removeEventListener("pageshow", measure);
     document.removeEventListener("visibilitychange", schedule);
     delete root.dataset.enhanced;
     fill.style.removeProperty("transform");
+    light.style.removeProperty("opacity");
+    frames.forEach((frame) => {
+      frame.style.removeProperty("opacity");
+      frame.style.removeProperty("transform");
+    });
     links.forEach((link) => link.removeAttribute("aria-current"));
   };
 }

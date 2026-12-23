@@ -2,7 +2,7 @@
 title: Original portfolio
 summary: A retrospective on the earlier portfolio and the move toward a more focused, evidence-led presentation.
 type: portfolio
-priority: 6
+priority: 7
 status: retrospective
 technologies: [React, Tailwind CSS]
 contribution:
@@ -24,7 +24,7 @@ The original React portfolio brought together project cards, background informat
 
 ## What changed
 
-This portfolio shifts the emphasis toward project evidence: real interfaces, implementation decisions, and the boundary between application capabilities and personal contributions. TindaTrack receives a full case study, while supporting work has room for context beyond a project modal.
+This portfolio shifts the emphasis toward project evidence: real interfaces, implementation decisions, and the boundary between application capabilities and personal contributions. Salapiya and TindaTrack each receive a full case study, while supporting work has room for context beyond a project modal.
 
 The current site uses static Astro pages, self-hosted typography, and scoped Anime.js enhancements. Native scrolling and a complete reduced-motion layout keep the content usable without the cinematic layer.
 

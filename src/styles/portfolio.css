@@ -289,11 +289,10 @@ h3 {
   height: auto;
   border-radius: 12px;
 }
-.story-inline-media figcaption {
-  font-size: 13px;
-  color: var(--muted-dark);
-  margin-top: 12px;
-  max-width: 65ch;
+/* Desktop screenshots are unreadable on a phone, so narrow screens get the
+   Android version instead. */
+.story-inline-media .story-shot-phone {
+  display: none;
 }
 .story-stage {
   display: none;
@@ -387,6 +386,11 @@ h3 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px 32px;
+}
+@media (min-width: 64rem) {
+  .project-grid-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .project-image-link {
   display: block;
@@ -811,6 +815,16 @@ h3 {
   }
   .story-inline-media {
     margin-top: 28px;
+  }
+  .story-inline-media .story-shot-desktop {
+    display: none;
+  }
+  .story-inline-media .story-shot-phone {
+    display: block;
+    width: min(100%, 280px);
+    margin-inline: auto;
+    border: 1px solid var(--divider-dark);
+    border-radius: 20px;
   }
   .flagship-end {
     flex-wrap: wrap;

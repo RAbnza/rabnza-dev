@@ -2,7 +2,7 @@
 title: TravelWise
 summary: A Java desktop application that turns destinations, activities, and a budget into a considered travel itinerary.
 type: desktop-application
-priority: 3
+priority: 4
 featured: true
 status: completed
 technologies: [Java, Swing, Boyer–Moore, Branch and bound]

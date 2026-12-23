@@ -2,7 +2,7 @@
 title: RentEase
 summary: A desktop rental management project for organizing housing units, rent, utilities, and payment records.
 type: desktop-application
-priority: 5
+priority: 6
 status: archived
 technologies: [Java, JavaFX, MySQL]
 contribution:

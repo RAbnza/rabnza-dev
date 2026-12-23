@@ -31,7 +31,7 @@ console.log(
   })),
 );
 await page.evaluate(() =>
-  document.getElementById("track").scrollIntoView({ behavior: "instant" }),
+  document.getElementById("debts").scrollIntoView({ behavior: "instant" }),
 );
 await expect(page.locator('[data-frame="1"]')).toHaveCSS("opacity", "1");
 await page.screenshot({ path: "artifacts/story-desktop.png" });
@@ -65,7 +65,7 @@ await expect
   )
   .toBeTruthy();
 await page.screenshot({ path: "artifacts/archive-mobile.png" });
-await page.goto("http://localhost:4321/projects/tindatrack/");
+await page.goto("http://localhost:4321/projects/salapiya/");
 for (const img of await page.locator("main img").all()) {
   await img.scrollIntoViewIfNeeded();
   await expect

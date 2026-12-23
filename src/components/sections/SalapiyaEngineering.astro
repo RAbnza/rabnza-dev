@@ -1,0 +1,167 @@
+<section class="px-5 py-20 md:px-8 md:py-24 lg:px-12 lg:py-32">
+  <div class="container-main">
+    <div class="max-w-3xl">
+      <p class="font-mono text-xs tracking-[0.08em] text-violet-ink uppercase">
+        Engineering
+      </p>
+
+      <h2 class="mt-3 text-4xl font-semibold tracking-[-0.03em] md:text-5xl">
+        A money record has to be right, even offline.
+      </h2>
+
+      <p class="mt-6 text-lg leading-relaxed text-muted-foreground">
+        A phone can lose its connection halfway through a save, and two devices
+        can change the same record. These are the rules that keep the numbers
+        right when that happens.
+      </p>
+    </div>
+
+    <div class="mt-16 grid gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-2">
+      <article class="bg-background p-6 md:p-8">
+        <p class="font-mono text-xs tracking-[0.08em] text-violet-ink uppercase">
+          01 — Exact amounts
+        </p>
+
+        <h3 class="mt-4 text-2xl font-semibold tracking-[-0.02em]">
+          Every centavo is accounted for.
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-muted-foreground">
+          Amounts are stored as whole centavos, never as floating-point numbers.
+          When a bill doesn’t divide evenly, the extra centavos go to people in
+          a fixed order, so the shares always add up to the total.
+        </p>
+
+        <div
+          class="mt-6 rounded-md border border-border bg-soft-silver p-4 font-mono text-sm leading-7"
+          role="group"
+          aria-label="Example of an equal split"
+        >
+          <div>₱100.00 split three ways</div>
+          <div>₱33.34 + ₱33.33 + ₱33.33</div>
+          <div class="mt-3 border-t border-divider-light pt-3">
+            total = ₱100.00
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-background p-6 md:p-8">
+        <p class="font-mono text-xs tracking-[0.08em] text-violet-ink uppercase">
+          02 — Corrections
+        </p>
+
+        <h3 class="mt-4 text-2xl font-semibold tracking-[-0.02em]">
+          Fixing a mistake keeps the original.
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-muted-foreground">
+          Correcting a financial record adds a new revision that points to the
+          one before it. On the server, database triggers stop saved revisions
+          from being edited or deleted. The one exception is when someone
+          deletes their whole account.
+        </p>
+
+        <ol class="mt-6 space-y-3 text-sm">
+          <li class="border-l border-violet-ink pl-4">
+            Create: the record as first entered
+          </li>
+          <li class="border-l border-violet-ink pl-4">
+            Replace: a corrected version
+          </li>
+          <li class="border-l border-violet-ink pl-4">
+            Reverse: the record no longer counts
+          </li>
+        </ol>
+      </article>
+
+      <article class="bg-background p-6 md:p-8">
+        <p class="font-mono text-xs tracking-[0.08em] text-violet-ink uppercase">
+          03 — Private by default
+        </p>
+
+        <h3 class="mt-4 text-2xl font-semibold tracking-[-0.02em]">
+          The profile lives on the device.
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-muted-foreground">
+          Each profile is an encrypted SQLite database, and its key is kept in
+          the operating system’s secure storage. The optional app lock never
+          stores the PIN itself, only a salted hash that is slow to guess.
+        </p>
+
+        <p class="mt-4 leading-relaxed text-muted-foreground">
+          For synced profiles, row-level security in PostgreSQL limits each
+          account to its own private records.
+        </p>
+      </article>
+
+      <article class="bg-background p-6 md:p-8">
+        <p class="font-mono text-xs tracking-[0.08em] text-violet-ink uppercase">
+          04 — Trusted updates
+        </p>
+
+        <h3 class="mt-4 text-2xl font-semibold tracking-[-0.02em]">
+          The app checks who made an update.
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-muted-foreground">
+          Salapiya finds and installs its own updates. Before it offers one, it
+          verifies the release’s Ed25519 signature against a public key built
+          into the app. The download website runs the same check when it builds.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dark bg-night-canvas px-5 py-20 text-light-text md:px-8 md:py-24 lg:px-12 lg:py-32">
+  <div class="container-main">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="font-mono text-xs tracking-[0.08em] text-lavender uppercase">
+          Syncing safely
+        </p>
+
+        <h2 class="mt-3 text-4xl font-semibold tracking-[-0.03em]">
+          Sending it twice only counts once.
+        </h2>
+      </div>
+
+      <div class="lg:col-span-7 lg:col-start-6">
+        <p class="text-lg leading-relaxed text-muted-dark">
+          Suppose you log an expense and the connection drops before the server
+          can answer. The app can’t tell whether it went through, so it has to
+          send it again.
+        </p>
+
+        <div class="mt-8 grid gap-px overflow-hidden rounded-lg border border-divider-dark bg-divider-dark sm:grid-cols-3">
+          <div class="bg-dark-surface p-5">
+            <p class="font-mono text-xs text-lavender uppercase">
+              Expense logged
+            </p>
+            <p class="mt-3 text-3xl font-semibold">1</p>
+          </div>
+
+          <div class="bg-dark-surface p-5">
+            <p class="font-mono text-xs text-lavender uppercase">Times sent</p>
+            <p class="mt-3 text-3xl font-semibold">2</p>
+          </div>
+
+          <div class="bg-dark-surface p-5">
+            <p class="font-mono text-xs text-lavender uppercase">
+              Times recorded
+            </p>
+            <p class="mt-3 text-3xl font-semibold">1</p>
+          </div>
+        </div>
+
+        <p class="mt-6 leading-relaxed text-muted-dark">
+          Every change carries its own ID, and the server saves a receipt with
+          the result in the same transaction. If the same change arrives again,
+          the server returns the saved result. If the ID matches but the
+          contents don’t, it refuses the request.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -23,9 +23,20 @@ This repository contains my new personal portfolio, built with **Astro, TypeScri
 
 - Static pages with responsive layouts and self-hosted Geist typography.
 - A cinematic introduction and scroll-driven project storytelling, with reduced-motion and no-JavaScript fallbacks.
-- A detailed TindaTrack case study, supporting work, a project archive, and an online résumé.
+- Detailed Salapiya and TindaTrack case studies, supporting work, a project archive, and an online résumé.
 
 ## Featured projects
+
+### Salapiya
+
+An offline-first money and life tracker for Windows and Android. It keeps track of accounts, debts, shared bills, and everyday plans in an encrypted profile on the device, with optional sync.
+
+- **Exact money:** amounts are whole centavos, and a correction adds a new revision instead of overwriting the original.
+- **Safe sync:** the server records each change once, even if the app has to send it again after losing its connection.
+
+**Stack:** Flutter, Dart · SQLite, PostgreSQL · Supabase, PowerSync. The download website uses React, TypeScript, and Anime.js.
+
+[Get the app](https://salapiya.vercel.app/) · [App repository](https://github.com/RAbnza/salapiya-app) · [Website repository](https://github.com/RAbnza/salapiya-web) · [Case study](https://rabnza-dev.vercel.app/projects/salapiya/)
 
 ### TindaTrack
 
@@ -51,11 +62,12 @@ A mobile-first inventory and sales application for small local retailers, includ
 
 | Area               | Technologies                                                  |
 | ------------------ | ------------------------------------------------------------- |
+| Apps               | Flutter, Dart                                                 |
 | Frontend           | HTML, CSS, JavaScript, TypeScript, React, Astro, Tailwind CSS |
-| Backend            | Node.js, Express, PHP, Laravel                                |
-| Databases & ORM    | PostgreSQL, Prisma, SQLite, MySQL                             |
+| Backend            | Node.js, Express, PHP, Laravel, Supabase                      |
+| Databases & sync   | PostgreSQL, Prisma, SQLite, MySQL, PowerSync                  |
 | Testing            | Vitest, React Testing Library, Supertest, Playwright          |
-| Tools & motion     | Git, Vite, Anime.js                                           |
+| Tools & motion     | Git, GitHub Actions, Vite, Anime.js                           |
 | Other technologies | Java, Swing, JavaFX, Python                                   |
 
 ## Run this portfolio locally

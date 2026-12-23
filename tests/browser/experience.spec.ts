@@ -77,7 +77,7 @@ test("portfolio flow, section state and secondary return paths are clear", async
       .getByRole("link", { name: "Projects", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await page
-    .getByRole("link", { name: "Explore TindaTrack", exact: true })
+    .getByRole("link", { name: "Explore Salapiya", exact: true })
     .click();
   await expect(
     page.getByRole("navigation", { name: "Breadcrumb" }),

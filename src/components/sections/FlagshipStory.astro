@@ -1,40 +1,68 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import Icon from "@/components/ui/Icon.astro";
-interface Props {
-  project: CollectionEntry<"projects">;
-}
-const { project } = Astro.props;
+import moneyDesktop from "@/assets/projects/salapiya/windows-dark-money.png";
+import moneyPhone from "@/assets/projects/salapiya/android-dark-money.png";
+import debtsDesktop from "@/assets/projects/salapiya/windows-dark-debts.png";
+import debtsPhone from "@/assets/projects/salapiya/android-dark-debts.png";
+import groupsDesktop from "@/assets/projects/salapiya/windows-dark-groups.png";
+import groupsPhone from "@/assets/projects/salapiya/android-dark-groups.png";
+import lifeDesktop from "@/assets/projects/salapiya/windows-dark-life.png";
+import lifePhone from "@/assets/projects/salapiya/android-dark-life.png";
 const chapters = [
   {
-    id: "sell",
-    number: "01",
-    title: "A simple sale. A careful transaction.",
+    id: "money",
+    title: "What you have, in one place.",
     description:
-      "Build an order in the interface. Behind it, the server checks stock, calculates prices, and records the sale as one complete operation.",
-    detail: "Server-calculated prices · Transactional writes",
+      "Bank accounts, e-wallets, and cash add up to one figure you can trust. Everything is saved on the device first, so it works without a connection.",
+    detail: "Exact centavos · Works offline",
+    desktop: moneyDesktop,
+    phone: moneyPhone,
+    desktopAlt:
+      "Salapiya’s Money screen on Windows showing ₱29,300.75 of available money and balances for three accounts.",
+    phoneAlt:
+      "Salapiya’s Money screen on Android showing ₱29,300.75 of available money, what needs attention, and a list of accounts.",
   },
   {
-    id: "track",
-    number: "02",
-    title: "Every change leaves a trail.",
+    id: "debts",
+    title: "What you owe, and what’s next.",
     description:
-      "Receiving, sales, and adjustments become signed stock movements. Inventory is a history you can follow, with a reason behind every change.",
-    detail: "Movement ledger · Traceable inventory",
+      "Every debt has its own schedule and progress. Overdue and upcoming payments come first, so the next one doesn’t sneak up on you.",
+    detail: "Payment schedules · Corrections keep history",
+    desktop: debtsDesktop,
+    phone: debtsPhone,
+    desktopAlt:
+      "Salapiya’s Debts screen on Windows showing ₱63,010.00 owed, overdue payments, and progress on each debt.",
+    phoneAlt:
+      "Salapiya’s Debts screen on Android showing the total owed and each debt’s payment progress.",
   },
   {
-    id: "review",
-    number: "03",
-    title: "The day’s work, brought into focus.",
+    id: "groups",
+    title: "Shared bills that add up.",
     description:
-      "Review completed sales and their line items. Role-based access keeps operational tools and management views in the right hands.",
-    detail: "Daily reporting · API-enforced permissions",
+      "Record who paid and who shares the cost. A reported payment stays pending until it’s confirmed, so everyone works from the same balance.",
+    detail: "Exact splits · Confirmed payments",
+    desktop: groupsDesktop,
+    phone: groupsPhone,
+    desktopAlt:
+      "Salapiya’s Groups screen on Windows with a Household group owing the user ₱1,969.74 and a Boracay trip where the user owes ₱2,560.00.",
+    phoneAlt:
+      "Salapiya’s Groups screen on Android with Household and Boracay trip balances.",
   },
-].map((chapter) => ({
-  ...chapter,
-  media: project.data.gallery.find((media) => media.role === chapter.id)!,
-}));
+  {
+    id: "life",
+    title: "The rest of the day, too.",
+    description:
+      "Tasks, events, groceries, and meals live beside the money. Bills and debt payments show up on the same calendar as everything else.",
+    detail: "One calendar · Windows and Android",
+    desktop: lifeDesktop,
+    phone: lifePhone,
+    desktopAlt:
+      "Salapiya’s Life screen on Windows with a December 2026 calendar beside today’s tasks and overdue items.",
+    phoneAlt:
+      "Salapiya’s Life screen on Android with today’s summary above a December 2026 calendar.",
+  },
+].map((chapter, index) => ({ ...chapter, number: `0${index + 1}` }));
 ---
 
 <section
@@ -52,27 +80,28 @@ const chapters = [
           03 / Selected work
         </p>
         <h2 id="flagship-title" data-arrival="title">
-          TindaTrack<span>.</span>
+          Salapiya<span>.</span>
         </h2>
         <p data-arrival="body">
-          Small-store operations.
+          Your money and your day,
           <br />
-          Full-stack thinking.
+          even offline.
         </p>
       </div>
       <div class="flagship-intro">
         <p data-arrival="body">
-          An inventory and sales application for small local retailers. A closer
-          look at the system behind the screen.
+          A money and life tracker I designed, built, and released for Windows
+          and Android. Your records stay encrypted on your device, and syncing
+          is up to you.
         </p>
-        <a class="button" href="/projects/tindatrack/" data-arrival="action">
+        <a class="button" href="/projects/salapiya/" data-arrival="action">
           Read the case study <Icon name="ArrowUpRight" />
         </a>
       </div>
     </header>
     <nav
       class="chapter-nav"
-      aria-label="TindaTrack chapters"
+      aria-label="Salapiya chapters"
       data-arrival="navigation"
     >
       {chapters.map((chapter) => (
@@ -97,13 +126,21 @@ const chapters = [
             </div>
             <figure class="story-inline-media">
               <Image
-                src={chapter.media.src}
-                alt={chapter.media.alt}
+                class="story-shot-desktop"
+                src={chapter.desktop}
+                alt={chapter.desktopAlt}
                 widths={[480, 720, 960, 1280]}
-                sizes="90vw"
+                sizes="(min-width: 64rem) 90vw, 55vw"
                 loading="lazy"
               />
-              <figcaption>{chapter.media.caption}</figcaption>
+              <Image
+                class="story-shot-phone"
+                src={chapter.phone}
+                alt={chapter.phoneAlt}
+                widths={[280, 420, 560]}
+                sizes="280px"
+                loading="lazy"
+              />
             </figure>
           </article>
         ))}
@@ -116,10 +153,10 @@ const chapters = [
                 <span></span>
                 <span></span>
                 <span></span>
-                <small>TindaTrack / {chapter.id}</small>
+                <small>Salapiya / {chapter.id}</small>
               </div>
               <Image
-                src={chapter.media.src}
+                src={chapter.desktop}
                 alt=""
                 widths={[640, 960, 1280]}
                 sizes="55vw"
@@ -129,7 +166,7 @@ const chapters = [
                 <span class="mono">
                   {chapter.number} / {chapter.id}
                 </span>
-                <span>Actual application interface</span>
+                <span>Actual app, demo data</span>
               </p>
             </div>
           ))}
@@ -137,12 +174,12 @@ const chapters = [
         <div class="story-progress">
           <span data-story-progress></span>
         </div>
-        <p class="story-stage-note mono">Interface → API → PostgreSQL</p>
+        <p class="story-stage-note mono">On your device → Sync → PostgreSQL</p>
       </div>
     </div>
     <div class="flagship-end">
-      <p>React · TypeScript · Express · PostgreSQL</p>
-      <a class="text-link" href="/projects/tindatrack/#engineering">
+      <p>Flutter · SQLite · Supabase · PowerSync</p>
+      <a class="text-link" href="/projects/salapiya/#engineering">
         Go beneath the interface <Icon name="ArrowUpRight" />
       </a>
     </div>

@@ -31,7 +31,7 @@ test("text entrances stay within the viewport for their entire animation", async
   });
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/resume/", "/projects/", "/projects/tindatrack/"]) {
+    for (const route of ["/resume/", "/projects/", "/projects/salapiya/"]) {
       await page.goto(route);
       await page.waitForTimeout(2000);
       expect(

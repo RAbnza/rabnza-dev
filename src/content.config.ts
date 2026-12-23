@@ -19,6 +19,7 @@ const projects = defineCollection({
         "backend",
         "web-application",
         "desktop-application",
+        "cross-platform-app",
         "website",
         "portfolio",
         "other",
@@ -72,9 +73,14 @@ const projects = defineCollection({
                 "track",
                 "audit",
                 "review",
+                "money",
+                "debts",
+                "groups",
+                "life",
                 "supporting",
               ])
               .default("supporting"),
+            device: z.enum(["desktop", "phone"]).default("desktop"),
           }),
         )
         .default([]),

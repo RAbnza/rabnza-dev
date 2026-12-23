@@ -18,7 +18,9 @@ const projects = (
         <span aria-hidden="true">/</span>
         <span aria-current="page">Projects</span>
       </nav>
-      <p class="eyebrow">The work / 01–06</p>
+      <p class="eyebrow">
+        The work / 01–{String(projects.length).padStart(2, "0")}
+      </p>
       <h1>
         Interfaces with
         <br />
@@ -26,7 +28,7 @@ const projects = (
       </h1>
       <p class="lead">
         A collection of applications, websites, and earlier explorations. Start
-        with TindaTrack, or take a look through the archive.
+        with Salapiya, or take a look through the archive.
       </p>
     </header>
     <div class="project-grid section" style="padding-top:0">

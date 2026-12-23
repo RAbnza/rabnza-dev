@@ -5,7 +5,7 @@ summary: "A mobile-first inventory and sales management system for small local r
 
 type: "full-stack"
 
-priority: 1
+priority: 2
 
 featured: true
 

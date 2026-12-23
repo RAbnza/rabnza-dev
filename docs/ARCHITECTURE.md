@@ -2,7 +2,7 @@
 
 ## Static first
 
-Astro builds ten HTML pages: homepage, archive, six projects, résumé, and 404. `src/content.config.ts` validates project Markdown and image references. `ProjectLayout.astro` supplies a consistent project shell; TindaTrack adds workflow screenshots and engineering detail. Profile/navigation/capabilities are typed data, not repeated page content.
+Astro builds eleven HTML pages: homepage, archive, seven projects, résumé, and 404. `src/content.config.ts` validates project Markdown and image references. `ProjectLayout.astro` supplies a consistent project shell; Salapiya and TindaTrack each have their own page with workflow screenshots and engineering detail. Profile/navigation/capabilities are typed data, not repeated page content.
 
 `global.css` owns palette, typography, geometry, and Tailwind mappings. `portfolio.css` owns shared editorial layouts; `experience.css` adds the personal opening, intro, narrative details, and form. Geist Latin variable is the single downloaded font. Lucide is rendered to SVG at build time using named React imports; no React island is hydrated. No external fonts, trackers, or embedded apps are required. The only third-party runtime request is EmailJS when a visitor explicitly submits a configured contact form.
 
@@ -22,7 +22,7 @@ The homepage flows from personal identity to About, capabilities and a project-l
 
 The Person's right column groups its lead, two supporting notes, and r?sum? action with compact spacing and light dividers. Observe / Understand / Build keeps its existing marker layout. `config.ts` supplies shared easing and durations; `data/technologies.ts` records toolkit groups with team-project context rather than proficiency ratings.
 
-Each controller explicitly owns and cleans up its Anime.js instances, observers and listeners. Full motion on screens at least 64rem wide and 45rem high may enhance TindaTrack into a sticky visual beside normal-flow chapters. The stage also checks actual height; if it cannot fit, the entire scene remains in normal flow. Chapter anchors are ordinary links, and all narrative text remains stable and readable. Only incoming/outgoing screenshot layers crossfade during chapter progression; text remains settled after its entrance.
+Each controller explicitly owns and cleans up its Anime.js instances, observers and listeners. Full motion on screens at least 64rem wide and 45rem high may enhance the Salapiya flagship into a sticky visual beside normal-flow chapters. The stage also checks actual height; if it cannot fit, the entire scene remains in normal flow. Chapter anchors are ordinary links, and all narrative text remains stable and readable. Only incoming/outgoing screenshot layers crossfade during chapter progression; text remains settled after its entrance.
 
 A paused timeline follows scroll directly through Sell → Track → Review, including reverse scroll and direct anchors. Geometry is cached on setup, font readiness, resize, and layout changes. The journey, composition arrivals, and desktop flagship each use a passive scroll handler that schedules at most one animation frame. Geometry reads stay in setup/resize measurement, outside scroll updates. The flagship uses IntersectionObserver to gate offscreen updates. Journey timelines seek only when their clamped progress changes; hidden documents do not update. Preference changes and teardown revert timelines, disconnect observers, cancel queued frames, and restore static styles. Mobile uses normal-flow screenshots and compact transform reveals. Reduced motion removes scroll scenes, entry movement, and the sticky scene; identity controls still switch immediately.
 
@@ -30,7 +30,7 @@ The sticky visual is an aria-hidden enhancement of the original figures. The ori
 
 ## Decisions relative to the original plan
 
-- The later focused-redesign brief explicitly adds a branded intro and working contact form, superseding the original plan's exclusions for those features. Existing collection content, project routes, shared design tokens, and the TindaTrack story are retained.
+- The later focused-redesign brief explicitly adds a branded intro and working contact form, superseding the original plan's exclusions for those features. Existing collection content, project routes, shared design tokens, and the flagship story are retained.
 - Kept the existing repository as explicitly requested by the implementation handoff, rather than creating another repository.
 - Replaced the old two-chapter wipe and separate Review transition with one three-chapter homepage narrative. This removes duplicate lifecycle code and animated gradient repainting. The detailed case study now favors normal reading flow.
 - Removed unused shadcn/Radix setup, the unused React button, and supporting packages. Native links, buttons, select, and form fields provide the current interactions without client React hydration.
@@ -50,7 +50,7 @@ Only a successful provider response clears the form. Errors, rate limits, and th
 
 ## Content maintenance
 
-Add Markdown under `src/content/projects/` and local images under `src/assets/projects/`. Set `publication.published`, numeric `priority`, and optional `publication.homepage`. The archive, dynamic routes, and sitemap follow the collection. Homepage supporting features follow the homepage flag; TindaTrack remains the authored flagship. Use `docs/CONTENT_EVIDENCE.md` to record provenance.
+Add Markdown under `src/content/projects/` and local images under `src/assets/projects/`. Set `publication.published`, numeric `priority`, and optional `publication.homepage`. The archive, dynamic routes, and sitemap follow the collection. Homepage supporting features follow the homepage flag; Salapiya is the authored flagship, with its homepage chapters written in `FlagshipStory.astro`. Use `docs/CONTENT_EVIDENCE.md` to record provenance.
 
 Do not attach user data or production services to the demo screenshots. Review `docs/HUMAN_INTERVENTION_REQUIRED.md` before deployment.
 

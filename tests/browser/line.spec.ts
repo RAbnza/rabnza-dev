@@ -12,8 +12,25 @@ const sizes = [
   [1920, 1080],
 ] as const;
 
-/** Where each About panel comes to rest, as a share of the scene. */
-const rests = [900, 2050, 3450].map((time) => time / 3700);
+/** Where each note on the desk comes to rest, in thousandths of a screen. */
+const rests = {
+  wide: [1300, 2720, 3700, 4930, 5980, 7130, 8180, 9000],
+  upright: [1300, 2720, 3700, 5730, 6780, 7930, 8980, 9800],
+};
+/** The desk waits under the landing for this much of a screen. */
+const lead = 0.45;
+
+/** What each note talks about, which has to stay in full view beside it. */
+const subjects = (upright: boolean) => [
+  "",
+  upright ? "[data-about-phone]" : "[data-about-screen]",
+  "[data-swing]",
+  upright ? "[data-item]:nth-of-type(-n + 6)" : "[data-item]",
+  "[data-hat]",
+  "[data-pad]",
+  '#about .about-world [data-part="music"] text',
+  "[data-about-screen]",
+];
 
 /** The scene is being played, not just laid out. */
 const ready = (page: Page) =>
@@ -44,27 +61,35 @@ const settled = async (page: Page) => {
 };
 
 const scrollAbout = async (page: Page, progress: number) => {
-  await page.evaluate((progress) => {
-    const about = document.querySelector<HTMLElement>("#about")!;
-    const lead = innerHeight * 0.55;
-    window.scrollTo({
-      top:
-        about.offsetTop -
-        lead +
-        (about.offsetHeight - innerHeight + lead) * progress,
-      behavior: "instant",
-    });
-  }, progress);
+  await page.evaluate(
+    ([progress, lead]) => {
+      const about = document.querySelector<HTMLElement>("#about")!;
+      window.scrollTo({
+        top:
+          about.offsetTop +
+          innerHeight * lead +
+          (about.offsetHeight - innerHeight * (1 + lead)) * progress,
+        behavior: "instant",
+      });
+    },
+    [progress, lead] as const,
+  );
   // The scene eases to the scroll position, so wait until it stops moving.
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
         const moving = [
           document.querySelector("[data-about-world]")!,
-          ...document.querySelectorAll("#about path.line"),
+          document.querySelector("[data-about-screen]")!,
+          document.querySelector("[data-swing]")!,
+          document.querySelector("[data-hat]")!,
+          document.querySelector("[data-pad]")!,
+          ...document.querySelectorAll(
+            "#about :is(path.line, [data-panel], [data-item])",
+          ),
         ];
         let last = "";
-        let still = 0;
+        let since = performance.now();
         const check = () => {
           const now = moving
             .map(
@@ -72,9 +97,10 @@ const scrollAbout = async (page: Page, progress: number) => {
                 `${el.getAttribute("style")}${el.getAttribute("stroke-dasharray")}`,
             )
             .join();
-          still = now === last ? still + 1 : 0;
+          // Long enough to tell apart from a pause between two moves.
+          if (now !== last) since = performance.now();
           last = now;
-          if (still > 5) resolve();
+          if (performance.now() - since > 250) resolve();
           else requestAnimationFrame(check);
         };
         check();
@@ -94,7 +120,8 @@ const problems = (page: Page, scope: string) =>
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const text = walker.currentNode.textContent!.trim();
-      if (!text) continue;
+      if (!text || walker.currentNode.parentElement!.closest(".sr-only"))
+        continue;
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
       for (const rect of range.getClientRects())
@@ -108,9 +135,11 @@ const problems = (page: Page, scope: string) =>
         rect.bottom > innerHeight
       )
         found.push(`cut off: ${text}`);
-    const paths = root
-      .closest(".landing-layer, .scene")!
-      .querySelectorAll<SVGPathElement>("path.line");
+    // Notes on the desk are solid paper, so lines may pass behind those.
+    const paths =
+      root
+        .closest(".landing-layer")
+        ?.querySelectorAll<SVGPathElement>("path.line") ?? [];
     for (const path of paths) {
       if (!path.getAttribute("d")) continue;
       const matrix = path.getScreenCTM()!;
@@ -242,7 +271,7 @@ test("motion landing line can be dragged, used by keyboard, and finished by scro
 });
 
 for (const [width, height] of sizes)
-  test(`motion About keeps its words clear of the line at ${width}×${height}`, async ({
+  test(`motion desk shows each thing beside its note at ${width}×${height}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -250,15 +279,43 @@ for (const [width, height] of sizes)
     await page.goto(`/?about=${width}`);
     await page.evaluate(() => document.fonts.ready);
     await ready(page);
-    for (const [index, rest] of rests.entries()) {
-      await scrollAbout(page, rest);
-      const words = `[data-panel]:nth-of-type(${index + 1}) .about-words`;
+    const upright = width < 768 || width <= height;
+    const times = upright ? rests.upright : rests.wide;
+    for (const [index, rest] of times.entries()) {
+      await scrollAbout(page, rest / times.at(-1)!);
+      const words = `[data-panel]:nth-of-type(${index + 1})`;
       expect(
         await problems(page, words),
         `panel ${index + 1} at ${width}×${height}`,
       ).toEqual([]);
-      for (const child of await page.locator(`${words} > *`).all())
-        await expect(child).toHaveCSS("opacity", "1");
+      const note = page.locator(words);
+      await expect(note).toHaveCSS("opacity", "1");
+      await expect(note).toBeInViewport({ ratio: 0.99 });
+      await expect(note.locator("h2, h3")).toHaveCSS("opacity", "1");
+      // Nothing it describes is hidden behind it, and nothing runs off screen.
+      const subject = subjects(upright)[index];
+      if (!subject) continue;
+      const clear = await page.evaluate(
+        ([words, subject]) => {
+          const note = document.querySelector(words!)!.getBoundingClientRect();
+          const header = document
+            .querySelector(".site-header")!
+            .getBoundingClientRect();
+          return [...document.querySelectorAll(subject!)].every((el) => {
+            const box = el.getBoundingClientRect();
+            return (
+              box.left >= 0 &&
+              box.right <= innerWidth &&
+              box.top >= header.bottom - 1 &&
+              (box.right <= note.left ||
+                box.left >= note.right ||
+                box.bottom <= note.top)
+            );
+          });
+        },
+        [words, subject],
+      );
+      expect(clear, `${subject} at ${width}×${height}`).toBe(true);
     }
   });
 
@@ -273,23 +330,73 @@ test("motion About plays forwards and backwards to the same picture", async ({
       world:
         document.querySelector<HTMLElement>("[data-about-world]")!.style
           .transform,
-      fills: [...document.querySelectorAll("[data-fill]")].map((el) =>
-        Number(getComputedStyle(el).opacity).toFixed(2),
+      fills: [...document.querySelectorAll("#about .line")].map((el) =>
+        Number(getComputedStyle(el).fillOpacity).toFixed(2),
       ),
-      lines: [...document.querySelectorAll("#about path.line")].map((el) =>
-        el.getAttribute("stroke-dasharray"),
+      moves: [
+        ...document.querySelectorAll<SVGElement>(
+          "#about :is([data-panel], [data-item], [data-swing], [data-hat], [data-pad])",
+        ),
+      ].map((el) => el.style.transform + el.style.opacity),
+      lines: [...document.querySelectorAll<SVGElement>("#about path.line")].map(
+        (el) => el.getAttribute("stroke-dasharray") ?? el.style.strokeDasharray,
       ),
     }));
   const forwards = [];
-  for (const at of [0.1, 0.3, 0.55, 0.95]) {
+  for (const at of [0.12, 0.34, 0.55, 0.77]) {
     await scrollAbout(page, at);
     forwards.push(await state());
   }
   expect(new Set(forwards.map((item) => item.world)).size).toBeGreaterThan(2);
-  for (const [index, at] of [0.95, 0.55, 0.3, 0.1].entries()) {
+  for (const [index, at] of [0.77, 0.55, 0.34, 0.12].entries()) {
     await scrollAbout(page, at);
     expect(await state()).toEqual(forwards[3 - index]);
   }
+});
+
+test("motion scrolling back up keeps the landing on its screen until it fills the window", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await ready(page);
+  await scrollAbout(page, 0.1);
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ apart: number; undone: boolean; frames: number }>(
+        (resolve) => {
+          const landing = document.querySelector("[data-landing-screen]")!;
+          const field = document.querySelector<HTMLElement>(
+            "[data-landing-field]",
+          )!;
+          const glass = document.querySelector("[data-about-screen]")!;
+          let apart = 0;
+          let undone = false;
+          let frames = 0;
+          let still = 0;
+          const step = () => {
+            // Straight back up, faster than the scene follows.
+            window.scrollBy({ top: -80, behavior: "instant" });
+            const page = landing.getBoundingClientRect();
+            const screen = glass.getBoundingClientRect();
+            const middle = (box: DOMRect) => box.top + box.height / 2;
+            const small = page.width < innerWidth - 1;
+            if (small)
+              apart = Math.max(apart, Math.abs(middle(page) - middle(screen)));
+            const sweep = parseFloat(field.style.getPropertyValue("--sweep"));
+            undone ||= small && sweep < 100;
+            frames++;
+            still = window.scrollY === 0 && !small ? still + 1 : 0;
+            if (still > 20) resolve({ apart, undone, frames });
+            else requestAnimationFrame(step);
+          };
+          step();
+        },
+      ),
+  );
+  expect(seen.frames).toBeGreaterThan(30);
+  expect(seen.apart, "the page slid off its screen").toBeLessThan(3);
+  expect(seen.undone, "the page came undone on the desk").toBe(false);
 });
 
 test("keyboard focus brings an off-stage About link into view", async ({
@@ -297,13 +404,28 @@ test("keyboard focus brings an off-stage About link into view", async ({
 }) => {
   await page.goto("/#about");
   await ready(page);
-  const link = page.getByRole("link", { name: "Read my résumé" });
+  const link = page.getByRole("link", { name: "Here’s my résumé" });
   await line(page).focus();
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
-  await expect(link).toBeInViewport({ ratio: 1 });
+  await expect(link).toBeInViewport({ ratio: 0.99 });
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/resume\/$/);
+});
+
+test("motion is full for everyone until they choose otherwise", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await ready(page);
+  await expect(page.locator("html")).toHaveAttribute("data-scenes", "on");
+  await expect(page.locator("#motion-preference")).toHaveValue("full");
+  await page.selectOption("#motion-preference", "system");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+  await page.reload();
+  await expect(page.locator("#motion-preference")).toHaveValue("system");
+  await expect(page.locator("html")).not.toHaveAttribute("data-scenes");
 });
 
 test("reduced motion, short screens and failed scripts show About as a plain page", async ({
@@ -316,17 +438,30 @@ test("reduced motion, short screens and failed scripts show About as a plain pag
     await expect(page.locator("h1")).toBeVisible();
     for (const panel of await page.locator("[data-panel]").all()) {
       await panel.scrollIntoViewIfNeeded();
-      await expect(panel.locator(".about-statement")).toBeInViewport();
-      await expect(panel.locator(".about-statement")).toHaveCSS("opacity", "1");
+      await expect(panel.locator("h2, h3")).toBeInViewport();
+      await expect(panel).toHaveCSS("opacity", "1");
+      const covered = await panel.locator("h2, h3").evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const top = document.elementFromPoint(
+          box.left + 4,
+          box.top + box.height / 2,
+        );
+        return !!top && !top.closest("[data-panel], .site-header");
+      });
+      expect(covered, "the desk covers a note").toBe(false);
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(page.viewportSize()!.width);
   };
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.selectOption("#motion-preference", "reduced");
+  await page.goto("/?reduced");
   await plain();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Each note brings its own part of the desk with it.
+  for (const view of await page.locator(".note-view").all())
+    await expect(view).toBeVisible();
+  await page.selectOption("#motion-preference", "full");
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/?short");
   await plain();

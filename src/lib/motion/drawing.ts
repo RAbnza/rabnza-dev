@@ -9,10 +9,15 @@ export interface Scene {
   section: HTMLElement;
   /** Called on every layout change, before the first render. */
   layout: () => void;
-  render: (progress: number) => void;
+  /** `scroll` is passed in: reading it between scenes would lay out the page again. */
+  render: (progress: number, scroll: number) => void;
   revert: () => void;
-  /** Viewport heights of lead-in before the stage locks. */
+  /** Viewport heights the scene starts before its stage locks; negative for after. */
   lead: number;
+  /** The most of the scene to play per millisecond, however fast the scroll. */
+  pace?: number;
+  /** Told when the scene stops and starts moving. */
+  settle?: (still: boolean) => void;
 }
 
 export const clamp = (value: number) => Math.max(0, Math.min(1, value));

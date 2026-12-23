@@ -95,11 +95,11 @@ const socialImage = siteOrigin
         try {
           preference = localStorage.getItem("portfolio-motion-preference");
         } catch {
-          // Denied storage falls back to the system motion preference.
+          // Denied storage keeps the default, full motion.
         }
         if (
           preference === "reduced" ||
-          (preference !== "full" &&
+          (preference === "system" &&
             matchMedia("(prefers-reduced-motion: reduce)").matches)
         )
           return;

@@ -115,8 +115,13 @@ test("motion pre-paint gate covers a delayed import and late imports never reset
   page,
 }) => {
   for (const delay of [650, 1800]) {
+    // The short delay lasts until the first checks are done, so a busy machine
+    // can't miss it.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
     await page.route("**/portfolio.*.js", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      if (delay === 650) await held;
+      else await new Promise((resolve) => setTimeout(resolve, delay));
       await route.continue();
     });
     await page.goto(`/?delay=${delay}#home`, { waitUntil: "domcontentloaded" });
@@ -127,6 +132,7 @@ test("motion pre-paint gate covers a delayed import and late imports never reset
         "pending",
       );
       await expect(title).toHaveCSS("opacity", "0");
+      release();
       await expect(title).toHaveAttribute("data-text-state", "pending");
       await expect(title).toHaveCSS("opacity", "0");
     } else {

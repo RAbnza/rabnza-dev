@@ -1,31 +1,21 @@
 import { createTimeline, stagger } from "animejs";
-import {
-  clamp,
-  drawable,
-  offsetIn,
-  prime,
-  undraw,
-  type Scene,
-} from "./drawing";
+import { clamp, drawable, offsetIn, undraw, type Scene } from "./drawing";
 
 const root = document.documentElement;
 export const stackedQuery = "(max-width: 47.99rem), (max-aspect-ratio: 1/1)";
 
 /** The page builds itself: a line sweeps over the unfinished version and leaves
- *  the finished one. Visitors can drag it back; scrolling completes it, then
- *  pulls away to show the page on a screen. */
+ *  the finished one. Visitors can drag it back; scrolling completes it. Then the
+ *  desk scene pulls back and the page turns out to be on a screen there. */
 export function landingScene(section: HTMLElement, entrance: boolean): Scene {
   const get = <T extends Element = HTMLElement>(name: string) =>
     section.querySelector<T & HTMLElement>(`[data-landing-${name}]`)!;
-  const stage = section.firstElementChild as HTMLElement;
-  const screen = get("screen");
+  const stage = section.querySelector<HTMLElement>(".scene-stage")!;
   const field = get("field");
   const handle = get("sweep");
   const outline = section.querySelector<SVGPathElement>(
     "[data-landing-outline]",
   )!;
-  const stand = section.querySelector<SVGPathElement>("[data-landing-stand]")!;
-  const cable = section.querySelector<SVGPathElement>("[data-landing-cable]")!;
   const stacked = window.matchMedia(stackedQuery).matches;
   // Upright screens have one wide window behind you; wide ones, a drawing on
   // each side.
@@ -78,6 +68,7 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
     field.style.setProperty("--sweep", `${x}%`);
     handle.setAttribute("aria-valuenow", String(Math.round(x)));
     const line = (x / 100) * width;
+    handle.style.transform = `translateX(${line}px)`;
     headerParts.forEach((part, i) => {
       const box = headerBoxes[i];
       if (!box) return;
@@ -184,29 +175,12 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
     on,
   );
 
-  const scale = stacked ? 0.66 : 0.56;
-  const exit = createTimeline({
-    autoplay: false,
-    defaults: { ease: "inOutQuad", duration: 620 },
-  })
-    .add(screen, { scale: [1, scale] }, 300)
-    .add(field, { borderRadius: ["0px", stacked ? "44px" : "22px"] }, 300)
-    .add(get("bezel"), { opacity: [0, 1], duration: 160 }, 300)
-    .add(handle, { opacity: [1, 0], duration: 60 }, 280)
-    .add(drawable(stand), { draw: ["0 0", "0 1"], duration: 180 }, 640)
-    .add(
-      drawable(cable),
-      { draw: ["0 0", "0 1"], duration: 180, ease: "linear" },
-      800,
-    );
-  prime(exit);
-
   return {
     section,
     lead: 0,
+    pace: 1 / 600,
     layout: () => {
       width = stage.clientWidth;
-      const height = stage.clientHeight;
       headerBoxes = headerParts.map((part) => {
         const box = part.getBoundingClientRect();
         return { left: box.left, width: box.width };
@@ -215,19 +189,6 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
         getComputedStyle(nameTag.parentElement!).fontSize,
       );
       nameTag.textContent = `<h1> ${Math.round(size)}px`;
-      const middle = width / 2;
-      const bottom = height * (0.45 + 0.55 * scale) + 12;
-      const foot = bottom + height * 0.07;
-      stand.setAttribute(
-        "d",
-        stacked
-          ? ""
-          : `M${middle - 30} ${bottom}L${middle - 38} ${foot}L${middle - 120} ${foot}L${middle + 120} ${foot}L${middle + 38} ${foot}L${middle + 30} ${bottom}`,
-      );
-      cable.setAttribute(
-        "d",
-        `M${middle} ${stacked ? bottom : foot}L${middle} ${height}`,
-      );
       // Join the drawings into one line that runs off both sides.
       for (const { layer, links, pieces } of layers) {
         const boxes = pieces.map((piece) => {
@@ -267,18 +228,25 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
       paint();
     },
     render: (progress) => {
-      scrolled = clamp(progress / 0.3);
+      scrolled = progress;
       paint();
-      exit.seek(progress * 1000, true);
-      root.dataset.field = progress < 0.3 ? "on" : "off";
-      tiles.active(progress < 1);
+      const done = scrolled === 1;
+      handle.style.opacity = String(clamp((1 - scrolled) * 10));
+      if (root.dataset.field !== (done ? "off" : "on")) {
+        section.toggleAttribute("data-done", done);
+        root.dataset.field = done ? "off" : "on";
+      }
+      // On the desk it's a picture, too small for the shimmer to be worth it.
+      tiles.active(!done);
     },
     revert: () => {
       events.abort();
       tiles.stop();
       opening.revert();
-      exit.revert();
-      undraw([outline, stand, cable, ...buildLines]);
+      undraw([outline, ...buildLines]);
+      handle.style.removeProperty("opacity");
+      handle.style.removeProperty("transform");
+      section.removeAttribute("data-done");
       field.style.removeProperty("--sweep");
       headerParts.forEach((part) => {
         part.style.removeProperty("--cut");

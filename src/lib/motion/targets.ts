@@ -3,7 +3,7 @@
 export const textTargets = {
   title: ".page-heading h1",
   support:
-    "main h3, .tech-row h4, .prose h2, .resume-section h2, .case-chapter h2",
+    "main h3:not(.note > h3), .tech-row h4, .prose h2, .resume-section h2, .case-chapter h2",
   label: "main .eyebrow",
   body: ".section-intro, .capability > p, .story-chapter > div > p:not(.eyebrow), .flagship-intro > p, .flagship-header > div > p:not(.eyebrow), .project-card > p, .contact-copy > p:not(.eyebrow), .page-heading .lead, .prose > p, .tech-heading > p:not(.eyebrow), .tech-row p, .form-intro",
   metadata: ".tags, .tech-tools, .story-detail",

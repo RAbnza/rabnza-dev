@@ -7,6 +7,13 @@ export function setupNavigation() {
   const sections = Array.from(
     document.querySelectorAll<HTMLElement>("[data-journey]"),
   );
+  // Overlapping scenes mark which part of themselves counts as being there.
+  const areas = new Map(
+    sections.map((section) => [
+      section.querySelector(":scope > [data-nav-area]") ?? section,
+      section,
+    ]),
+  );
   const visible = new Set<HTMLElement>();
   const update = () => {
     const section = sections.find((section) => visible.has(section));
@@ -22,7 +29,7 @@ export function setupNavigation() {
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        const section = entry.target as HTMLElement;
+        const section = areas.get(entry.target)!;
         if (entry.isIntersecting) visible.add(section);
         else visible.delete(section);
       });
@@ -30,6 +37,6 @@ export function setupNavigation() {
     },
     { rootMargin: "-20% 0px -45% 0px" },
   );
-  sections.forEach((section) => observer.observe(section));
+  areas.forEach((_, area) => observer.observe(area));
   return () => observer.disconnect();
 }

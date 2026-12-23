@@ -119,9 +119,10 @@ test("reduced motion, keyboard navigation and email copy work", async ({
   page,
   context,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
+  await page.selectOption("#motion-preference", "reduced");
+  await page.reload();
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "Skip to main content" }),
@@ -151,7 +152,9 @@ test("static pages retain all content without JavaScript", async ({
   await page.goto("http://127.0.0.1:4322/");
   await expect(page.locator(".story-inline-media")).toHaveCount(4);
   await expect(page.locator(".story-inline-media").last()).toBeVisible();
-  await page.getByRole("link", { name: "Read my résumé", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Here’s my résumé", exact: true })
+    .click();
   await expect(page.locator("h1")).toContainText("Rendel Abainza");
   await context.close();
 });
@@ -192,6 +195,7 @@ test("motion survives denied storage, live OS changes, and history restoration",
     "true",
   );
   await expect(page.locator('[data-frame="3"]')).toHaveCSS("opacity", "1");
+  await page.selectOption("#motion-preference", "system");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("[data-story]")).not.toHaveAttribute(
     "data-enhanced",

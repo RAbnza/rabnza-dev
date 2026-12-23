@@ -10,7 +10,7 @@ for (const width of [320, 390, 768, 1440])
     const selectors = [
       "#about-title",
       "#capabilities-title",
-      "[data-panel]:first-of-type .about-statement",
+      "[data-panel]:nth-of-type(2) h3",
       "#tech-title",
       "#contact-title",
     ];

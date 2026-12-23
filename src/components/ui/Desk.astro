@@ -1,0 +1,370 @@
+---
+import { anime, games, lightNovels, manga, opm } from "@/data/favorites";
+
+// Everything stands on the shelf (y 300) or the desk (y 740). `.line` shapes are
+// drawn, then filled; `data-ink` fades in with them.
+const paper = "#fff";
+const lavender = "#cbb4f2";
+const pale = "#e9defc";
+const violet = "#7b4fc9";
+const pink = "#e6bcd6";
+const deep = "#2a1650";
+const on = (fill: string) => (fill === violet || fill === deep ? "#fff" : deep);
+
+const caseColors = [violet, paper, pink, lavender, paper, pale];
+const cases = anime.map((title, i) => ({
+  title,
+  fill: caseColors[i]!,
+  x: 130 + [6, 0, 10, 2, 8, 0][i]!,
+  y: 132 + i * 28,
+}));
+
+const spineColors = [pink, violet, pale, deep, lavender];
+let edge = 508;
+const spines = [
+  ...manga.map((title, i) => ({
+    lines: [title],
+    fill: spineColors[i]!,
+    width: 44,
+    height: [178, 186, 172, 184, 176][i]!,
+    size: 15.5,
+    gap: i === manga.length - 1 ? 22 : 0,
+  })),
+  ...lightNovels.map((title, i) => ({
+    lines: title.includes(": ") ? title.split(": ") : [title],
+    fill: [violet, paper, lavender, deep, pink][i]!,
+    width: 38,
+    height: [170, 164, 172, 160, 166][i]!,
+    size: title.includes(": ") ? 11.5 : title.length > 20 ? 12 : 13.5,
+    gap: 0,
+  })),
+].map((book) => {
+  const x = edge;
+  edge += book.width + book.gap;
+  return { ...book, x };
+});
+
+const discs = games.map((game, i) => ({
+  title: game.spine ?? game.name,
+  fill: [violet, paper, lavender, pink][i]!,
+  x: 902 + [4, 0, 8, 2][i]!,
+  y: 636 + i * 26,
+}));
+const tapes = opm.map((name, i) => ({
+  name,
+  fill: [lavender, pink, violet][i]!,
+  x: 1328 + [6, 0, 4][i]!,
+  y: 545 + i * 65,
+}));
+// Notes over the headphones: x, y, whether it's a pair, and its color.
+const melody: [number, number, boolean, string][] = [
+  [1186, 536, false, violet],
+  [1222, 498, true, deep],
+  [1276, 530, false, "#b9679b"],
+  [1296, 484, false, violet],
+];
+---
+
+<svg class="desk" viewBox="0 0 1500 860" aria-hidden="true">
+  <g id="desk-art" class="desk-art">
+    <!-- Light from the lamp -->
+    <path data-glow d="M214 528L306 474L640 740L60 740Z" fill="#fff"></path>
+
+    <!-- Desk -->
+    <g data-part="desk">
+      <path data-ink d="M-700 756H2200V3200H-700Z" fill="#d8c6f8"></path>
+      <path
+        class="line"
+        data-desk-line
+        d="M-700 740H2200V772H-700Z"
+        fill={lavender}
+      ></path>
+      <g data-ink>
+        <path
+          class="line"
+          d="M1180 806H1490V884H1180ZM1180 906H1490V984H1180ZM1310 842H1360M1310 942H1360"
+        ></path>
+      </g>
+    </g>
+
+    <!-- Shelf -->
+    <g data-part="shelf">
+      <path data-ink class="cast" d="M104 312H950V328H104Z"></path>
+      <path class="line" d="M190 316V352L222 316M880 316V352L848 316"></path>
+      <path class="line" d="M112 300H962V316H112Z" fill={lavender}></path>
+      {cases.map(({ title, fill, x, y }) => (
+        <g data-item>
+          <g class="lift">
+            <path class="line" d={`M${x} ${y}h352v28h-352z`} fill={fill} />
+            <g data-ink>
+              <path
+                d={`M${x + 14} ${y + 8}v12`}
+                stroke={on(fill)}
+                stroke-width="4"
+              />
+              <text
+                x={x + 26}
+                y={y + 19}
+                font-size={title.length > 45 ? 12.4 : 13}
+                fill={on(fill)}
+              >
+                {title}
+              </text>
+            </g>
+          </g>
+        </g>
+      ))}
+      <g data-hat>
+        <path
+          class="line"
+          d="M206 124C238 106 368 106 402 126C356 142 250 142 206 124Z"
+          fill={deep}
+        ></path>
+        <path
+          class="line"
+          d="M256 116C276 88 284 52 334 34C326 50 342 62 362 64C346 76 340 96 350 116C322 126 286 126 256 116Z"
+          fill={deep}
+        ></path>
+        <path
+          data-ink
+          d="M262 108C290 118 320 118 347 108L350 116C322 126 286 126 256 116Z"
+          fill={pink}
+        ></path>
+      </g>
+      {spines.map(({ lines, fill, x, width, height, size }) => (
+        <g data-item>
+          <g class="lift">
+            <path
+              class="line"
+              d={`M${x} ${300 - height}h${width}v${height}h-${width}z`}
+              fill={fill}
+            />
+            <g data-ink>
+              <path
+                d={`M${x + 9} ${312 - height}h${width - 18}M${x + 9} 290h${width - 18}`}
+                stroke={on(fill)}
+                stroke-width="3"
+              />
+              {lines.map((text, i) => (
+                <text
+                  transform={`translate(${x + width / 2 + (lines.length > 1 ? 7 - i * 14 : 0)} ${295 - height / 2}) rotate(90)`}
+                  text-anchor="middle"
+                  dy={size * 0.35}
+                  font-size={size}
+                  fill={on(fill)}
+                >
+                  {text}
+                </text>
+              ))}
+            </g>
+          </g>
+        </g>
+      ))}
+    </g>
+
+    <!-- Degree -->
+    <g data-part="degree">
+      <g data-swing>
+        <path class="line" d="M1096 102L1170 48L1244 102"></path>
+        <path data-ink class="cast" d="M1030 112H1290V298H1030Z"></path>
+        <path class="line" d="M1040 102H1300V288H1040Z" fill={violet}></path>
+        <path class="line" d="M1056 118H1284V272H1056Z" fill={paper}></path>
+        <g data-ink text-anchor="middle" fill={deep}>
+          <text x="1170" y="146" font-size="10" font-weight="500">
+            Polytechnic University of the Philippines
+          </text>
+          <text x="1170" y="188" font-size="22">
+            Computer Science
+          </text>
+          <text x="1170" y="212" font-size="13" font-weight="500">
+            cum laude
+          </text>
+          <path
+            d="M1080 246H1140M1212 246H1262"
+            stroke={deep}
+            stroke-width="2.5"
+          ></path>
+          <path
+            d="M1166 248L1160 270L1175 262L1190 270L1184 248Z"
+            fill={violet}
+          ></path>
+          <circle cx="1175" cy="242" r="13" fill={pink}></circle>
+        </g>
+        <circle data-ink cx="1170" cy="48" r="6" fill={deep}></circle>
+      </g>
+    </g>
+
+    <!-- Lamp -->
+    <g data-part="lamp">
+      <path class="line" d="M150 726L96 590L212 470" data-width="9"></path>
+      <path
+        class="line"
+        d="M92 740C92 722 208 722 208 740Z"
+        fill={violet}
+      ></path>
+      <circle class="line" cx="96" cy="590" r="9" fill={paper}></circle>
+      <path
+        class="line"
+        d="M196 476C186 440 226 414 256 432L306 474L214 528Z"
+        fill={violet}
+      ></path>
+    </g>
+
+    <!-- Phone and monitor. Their pictures sit over the glass, and desk.ts
+       reshapes the one the landing shrinks into to match the window. -->
+    <g data-part="phone">
+      <path data-ink data-cast class="cast" d="M242 547H340V741H242Z"></path>
+      <path class="line" d="M264 740L276 722H324L336 740Z" fill={violet}></path>
+      <path
+        class="line"
+        data-body
+        d="M266 537H334Q348 537 348 551V717Q348 731 334 731H266Q252 731 252 717V551Q252 537 266 537Z"
+        fill={deep}
+      ></path>
+    </g>
+    <g data-part="monitor">
+      <path data-ink data-cast class="cast" d="M368 392H846V704H368Z"></path>
+      <path class="line" d="M592 692H648L656 730H584Z" fill={lavender}></path>
+      <path
+        class="line"
+        d="M530 740C530 724 710 724 710 740Z"
+        fill={lavender}
+      ></path>
+      <path
+        class="line"
+        data-body
+        d="M396 380H844Q860 380 860 396V676Q860 692 844 692H396Q380 692 380 676V396Q380 380 396 380Z"
+        fill={paper}
+      ></path>
+      <g data-ink>
+        <path data-glass d="M396 396H844V676H396Z" fill="#1b0e35"></path>
+      </g>
+    </g>
+
+    <!-- Games -->
+    <g data-part="games">
+      {discs.map(({ title, fill, x, y }) => (
+        <g data-game>
+          <path class="line" d={`M${x} ${y}h236v26h-236z`} fill={fill} />
+          <text data-ink x={x + 16} y={y + 18} font-size="13" fill={on(fill)}>
+            {title}
+          </text>
+        </g>
+      ))}
+      <g transform="translate(904 453.6) scale(.6)">
+        <g data-pad>
+          <path
+            class="line"
+            data-width="7.5"
+            d="M74 304C44 300 44 236 60 190C70 146 96 128 130 128L160 128C172 142 228 142 240 128L270 128C304 128 330 146 340 190C356 236 356 300 326 304C296 304 284 250 254 246L146 246C116 250 104 304 74 304Z"
+            fill={paper}
+          ></path>
+          <g data-ink>
+            <path
+              d="M128 166V208M107 187H149"
+              stroke={deep}
+              stroke-width="12"
+              stroke-linecap="round"
+            ></path>
+            <circle data-press cx="262" cy="206" r="10" fill={violet}></circle>
+            <circle data-press cx="286" cy="186" r="10" fill={pink}></circle>
+            <circle data-press cx="262" cy="166" r="10" fill={violet}></circle>
+            <circle data-press cx="238" cy="186" r="10" fill={pink}></circle>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Music -->
+    <g data-part="music">
+      <path class="line" d="M1240 728V556" data-width="8"></path>
+      <path
+        class="line"
+        d="M1190 740C1190 726 1290 726 1290 740Z"
+        fill={violet}
+      ></path>
+      <g transform="translate(1120 490) scale(.6)">
+        <path
+          class="line"
+          data-width="14"
+          d="M90 214C90 60 310 60 310 214"
+        ></path>
+        <path
+          class="line"
+          data-width="7.5"
+          d="M90 206C60 206 56 222 56 246C56 270 60 286 90 286Q112 286 112 268L112 224Q112 206 90 206Z"
+          fill={pink}
+        ></path>
+        <path
+          class="line"
+          data-width="7.5"
+          d="M310 206C340 206 344 222 344 246C344 270 340 286 310 286Q288 286 288 268L288 224Q288 206 310 206Z"
+          fill={pink}
+        ></path>
+      </g>
+      <g data-song>
+        {melody.map(([x, y, pair, fill]) => (
+          <g transform={`translate(${x} ${y})`}>
+            <g data-note fill={fill} stroke={fill}>
+              <ellipse rx="8" ry="6" transform="rotate(-20)" />
+              {pair ? (
+                <g>
+                  <ellipse
+                    cx="27"
+                    cy="-5"
+                    rx="8"
+                    ry="6"
+                    transform="rotate(-20 27 -5)"
+                  />
+                  <path d="M7 -3V-36M34 -8V-41" />
+                  <path d="M7 -34L34 -39" stroke-width="8" />
+                </g>
+              ) : (
+                <path d="M7 -3V-38C9 -27 22 -26 18 -11" fill="none" />
+              )}
+            </g>
+          </g>
+        ))}
+      </g>
+      {tapes.map(({ name, fill, x, y }) => (
+        <g>
+          <path
+            class="line"
+            d={`M${x + 8} ${y}h100q8 0 8 8v49q0 8 -8 8h-100q-8 0 -8 -8v-49q0 -8 8 -8z`}
+            fill={fill}
+          />
+          <g data-ink>
+            <path d={`M${x + 9} ${y + 8}h98v21h-98z`} fill="#fff" />
+            <text
+              x={x + 58}
+              y={y + 23}
+              font-size="11"
+              text-anchor="middle"
+              fill={deep}
+            >
+              {name}
+            </text>
+            <path
+              d={`M${x + 36} ${y + 46}h44`}
+              stroke={deep}
+              stroke-width="22"
+              stroke-linecap="round"
+            />
+            {[36, 80].map((offset) => (
+              <circle
+                data-reel
+                cx={x + offset}
+                cy={y + 46}
+                r="6"
+                fill="none"
+                stroke="#fff"
+                stroke-width="4"
+                stroke-dasharray="5 4.4"
+              />
+            ))}
+          </g>
+        </g>
+      ))}
+    </g>
+  </g>
+</svg>

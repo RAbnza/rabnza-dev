@@ -3,9 +3,12 @@
 :root {
   --violet-deep: #2a1650;
   --violet-line: #6b469c;
+  --wall: #f1ebfd;
+}
+.line:not([fill]) {
+  fill: none;
 }
 .line {
-  fill: none;
   stroke: var(--violet-line);
   stroke-width: calc(4px * var(--line-scale, 1));
   stroke-linecap: round;
@@ -14,9 +17,6 @@
 .line-fill {
   fill: var(--lavender);
   opacity: 0.55;
-}
-[data-turned] [data-line] {
-  transform: translateX(400px) scaleX(-1);
 }
 .line-overlay {
   position: absolute;
@@ -58,8 +58,31 @@ html[data-scenes] .scene-stage {
   --tile: 60px;
   margin-top: calc(-1 * var(--header-height));
 }
+/* 45 for the sweep, then 250 lying over the desk until the app replaces it. The
+   times in desk.ts are thousandths of a screen, so 250svh is 2500 there. */
 html[data-scenes] .landing {
-  height: 250svh;
+  height: 395svh;
+}
+html[data-scenes] .landing .nav-area {
+  bottom: auto;
+  height: 125svh;
+}
+html[data-scenes] .about {
+  z-index: 1;
+  height: 1045svh;
+  margin-top: -395svh;
+}
+html[data-scenes] .about .nav-area {
+  top: 125svh;
+}
+/* The menu goes to the whole desk, not to the page still open on it. */
+html[data-scenes] #about.scene {
+  scroll-margin-top: -160svh;
+}
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  html[data-scenes] .about {
+    height: 1125svh;
+  }
 }
 html[data-field="on"] .site-header {
   background: transparent;
@@ -90,20 +113,32 @@ html[data-field="on"][data-scenes="on"] .wordmark > svg[data-over="finished"] {
 }
 .landing-screen {
   position: relative;
-  transform-origin: 50% 45%;
+  transform-origin: 0 0;
 }
 html[data-scenes] .landing-screen {
   height: 100%;
+  will-change: transform;
 }
-.landing-bezel {
+/* What counts as being in a section, for the menu. */
+.nav-area {
   position: absolute;
-  inset: -16px;
-  border-radius: 38px;
-  background: var(--violet-deep);
-  opacity: 0;
+  inset: 0;
+  pointer-events: none;
 }
-html:not([data-scenes]) .landing-bezel {
-  display: none;
+/* Once finished, the page is only a picture on the desk's screen. */
+html[data-scenes] .landing {
+  z-index: 2;
+  pointer-events: none;
+}
+html[data-scenes] .landing-screen {
+  pointer-events: auto;
+}
+html[data-scenes] .landing[data-done] .landing-screen {
+  pointer-events: none;
+}
+/* Fully covered by then, so there's no need to draw it. */
+html[data-scenes] .landing[data-done] .landing-build {
+  visibility: hidden;
 }
 .landing-field {
   position: relative;
@@ -355,10 +390,10 @@ html[data-scenes] .landing-build {
 .build-button:active {
   scale: 0.98;
 }
-@media (prefers-reduced-motion: no-preference) {
-  a.build-button:is(:hover, :focus-visible) svg {
-    animation: build-button-drop 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+html:not([data-motion="reduced"])
+  a.build-button:is(:hover, :focus-visible)
+  svg {
+  animation: build-button-drop 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes build-button-drop {
   0% {
@@ -394,7 +429,7 @@ html[data-scenes] .landing-build {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: var(--sweep, 0%);
+  left: 0;
   width: 48px;
   margin-left: -24px;
   cursor: ew-resize;
@@ -567,134 +602,266 @@ html[data-scenes] .landing-sweep {
   }
 }
 
-/* About: a camera moves across one large drawing. */
+/* About: one drawn desk, visited by a camera. */
 .about {
-  background: var(--silver-canvas);
+  background: var(--wall);
+}
+.about-stage {
+  overflow: clip;
 }
 .about-world {
   position: relative;
+  /* The desk is drawn past its edges, for the camera to look at. */
+  overflow: clip;
 }
-.about-panel {
-  position: relative;
-  display: grid;
-  gap: 32px;
-  align-items: center;
-  width: min(100% - 40px, 72rem);
-  margin-inline: auto;
-  padding-block: 56px;
-}
-.about-panel h2 {
-  font-size: 1.25rem;
-  letter-spacing: -0.01em;
-  color: var(--violet-line);
-  margin-bottom: 20px;
-}
-.about-statement {
-  font-size: clamp(1.75rem, min(3.7vw, 6.6svh), 3.4rem);
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+.desk {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
   font-weight: 600;
-  text-wrap: balance;
 }
-.about-statement + p {
-  max-width: 44ch;
-  margin-top: 20px;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-  color: var(--muted-light);
+/* From .desk-art, not .desk: the crops copy the drawing with <use>, and only
+   styles that start inside it follow. */
+.desk-art .line {
+  stroke: var(--violet-deep);
+  stroke-width: 4.5;
 }
-.about-statement + p .text-link {
-  margin-left: 8px;
-  font-size: inherit;
-  color: var(--violet-line);
+/* Thicker parts, and drawings shown at 60% of their size. */
+.desk-art .line[data-width="7.5"] {
+  stroke-width: 7.5;
 }
-.about-drawings {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 3vw, 48px);
+.desk-art .line[data-width="8"] {
+  stroke-width: 8;
 }
-@media (min-width: 48rem) {
-  .about-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(32px, 6vw, 96px);
+.desk-art .line[data-width="9"] {
+  stroke-width: 9;
+}
+.desk-art .line[data-width="14"] {
+  stroke-width: 14;
+}
+.desk-art .cast {
+  fill: rgb(74 42 128 / 0.2);
+}
+.desk-art [data-glow] {
+  opacity: 0.75;
+}
+.desk-art :is([data-swing], [data-hat], [data-pad], [data-press], [data-reel]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.desk-art [data-swing] {
+  transform-origin: 50% 0;
+}
+.desk-art [data-note] {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .desk-art .lift {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .about-panel-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(24px, 6svh, 64px);
-  }
-  .about-panel-row .about-words {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 48px;
-    align-items: end;
-  }
-  .about-panel-row .about-drawings {
-    max-width: calc(100svh * 1.35);
+  .desk-art [data-item]:hover .lift {
+    transform: translateY(-8px);
   }
 }
-html[data-scenes] .about {
-  height: 520svh;
-}
-html[data-scenes] .about-world {
-  height: 100%;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-html[data-scenes] .about-panel {
+/* A screen's glass, in the drawing's own units (1500 by 860). */
+.about-screen {
+  --wipe: 100%;
+  --x: 396;
+  --y: 396;
+  --w: 448;
+  --h: 280;
   position: absolute;
+  left: calc(var(--x) / 1500 * 100%);
+  top: calc(var(--y) / 860 * 100%);
+  width: calc(var(--w) / 1500 * 100%);
+  height: calc(var(--h) / 860 * 100%);
+  pointer-events: none;
+}
+.about-phone {
+  --x: 258;
+  --y: 544;
+  --w: 84;
+  --h: 180;
+  overflow: hidden;
+  border-radius: 9% / 4.2%;
+}
+.about-screen img {
   width: 100%;
   height: 100%;
-  margin: 0;
-  align-content: center;
-  padding: calc(var(--header-height) + 16px)
-    max(20px, calc((100% - var(--container-main)) / 2)) 32px;
+  object-fit: cover;
+  object-position: 0 0;
+  clip-path: inset(0 calc(100% - var(--wipe)) 0 0);
 }
-html[data-scenes] .about-panel:nth-of-type(2) {
-  left: 100%;
-  top: 40%;
+.about-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--wipe) - 1%);
+  width: 1%;
+  background: var(--violet-line);
+  opacity: 0;
 }
-html[data-scenes] .about-panel:nth-of-type(3) {
-  left: 100%;
-  top: 150%;
+.about-screen[data-on="true"]::after {
+  opacity: 1;
 }
-@media (max-width: 47.99rem) {
-  html[data-scenes] .about {
-    height: 460svh;
+/* Without motion: the whole desk, then each thing beside its note. */
+.about-notes {
+  display: grid;
+  gap: clamp(40px, 6vw, 72px);
+  width: min(100% - 40px, 62rem);
+  margin-inline: auto;
+  padding-block: 40px 80px;
+}
+.note-view {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--violet-deep);
+  border-radius: 14px;
+  background: var(--wall);
+  box-shadow: 8px 8px 0 rgb(74 42 128 / 0.28);
+}
+.note-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-weight: 600;
+}
+/* The monitor's glass within its view of 508 by 386. */
+.note-view img {
+  position: absolute;
+  left: calc(30 / 508 * 100%);
+  top: calc(30 / 386 * 100%);
+  width: calc(448 / 508 * 100%);
+  height: calc(280 / 386 * 100%);
+  object-fit: cover;
+  object-position: 0 0;
+}
+html:not([data-scenes]) .note:not(:has(.note-view)) {
+  justify-self: center;
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  html:not([data-scenes]) .note:has(.note-view) {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
   }
-  /* Drawing above, words below, and the last panel beside the second so the
-     line never crosses the text. */
-  .about-panel .line-drawing {
-    width: min(100%, 46svh);
+  html:not([data-scenes]) .note:nth-child(odd):has(.note-view) {
+    grid-template-columns: 1fr 1.35fr;
   }
-  .about-panel > .line-drawing {
-    order: -1;
+  html:not([data-scenes]) .note:nth-child(odd) .note-view {
+    order: 1;
   }
-  /* Two above, one below, so each drawing stays big enough to enjoy. */
-  .about-drawings {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 20px;
+}
+html:not([data-scenes]) .note-view {
+  margin-bottom: 20px;
+}
+html[data-scenes] .note-view {
+  display: none;
+}
+.note :is(h2, h3) {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--violet-deep);
+}
+.note p {
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: #43355f;
+}
+.note p + p {
+  margin-top: 10px;
+}
+.note .text-link {
+  display: inline;
+  font-size: inherit;
+  white-space: nowrap;
+  color: var(--violet-line);
+}
+html[data-scenes] .about-world {
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1500px;
+  transform-origin: 0 0;
+}
+html[data-scenes] .about-notes {
+  position: static;
+  width: auto;
+  padding: 0;
+}
+html[data-scenes] .note {
+  position: absolute;
+  width: min(24rem, 32vw);
+  padding: 20px 24px 22px;
+  border: 3px solid var(--violet-deep);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 8px 8px 0 rgb(74 42 128 / 0.28);
+}
+html[data-scenes] .note[data-side="left"] {
+  left: max(32px, calc((100% - var(--container-main)) / 2));
+  top: 34%;
+}
+html[data-scenes] .note[data-side="right"] {
+  right: max(40px, calc((100% - var(--container-main)) / 2));
+  top: 30%;
+}
+html[data-scenes] .note[data-side="bottom"] {
+  left: 50%;
+  bottom: 32px;
+  width: min(36rem, 60vw);
+  margin-left: calc(-1 * min(18rem, 30vw));
+}
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  html[data-scenes] .note[data-side] {
+    inset: auto auto 24px 50%;
+    width: min(100% - 32px, 34rem);
+    margin-left: calc(-1 * min(50% - 16px, 17rem));
+    padding: 16px 18px 18px;
   }
-  .about-drawings .line-drawing {
-    width: 100%;
+  .note p {
+    font-size: 1rem;
   }
-  .about-drawings .line-drawing:last-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 56%;
+}
+/* The smallest phones: leave room for the thing the note is about. */
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  html[data-scenes] .note[data-side] {
+    bottom: 14px;
+    width: calc(100% - 20px);
+    margin-left: calc(10px - 50%);
+    padding: 12px 14px 13px;
   }
-  html[data-scenes] .about-panel:nth-of-type(3) {
-    left: 200%;
-    top: 80%;
+  html[data-scenes] .note :is(h2, h3) {
+    margin-bottom: 4px;
+    font-size: 1.125rem;
+  }
+  html[data-scenes] .note p {
+    font-size: 0.9375rem;
+    line-height: 1.38;
+  }
+  html[data-scenes] .note p + p {
+    margin-top: 6px;
   }
 }
 @media print {
-  html[data-scenes] :is(.scene, .scene-stage, .about-world, .about-panel) {
+  html[data-scenes]
+    :is(.scene, .scene-stage, .about-world, .about-notes, .note) {
     position: relative;
     inset: auto !important;
+    width: auto;
     height: auto;
+    margin: 0 !important;
     overflow: visible;
+    opacity: 1 !important;
     transform: none !important;
-  }
-  .about .line-overlay {
-    display: none;
   }
 }

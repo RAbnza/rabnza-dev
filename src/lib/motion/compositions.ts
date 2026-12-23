@@ -94,7 +94,7 @@ export function setupCompositions(
       );
       scene.value = Math.max(scene.value, raw);
       progress.set(scene.element, scene.value);
-      scene.element.dataset.sectionState =
+      const state =
         scrollY > scene.bottom - innerHeight * 0.6
           ? "handoff"
           : scrollY > scene.end + innerHeight * 0.2
@@ -104,6 +104,8 @@ export function setupCompositions(
               : raw > 0
                 ? "introduction"
                 : "approaching";
+      if (scene.element.dataset.sectionState !== state)
+        scene.element.dataset.sectionState = state;
       if (scene.value === scene.last) continue;
       scene.last = scene.value;
       scene.timeline.seek(scene.value * scene.timeline.duration, true);

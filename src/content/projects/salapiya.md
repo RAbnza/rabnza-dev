@@ -82,7 +82,6 @@ links:
 
 publication:
   published: true
-  homepage: true
 ---
 
 Money ends up in a lot of places: bank accounts, e-wallets, credit cards, debts you are still paying, and bills you split with family and friends. I built Salapiya to keep a clear, private record of all of it. It never holds, sends, or lends money itself.

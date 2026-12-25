@@ -24,6 +24,16 @@ export interface Scene {
   heading?: (to?: HTMLElement) => void;
 }
 
+/** Something on the ordinary page after the last scene, which carries on from it. */
+export interface Tail {
+  value: number;
+  /** Below 0 before it, and over 1 past it. */
+  target: (scroll: number) => number;
+  render: () => void;
+  /** Set by the scenes, which move it; to be called when `target` has changed. */
+  moved?: () => void;
+}
+
 export const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 /** Position inside `ancestor`, ignoring transforms. */
@@ -35,8 +45,10 @@ export function offsetIn(element: HTMLElement, ancestor: HTMLElement) {
     node && node !== ancestor;
     node = node.offsetParent as HTMLElement | null
   ) {
-    x += node.offsetLeft;
-    y += node.offsetTop;
+    // From inside the border of what it's in.
+    const inside = node !== element;
+    x += node.offsetLeft + (inside ? node.clientLeft : 0);
+    y += node.offsetTop + (inside ? node.clientTop : 0);
   }
   return { x, y, width: element.offsetWidth, height: element.offsetHeight };
 }

@@ -5,14 +5,14 @@ import { textTargets } from "./targets";
 type Pattern = keyof typeof textTargets;
 type TextRecord = { element: HTMLElement; pattern: Pattern };
 
-/** Ordinary text arrives once; scroll composition targets have a separate owner. */
+/** Ordinary text arrives once. */
 export function setupTextReveals(seen: WeakSet<Element>, prepare: boolean) {
   const records = new Map<HTMLElement, TextRecord>();
   const running = new Map<HTMLElement, ReturnType<typeof animate>>();
   const originals = new Map<HTMLElement, string | null>();
   for (const [pattern, selector] of Object.entries(textTargets)) {
     document.querySelectorAll<HTMLElement>(selector).forEach((element) => {
-      if (records.has(element) || element.closest("[data-arrival]")) return;
+      if (records.has(element)) return;
       records.set(element, { element, pattern: pattern as Pattern });
       originals.set(element, element.getAttribute("style"));
       element.dataset.textMotion = pattern;

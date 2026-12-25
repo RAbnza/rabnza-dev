@@ -17,7 +17,6 @@ links:
   source: https://github.com/RAbnza/TravelWise
 publication:
   published: true
-  homepage: true
 ---
 
 ## Planning within a constraint

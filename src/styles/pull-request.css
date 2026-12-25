@@ -1,0 +1,838 @@
+/* The pull request that adds me to your next project, and Contact, which merges it.
+   It's an ordinary page with a finished picture; with [data-scenes] scrolling
+   makes the changes one by one. */
+.request,
+.contact {
+  --open: #1a7f37;
+  --merged: #7a4bd0;
+  --thick: 5px;
+  /* The same in both, so the line goes down between them. */
+  --split: minmax(0, 1fr) minmax(0, 1.08fr);
+  --split-gap: clamp(36px, 4.6vw, 76px);
+  color: var(--violet-deep);
+  background: var(--wall);
+}
+.request .line,
+.contact .line {
+  stroke-width: var(--thick);
+}
+.request-art .line {
+  fill: none;
+  stroke-width: calc(4px * var(--line-scale, 1.25));
+}
+
+/* Out of the dark. Main comes in as wide as it left the history. */
+.work-bridge {
+  position: relative;
+  height: 240px;
+}
+/* A bit past both ends. Where the browser's scale puts those between two pixels, the
+   page behind would show as a thin bright line. */
+.work-bridge::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 -4px;
+  background: linear-gradient(#1b0e35 6%, #4b3a70 38%, #a596c2 64%, #f1ebfd);
+}
+.bridge-line {
+  display: none;
+}
+html[data-scenes] .bridge-line {
+  position: absolute;
+  /* Further than the strip, whose edges would nick it. */
+  top: -4px;
+  bottom: -4px;
+  left: var(--exit, 14%);
+  display: block;
+  width: 14px;
+  margin-left: -7px;
+  clip-path: polygon(
+    calc(50% - var(--exit-width, 5px) / 2) 0,
+    calc(50% + var(--exit-width, 5px) / 2) 0,
+    calc(50% + var(--thick) / 2) 100%,
+    calc(50% - var(--thick) / 2) 100%
+  );
+  background: linear-gradient(
+    var(--lavender) 30%,
+    #dccffa 48%,
+    #55338a 60%,
+    var(--violet-line)
+  );
+  transform-origin: top;
+}
+
+.request-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 10px;
+  border-radius: 99px;
+  background: var(--open);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background 400ms;
+}
+.request-badge svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.request-badge:not([data-request-badge="merged"]) .badge-merged,
+.request-badge[data-request-badge="merged"] .badge-open {
+  display: none;
+}
+.request-badge[data-request-badge="merged"] {
+  background: var(--merged);
+}
+html:not([data-motion="reduced"]) .request-badge[data-request-badge="merged"] {
+  animation: badge-merge 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes badge-merge {
+  0% {
+    transform: scale(0.8);
+  }
+  45% {
+    transform: scale(1.22) rotate(-4deg);
+  }
+}
+[data-check] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-check] circle {
+  stroke: #8f76bd;
+  transition:
+    fill 240ms,
+    stroke 240ms;
+}
+[data-check] path {
+  stroke: #fff;
+  stroke-width: 2.8;
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: stroke-dashoffset 260ms;
+}
+[data-check][data-done] circle {
+  fill: var(--open);
+  stroke: var(--open);
+}
+[data-check][data-done] path {
+  stroke-dashoffset: 0;
+  transition-delay: 140ms;
+}
+.request-status,
+.request-checks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.request-status {
+  gap: 14px;
+}
+.request-small,
+.request-links {
+  display: none;
+}
+
+/* The ordinary page. */
+.request-view {
+  width: min(100% - 40px, 66rem);
+  margin-inline: auto;
+  padding-block: 72px 56px;
+}
+.request-body {
+  display: grid;
+  gap: clamp(28px, 5vw, 56px);
+  align-items: center;
+  margin-top: 20px;
+}
+.request-title h2 {
+  font-size: clamp(2.25rem, min(7.2vw, 13.5svh), 5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.request-title p {
+  margin-top: 16px;
+  color: #43355f;
+  font-size: clamp(1.125rem, 1.7vw, 1.625rem);
+}
+.request-title + .diff {
+  margin-top: 28px;
+}
+@media (min-width: 60rem) {
+  html:not([data-scenes]) .request-body {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The changes, as a diff. */
+.diff {
+  --diff: 1.125rem;
+  display: grid;
+  gap: clamp(8px, 1.6svh, 16px);
+}
+.diff-change {
+  overflow: hidden;
+  border: 2px solid #cdbcf0;
+  border-radius: 14px;
+  background: #fff;
+}
+.diff-file code {
+  font: 500 0.9375rem / 1.4 var(--font-mono);
+}
+.diff-line {
+  position: relative;
+  padding: 0.4em 18px 0.4em 2.5em;
+  font-size: var(--diff);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.diff-line::before {
+  position: absolute;
+  left: 1.05em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.diff-line :is(del, ins) {
+  text-decoration: none;
+}
+.diff-without {
+  background: #ffebe9;
+  color: #8c1a25;
+}
+.diff-without::before {
+  content: "−";
+}
+/* Crossed out along the text, from one line to the next. */
+.diff-without del {
+  background: linear-gradient(currentColor, currentColor) 0 54% /
+    calc(var(--struck, 1) * 100%) 2px no-repeat;
+}
+.diff-with {
+  background: #dafbe1;
+  color: #0c5327;
+}
+.diff-with::before {
+  content: "+";
+}
+.diff-proof {
+  padding: 0.6em 18px 1.1em calc(2.5 * var(--diff));
+  color: #43355f;
+  font-size: max(0.9375rem, 0.78 * var(--diff));
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.diff-proof .text-link {
+  gap: 4px;
+  min-height: 0;
+  color: var(--violet-line);
+  font-size: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The picture. */
+.request-art {
+  position: relative;
+  width: 100%;
+  /* For its round corners. As shares of their own box they'd be ovals, which make
+     Firefox stop for a moment when they first show. */
+  container-type: inline-size;
+  aspect-ratio: 640 / 450;
+}
+.request-art > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.request-art text {
+  fill: var(--violet-deep);
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 600;
+}
+.slip {
+  fill: #fff;
+  stroke: var(--violet-deep);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.slip-pink {
+  fill: var(--pink-mist);
+}
+.slip-lavender {
+  fill: #d9cbf8;
+}
+.slip-rule {
+  stroke: var(--violet-deep);
+  stroke-width: 2.5;
+}
+.wire {
+  fill: none;
+  stroke: #b7a2e3;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wire-paper {
+  fill: #fff;
+  stroke: none;
+}
+.art-screen {
+  position: absolute;
+  max-width: none;
+  border-radius: 1.875cqw;
+  object-fit: cover;
+  object-position: 0 0;
+}
+.art-sweep {
+  stroke: var(--violet-line);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.art-base {
+  fill: #d9cbf8;
+}
+.art-phone {
+  position: absolute;
+  overflow: hidden;
+  border: 0.32em solid var(--violet-deep);
+  border-radius: 2.4cqw;
+  background: #fff;
+  font-size: clamp(9px, 1vw, 16px);
+}
+.art-phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+.art-pill rect {
+  fill: var(--violet-deep);
+}
+.request-art .art-pill text {
+  fill: #fff;
+  font-size: 19px;
+}
+/* What it was before only makes sense while it changes. */
+html:not([data-scenes]) [data-slip] {
+  display: none;
+}
+
+/* Held: the title makes way for the changes, beside a picture that they change. */
+html[data-scenes] .request {
+  /* The strip lies over the end of the history. The section's own background only
+     starts below the stage, so it never comes up ahead of the strip. */
+  z-index: 3;
+  background: linear-gradient(transparent 100svh, var(--wall) 100svh);
+  height: 390svh;
+  margin-top: 240px;
+}
+/* The strip comes along above the stage. */
+html[data-scenes] .request .scene-stage {
+  overflow: visible;
+}
+html[data-scenes] .work-bridge {
+  position: absolute;
+  inset: auto 0 100%;
+}
+html[data-scenes] .request-view {
+  --bar: 60px;
+  /* The page's own margins. */
+  --side: 1.25rem;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  padding: 0;
+  overflow: clip;
+  /* Its edge would nick the line, so there the strip shows from under it. Laying the
+     strip over it instead makes Firefox stop for a moment further on. */
+  background: linear-gradient(transparent 2px, var(--wall) 2px);
+  content-visibility: auto;
+  container-type: size;
+}
+html[data-scenes] .request-links {
+  display: block;
+}
+html[data-scenes] .request-bar {
+  position: absolute;
+  z-index: 1;
+  top: var(--header-height);
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100% - 2 * var(--side), var(--container-main));
+  height: var(--bar);
+  margin-inline: auto;
+}
+html[data-scenes] .request-small {
+  display: block;
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html[data-scenes] .request-body {
+  position: absolute;
+  inset: calc(var(--header-height) + var(--bar) + 8px) 0 0;
+  grid-template-columns: var(--split);
+  gap: var(--split-gap);
+  width: min(100% - 2 * var(--side), var(--container-main));
+  margin: 0 auto;
+  padding-block: clamp(14px, 3svh, 40px) clamp(56px, 9svh, 96px);
+}
+html[data-scenes] .request-words {
+  display: grid;
+  align-items: center;
+}
+html[data-scenes] .request-words > * {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+html[data-scenes] .request-title h2 {
+  font-size: min(5.1vw, 13svh, 6.25rem);
+}
+html[data-scenes] .diff {
+  --diff: clamp(1.0625rem, min(1.5vw, 2.7svh), 1.5rem);
+}
+html[data-scenes] .request-room {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  container-type: size;
+}
+html[data-scenes] .request-art {
+  width: min(100cqw, 640 / 450 * 100cqh);
+}
+@media (min-width: 48rem) {
+  html[data-scenes] .request-view {
+    --side: 2rem;
+  }
+}
+/* Upright: the picture on top, and one change at a time under it. */
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  html[data-scenes] .request-view {
+    --bar: 52px;
+  }
+  html[data-scenes] .request-small {
+    display: none;
+  }
+  /* Main comes down on the left. */
+  html[data-scenes] .request-bar {
+    justify-content: end;
+  }
+  html[data-scenes] .request-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 72cqw) auto;
+    align-content: center;
+    gap: clamp(10px, 3svh, 44px);
+    padding-block: 18px 24px;
+  }
+  html[data-scenes] .request-room {
+    order: -1;
+    width: 100%;
+  }
+  html[data-scenes] .request-words {
+    align-items: start;
+  }
+  html[data-scenes] .request-title h2 {
+    font-size: min(11vw, 7.4svh);
+  }
+  html[data-scenes] .request-title p {
+    font-size: clamp(1.125rem, 2.9vw, 1.75rem);
+  }
+  html[data-scenes] .diff {
+    --diff: clamp(1.0625rem, 3.1vw, 1.75rem);
+  }
+  html[data-scenes] .diff-change {
+    grid-area: 2 / 1;
+  }
+}
+@media (max-width: 47.99rem) {
+  .work-bridge {
+    height: 190px;
+  }
+  html[data-scenes] .request {
+    margin-top: 190px;
+  }
+  .diff-line {
+    padding-right: 12px;
+    padding-left: 2.1em;
+  }
+  .diff-line::before {
+    left: 0.75em;
+  }
+  .diff-proof {
+    padding: 0.5em 12px 0.9em calc(2.1 * var(--diff));
+  }
+}
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  html[data-scenes] .request-view {
+    --bar: 44px;
+  }
+  html[data-scenes] .request-body {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-block: 12px 14px;
+  }
+  .diff-line {
+    padding-block: 0.3em;
+  }
+}
+
+/* Contact: merging it is writing to me. */
+.contact {
+  position: relative;
+  padding-block: clamp(56px, 8vw, 96px) clamp(72px, 9vw, 120px);
+}
+.contact .line {
+  fill: none;
+}
+/* It comes out of the pull request, and goes on inside the box. */
+.contact .line-overlay {
+  z-index: 4;
+}
+.contact-grid {
+  position: relative;
+  display: grid;
+  gap: 28px;
+}
+.contact-intro h2 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.contact-lead,
+.merge-intro {
+  color: #43355f;
+  text-wrap: pretty;
+}
+.contact-lead {
+  max-width: 30ch;
+  margin-top: 18px;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+}
+.contact-details {
+  min-width: 0;
+}
+.contact .email-link {
+  font-size: clamp(1rem, 1.7vw, 1.375rem);
+  font-weight: 600;
+}
+.merge {
+  position: relative;
+  min-width: 0;
+  padding: clamp(18px, 2.6vw, 34px);
+  border: 2px solid #cdbcf0;
+  border-radius: 16px;
+  background: #fff;
+  transition: border-color 500ms;
+}
+/* My line, and the one of your project it joins. */
+.merge-graph {
+  position: relative;
+  padding-right: 96px;
+}
+.merge-graph code {
+  display: block;
+  font: 500 0.875rem / 20px var(--font-mono);
+}
+.lane {
+  display: block;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--violet-deep);
+}
+.lane-yours {
+  margin: 5px -96px 10px 0;
+}
+.lane-mine {
+  margin-top: 5px;
+  background: var(--violet-line);
+}
+/* The line from above draws this one. */
+html[data-journey-motion] .lane-mine {
+  background: none;
+}
+.merge-join {
+  position: absolute;
+  right: 0;
+  bottom: -7.5px;
+  width: 96.5px;
+  height: 60px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--violet-line);
+  /* As thick as the line it carries on. */
+  stroke-width: var(--thick, 5px);
+  stroke-linecap: round;
+}
+.join-dots {
+  stroke-dasharray: 0.1 10;
+}
+.join-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
+}
+.merge-join circle {
+  fill: #fff;
+  stroke: var(--violet-deep);
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-merge="merged"] .join-dots {
+  visibility: hidden;
+}
+[data-merge="merged"] .join-line {
+  stroke-dashoffset: 0;
+  visibility: visible;
+}
+[data-merge="merged"] .merge-join circle {
+  fill: var(--merged);
+}
+.merge[data-merge="merged"] {
+  border-color: var(--merged);
+}
+.merge-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 26px;
+}
+.merge-facts ul {
+  display: grid;
+  gap: 8px;
+}
+.merge-facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.merge-facts [data-check] {
+  width: 24px;
+  height: 24px;
+}
+.merge-start {
+  margin-top: 24px;
+}
+.merge-start p {
+  margin-top: 10px;
+  color: #43355f;
+  font-size: 1rem;
+}
+.merge-button,
+.contact .form-send .button {
+  min-height: 56px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--open);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background 180ms,
+    transform 180ms;
+}
+.merge-button:hover,
+.contact .form-send .button:not(:disabled):hover {
+  background: #14652b;
+}
+.merge-button:active {
+  transform: scale(0.98);
+}
+.merge-button:focus-visible {
+  outline: 3px solid var(--violet-line);
+  outline-offset: 3px;
+}
+.contact .form-send .button:disabled {
+  cursor: not-allowed;
+  background: var(--soft-silver);
+  color: var(--muted-light);
+  transform: none;
+}
+.merge [hidden] {
+  display: none;
+}
+.merge-message {
+  padding-top: 24px;
+}
+.merge-message h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.merge-intro {
+  margin-block: 4px 14px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.form-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+.form-send .text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.contact .form-status {
+  min-height: 0;
+  margin-block: 12px 0;
+  font-size: 1rem;
+}
+.contact .form-status:empty {
+  margin: 0;
+}
+/* Beside the buttons where there's room. */
+.contact .form-privacy {
+  flex: 1 1 13rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+/* The whole message fits on the screen. */
+.contact .field {
+  margin-bottom: 14px;
+}
+.contact .field label {
+  margin-bottom: 5px;
+}
+.contact textarea {
+  height: clamp(84px, 14svh, 150px);
+}
+.merge-done:empty {
+  display: none;
+}
+.merge-done {
+  margin-top: 26px;
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+  outline: none;
+}
+.merge-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 2px solid #e4d9fa;
+}
+.merge-file span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.merge-file code {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.merge-file .text-link {
+  color: var(--violet-line);
+  font-size: 1rem;
+}
+.file-icon {
+  width: 26px;
+  fill: var(--pink-mist);
+  stroke: var(--violet-deep);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.file-icon path + path {
+  fill: none;
+}
+html:not([data-motion="reduced"]) {
+  [data-merge]:not([data-merge=""])
+    > :is(.merge-facts, .merge-start, .merge-message, .merge-file) {
+    animation: merge-part 320ms ease-out;
+  }
+  .join-line {
+    transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .merge-join circle {
+    transition: fill 200ms 800ms;
+  }
+  [data-merge="merged"] .merge-join circle {
+    animation: join-pop 520ms 780ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes merge-part {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes join-pop {
+  40% {
+    transform: scale(1.7);
+  }
+}
+@media (max-width: 47.99rem) {
+  .merge-button {
+    width: 100%;
+    padding-inline: 12px;
+    font-size: 1.0625rem;
+    text-wrap: balance;
+  }
+}
+@media (min-width: 64rem) {
+  .contact-grid {
+    grid-template-columns: var(--split);
+    grid-template-rows: auto 1fr;
+    gap: 40px var(--split-gap);
+  }
+  .merge {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+/* Links to my work. The section above starts before the desk is out of sight. */
+.work-anchor {
+  position: absolute;
+  top: 0;
+}
+html[data-scenes] .work-anchor {
+  top: 150svh;
+}
+
+@media print {
+  .request,
+  .contact {
+    display: none;
+  }
+}

@@ -1,20 +1,10 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Icon from "@/components/ui/Icon.astro";
-import ProjectCard from "@/components/ui/ProjectCard.astro";
 import Intro from "@/components/sections/Intro.astro";
 import About from "@/components/sections/About.astro";
-import FlagshipStory from "@/components/sections/FlagshipStory.astro";
-import ContactForm from "@/components/sections/ContactForm.astro";
 import Skills from "@/components/sections/Skills.astro";
-import { profile } from "@/data/profile";
-const supporting = (
-  await getCollection(
-    "projects",
-    ({ data, id }) => data.publication.homepage && id !== "salapiya",
-  )
-).sort((a, b) => a.data.priority - b.data.priority);
+import PullRequest from "@/components/sections/PullRequest.astro";
+import Contact from "@/components/sections/Contact.astro";
 ---
 
 <BaseLayout>
@@ -22,95 +12,7 @@ const supporting = (
     <Intro />
     <About />
     <Skills />
-    <div class="work-bridge" aria-hidden="true">
-      <span class="bridge-line" data-bridge-line></span>
-    </div>
-    <FlagshipStory />
-    <div class="daybreak-bridge" aria-hidden="true">
-      <span data-daybreak></span>
-      <p class="mono">The curiosity continues.</p>
-    </div>
-    <section
-      id="more-work"
-      class="section container-main journey-section"
-      data-journey="more-work"
-      aria-labelledby="supporting-title"
-    >
-      <div class="section-heading" data-reveal>
-        <div>
-          <p class="eyebrow" data-arrival="label">
-            04 / Further explorations
-          </p>
-          <h2 id="supporting-title" data-arrival="title">
-            Different problems.
-            <br />
-            The same curiosity.
-          </h2>
-        </div>
-        <a class="text-link" href="/projects/" data-arrival="action">
-          View all projects <Icon name="ArrowUpRight" />
-        </a>
-      </div>
-      <div class="project-grid project-grid-three">
-        {supporting.map((project) => (
-          <ProjectCard project={project} />
-        ))}
-      </div>
-    </section>
-    <section
-      id="contact"
-      class="contact-section journey-section"
-      data-journey="contact"
-      aria-labelledby="contact-title"
-    >
-      <div class="contact-orbit" aria-hidden="true" data-contact-orbit></div>
-      <div class="contact-light" aria-hidden="true" data-contact-light></div>
-      <div class="container-main contact-grid">
-        <div class="contact-copy">
-          <p class="eyebrow" data-arrival="label">
-            05 / The next chapter
-          </p>
-          <h2 id="contact-title" data-arrival="title">
-            Good work starts
-            <br />
-            with a conversation<span>.</span>
-          </h2>
-          <p data-arrival="body">
-            Have a junior developer opportunity or a project in mind? I’d be
-            glad to hear about it.
-          </p>
-          <div class="contact-details" data-arrival="action">
-            <a class="email-link" href={`mailto:${profile.email}`}>
-              {profile.email}
-              <Icon name="ArrowUpRight" size={20} />
-            </a>
-            <button
-              class="text-link copy-button"
-              type="button"
-              data-copy-email={profile.email}
-              hidden
-            >
-              <Icon name="Copy" size={16} />
-              Copy email address
-            </button>
-            <p
-              class="copy-status"
-              data-copy-status
-              role="status"
-              aria-live="polite"
-            ></p>
-            <div class="contact-socials">
-              <a class="text-link" href={profile.github}>
-                GitHub <Icon name="ArrowUpRight" size={16} />
-              </a>
-              <a class="text-link" href={profile.linkedin}>
-                LinkedIn <Icon name="ArrowUpRight" size={16} />
-              </a>
-            </div>
-          </div>
-        </div>
-        <ContactForm />
-      </div>
-    </section>
+    <PullRequest />
+    <Contact />
   </main>
 </BaseLayout>

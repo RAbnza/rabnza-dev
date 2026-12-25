@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon.astro";
 import LineDrawing from "@/components/ui/LineDrawing.astro";
 import portrait from "@/assets/projects/personal/portrait-cutout.webp";
 import { portraitOutline } from "@/data/drawings";
+import { resumeFile } from "@/data/profile";
 
 // The line that moves the line, from src/lib/motion/landing.ts.
 const source = [
@@ -68,12 +69,22 @@ const source = [
           </div>
           <div class="landing-words">
             <p>I build apps, from the screen you tap to the data behind it.</p>
-            <a class="build-button" href="#work">
-              <span>See my work</span>
-              <span class="build-button-cell">
-                <Icon name="ArrowDown" size={20} />
-              </span>
-            </a>
+            <div class="landing-actions">
+              <a class="build-button" href="#work">
+                <span>See my work</span>
+                <span class="build-button-cell">
+                  <Icon name="ArrowDown" size={20} />
+                </span>
+              </a>
+              <a
+                class="resume-button"
+                href={resumeFile}
+                target="_blank"
+                rel="noopener"
+              >
+                See my résumé
+              </a>
+            </div>
           </div>
         </div>
 
@@ -114,13 +125,16 @@ const source = [
           <code class="tag tag-source" set:html={source} />
           <div class="landing-words">
             <p>I build apps, from the screen you tap to the data behind it.</p>
-            <span class="build-button">
-              <span>See my work</span>
-              <span class="build-button-cell">
-                <Icon name="ArrowDown" size={20} />
+            <div class="landing-actions">
+              <span class="build-button">
+                <span>See my work</span>
+                <span class="build-button-cell">
+                  <Icon name="ArrowDown" size={20} />
+                </span>
+                <code class="tag">&lt;a href="#work"&gt;</code>
               </span>
-              <code class="tag">&lt;a href="#work"&gt;</code>
-            </span>
+              <span class="resume-button">See my résumé</span>
+            </div>
           </div>
         </div>
 

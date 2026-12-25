@@ -11,10 +11,15 @@ export function setupShots() {
     const total = row.children.length;
     /** Where it's sliding to, so quick clicks aren't lost on the way. */
     let goal: number | undefined;
-    const arrive = () => (goal = undefined);
-    row.addEventListener("scrollend", arrive, on);
-    row.addEventListener("pointerdown", arrive, on);
     const at = () => Math.round(row.scrollLeft / row.clientWidth);
+    // The end of the last slide can be told about after the next click.
+    const arrive = () => {
+      if (at() === goal) goal = undefined;
+    };
+    const take = () => (goal = undefined);
+    row.addEventListener("scrollend", arrive, on);
+    row.addEventListener("pointerdown", take, on);
+    row.addEventListener("wheel", take, { passive: true, ...on });
     row.addEventListener(
       "scroll",
       () => {

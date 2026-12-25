@@ -104,7 +104,7 @@ export function skillsScene(section: HTMLElement, desk: DeskScene): Scene {
   const end = get("[data-skills-end]");
   const cards = branches.map(({ id }) => get(`.pull[data-project="${id}"]`));
   const pictures = all<HTMLImageElement>("img");
-  const bridge = document.querySelector<HTMLElement>(".work-bridge");
+  const next = document.querySelector<HTMLElement>("#pull-request");
 
   const endPanels = stacked ? [...end.children] : [end];
   const panels = [
@@ -345,11 +345,11 @@ export function skillsScene(section: HTMLElement, desk: DeskScene): Scene {
     drawnAt = -1;
     headShown = undefined;
 
-    bridge?.style.setProperty(
+    next?.style.setProperty(
       "--exit",
       `${(mainX - whole.x) * whole.scale + width / 2}px`,
     );
-    bridge?.style.setProperty(
+    next?.style.setProperty(
       "--exit-width",
       `${compact ? (3.6 * pitch) / layouts.mini.row : 6 * whole.scale}px`,
     );
@@ -487,7 +487,8 @@ export function skillsScene(section: HTMLElement, desk: DeskScene): Scene {
     const deep = depth(time);
     const leaves = eases.inOutSine(within(time, leave));
     if (arrived) {
-      draw(deep, leaves);
+      // The line goes on in the next section, so it has to reach the end of this one.
+      draw(deep, leaves, leaves === 1);
       // The small version takes over where the messages would be too small.
       const near = compact
         ? clamp(
@@ -606,7 +607,8 @@ export function skillsScene(section: HTMLElement, desk: DeskScene): Scene {
       homeParent.insertBefore(end, home);
       delete stage.dataset.on;
       world.style.removeProperty("--u");
-      bridge?.removeAttribute("style");
+      for (const name of ["--exit", "--exit-width"])
+        next?.style.removeProperty(name);
       [
         world,
         rowList,

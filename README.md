@@ -4,7 +4,7 @@
 
 > Useful software, thoughtfully built.
 
-I’m a fresh Computer Science graduate focused on full-stack development. I’m seeking my first professional development role and am open to frontend, backend, software developer, and related entry-level opportunities.
+I’m a Computer Science graduate and full-stack developer. I build apps, from the screen you tap to the data behind it.
 
 **[Explore my live portfolio →](https://rabnza-dev.vercel.app/)**
 
@@ -85,6 +85,6 @@ See the [development guide](docs/DEVELOPMENT.md) for server management, verifica
 
 ## Get in touch
 
-Have a junior developer opportunity or a project in mind? I’d be glad to hear about it.
+Have a project in mind, or a question? I’d be glad to hear from you.
 
 [abainzarendel11@gmail.com](mailto:abainzarendel11@gmail.com) · [LinkedIn](https://www.linkedin.com/in/rendel-abainza/) · [GitHub](https://github.com/RAbnza)

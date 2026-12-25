@@ -80,41 +80,6 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
     }
   });
 
-test("motion chapters support forward/reverse scrolling, anchors, and live preferences", async ({
-  page,
-}) => {
-  await page.goto("/#work");
-  const story = page.locator("[data-story]");
-  await expect(story).toHaveAttribute("data-enhanced", "true");
-  for (const id of ["debts", "groups", "life", "groups", "debts", "money"]) {
-    await page.evaluate(
-      (id) =>
-        document.getElementById(id)!.scrollIntoView({ behavior: "instant" }),
-      id,
-    );
-    await expect(page.locator(`[data-chapter-link="${id}"]`)).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-    const index = ["money", "debts", "groups", "life"].indexOf(id);
-    await expect(page.locator(`[data-frame="${index}"]`)).toHaveCSS(
-      "opacity",
-      "1",
-    );
-  }
-  await page.selectOption("#motion-preference", "reduced");
-  await expect(story).not.toHaveAttribute("data-enhanced");
-  await expect(page.locator(".story-inline-media").first()).toBeVisible();
-  await page.reload();
-  await expect(page.locator("#motion-preference")).toHaveValue("reduced");
-  await page.selectOption("#motion-preference", "full");
-  await expect(story).toHaveAttribute("data-enhanced", "true");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(story).not.toHaveAttribute("data-enhanced");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(story).toHaveAttribute("data-enhanced", "true");
-});
-
 test("reduced motion, keyboard navigation and email copy work", async ({
   page,
   context,
@@ -129,9 +94,7 @@ test("reduced motion, keyboard navigation and email copy work", async ({
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main-content$/);
-  await expect(page.locator("[data-story]")).not.toHaveAttribute(
-    "data-enhanced",
-  );
+  await expect(page.locator("html")).not.toHaveAttribute("data-scenes");
   await page.getByRole("button", { name: "Copy email address" }).click();
   await expect(page.locator("[data-copy-status]")).toHaveText(
     "Email address copied.",
@@ -150,10 +113,14 @@ test("static pages retain all content without JavaScript", async ({
   });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4322/");
-  await expect(page.locator(".story-inline-media")).toHaveCount(4);
-  await expect(page.locator(".story-inline-media").last()).toBeVisible();
+  await expect(page.locator(".request-art")).toBeVisible();
+  await expect(page.locator("[data-change]")).toHaveCount(3);
+  // Opening and closing the form needs a script, so it's just open.
+  await expect(page.locator("[data-merge-open]")).toBeHidden();
+  await expect(page.locator("[data-merge-cancel]")).toBeHidden();
+  await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
   await page
-    .getByRole("link", { name: "Here’s my résumé", exact: true })
+    .getByRole("link", { name: "here’s my résumé", exact: true })
     .click();
   await expect(page.locator("h1")).toContainText("Rendel Abainza");
   await context.close();
@@ -189,40 +156,32 @@ test("motion survives denied storage, live OS changes, and history restoration",
       },
     });
   });
-  await page.goto("/#life");
-  await expect(page.locator("[data-story]")).toHaveAttribute(
-    "data-enhanced",
-    "true",
-  );
-  await expect(page.locator('[data-frame="3"]')).toHaveCSS("opacity", "1");
+  await page.goto("/#work");
+  const held = page.locator("html[data-scenes]");
+  await expect(held).toHaveCount(1);
+  await expect(page.locator("#capabilities-title")).toBeInViewport();
   await page.selectOption("#motion-preference", "system");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator("[data-story]")).not.toHaveAttribute(
-    "data-enhanced",
-  );
+  await expect(held).toHaveCount(0);
   await page.selectOption("#motion-preference", "full");
-  await expect(page.locator("[data-story]")).toHaveAttribute(
-    "data-enhanced",
-    "true",
-  );
-  await page
-    .getByRole("link", { name: "Read the case study", exact: true })
-    .click();
-  await expect(page.locator("h1")).toHaveText("Salapiya");
+  await expect(held).toHaveCount(1);
+  await page.getByRole("link", { name: "Read it as a page" }).click();
+  await expect(page.locator("h1")).toContainText("Rendel Abainza");
   await page.goBack();
-  await expect(page.locator("h1")).toContainText("Rendel");
+  await expect(page.locator("#hero-title")).toHaveCount(1);
   await page.selectOption("#motion-preference", "reduced");
-  await expect(page.locator(".story-stage")).not.toBeVisible();
+  await expect(held).toHaveCount(0);
 });
 
-test("failed animation download retains static chapters and working controls", async ({
+test("failed animation download leaves a plain page and working controls", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/portfolio.*.js", (route) => route.abort());
   await page.goto("/#work");
-  await expect(page.locator(".story-inline-media").first()).toBeVisible();
+  await expect(page.locator(".request-art").first()).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-scenes");
   await page.selectOption("#motion-preference", "reduced");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   expect(errors).toEqual([]);
@@ -232,13 +191,11 @@ test("short screens, touch, and enlarged text retain a usable layout", async ({
   page,
   browser,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 650 });
+  await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/#work");
-  await expect(page.locator(".story-stage")).not.toBeVisible();
-  // 200% text sizing exercises the rem-based motion eligibility guard.
+  await expect(page.locator("html")).not.toHaveAttribute("data-scenes");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
-  await expect(page.locator(".story-stage")).not.toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(1440);

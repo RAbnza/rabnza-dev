@@ -136,9 +136,7 @@ test("text stays settled on reentry and responsive rebuilds do not accumulate ob
     };
   });
   await page.goto("/#about");
-  const paragraph = page
-    .locator(".story-chapter > div > p:not(.eyebrow)")
-    .first();
+  const paragraph = page.locator(".contact-lead");
   await paragraph.scrollIntoViewIfNeeded();
   await expect(paragraph).toHaveAttribute("data-text-state", "settled");
   const baseline = await page.evaluate(
@@ -146,7 +144,7 @@ test("text stays settled on reentry and responsive rebuilds do not accumulate ob
       (window as unknown as { liveMotionObservers: object })
         .liveMotionObservers,
   );
-  const tags = page.locator(".project-card .tags").first();
+  const tags = page.locator(".email-link");
   await tags.scrollIntoViewIfNeeded();
   await expect(tags).toHaveAttribute("data-text-state", "settled");
   await paragraph.scrollIntoViewIfNeeded();

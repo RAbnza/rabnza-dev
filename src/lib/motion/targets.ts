@@ -3,12 +3,12 @@
 export const textTargets = {
   title: ".page-heading h1",
   support:
-    "main h3:not(.note > h3, dialog h3), .prose h2, .resume-section h2, .case-chapter h2",
+    "main h3:not(.scene h3, dialog h3), #contact-title, .prose h2, .resume-section h2, .case-chapter h2",
   label: "main .eyebrow",
-  body: ".section-intro, .story-chapter > div > p:not(.eyebrow), .flagship-intro > p, .flagship-header > div > p:not(.eyebrow), .project-card > p, .contact-copy > p:not(.eyebrow), .page-heading .lead, .prose > p, .form-intro",
-  metadata: ".tags, .story-detail",
+  body: ".section-intro, .project-card > p, .page-heading .lead, .prose > p, .contact-lead",
+  metadata: ".tags",
   action:
     "main section:not(.scene) .text-link, main header .text-link, main section:not(.scene) .button, main header .button, .email-link",
 } as const;
 
-export const entranceSelector = `${Object.values(textTargets).join(", ")}, [data-arrival], .story-inline-media, #more-work .project-image-link`;
+export const entranceSelector = Object.values(textTargets).join(", ");

@@ -2,6 +2,7 @@
 import type { ComponentProps } from "astro/types";
 import OtherProjects from "./OtherProjects.astro";
 import Shots from "./Shots.astro";
+import Icon from "@/components/ui/Icon.astro";
 import homeroom from "@/assets/projects/archive/homeroom.webp";
 import travelwise from "@/assets/projects/archive/travelwise.webp";
 import desk from "@/assets/projects/portfolio/desk.webp";
@@ -154,6 +155,8 @@ const opens = {
   aria-labelledby="capabilities-title"
   style={`${sizes};--last:${last}`}
 >
+  {/* Links to my work come here. */}
+  <span id="work" class="work-anchor"></span>
   <div class="scene-stage skills-stage" data-skills-stage>
     <div class="skills-ground" data-skills-ground aria-hidden="true"></div>
     <div class="note" data-panel data-side="right">
@@ -363,6 +366,13 @@ const opens = {
               See my other projects
             </a>
           </p>
+          <a class="skills-on" href="#pull-request">
+            <span>
+              <span class="skills-so-far">That’s my history so far. </span>
+              <b>Keep scrolling, there’s more below.</b>
+            </span>
+            <Icon name="ArrowDown" size={20} />
+          </a>
         </div>
       </div>
     </div>

@@ -17,7 +17,6 @@ links:
   source: https://github.com/COMP-016-Web-Development-Group-1/HomeRoom
 publication:
   published: true
-  homepage: true
 ---
 
 ## One household, two perspectives

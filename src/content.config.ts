@@ -92,7 +92,6 @@ const projects = defineCollection({
 
       publication: z.object({
         published: z.boolean().default(false),
-        homepage: z.boolean().default(false),
       }),
     }),
 });

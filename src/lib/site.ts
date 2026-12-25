@@ -52,8 +52,7 @@ export function setupSite() {
   const load = async () => {
     try {
       const { setupMotion } = await import("./motion/portfolio");
-      if (!disposed)
-        disposeMotion = setupMotion(document.querySelector("[data-story]"));
+      if (!disposed) disposeMotion = setupMotion();
     } catch {
       document.documentElement.removeAttribute("data-scenes");
       document.documentElement.removeAttribute("data-field");

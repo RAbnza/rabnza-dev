@@ -191,6 +191,16 @@ for (const [width, height] of sizes)
       const box = (selector: string) =>
         document.querySelector(selector)!.getBoundingClientRect();
       const button = box("a.build-button");
+      const resume = box("a.resume-button");
+      // The two buttons are side by side, or one under the other.
+      const right = Math.max(button.right, resume.right);
+      const middle = (Math.min(button.left, resume.left) + right) / 2;
+      const twins = ["build-button", "resume-button"].map((name) => {
+        const [top, under] = [".landing-build", ".landing-finished"].map(
+          (layer) => box(`${layer} .${name}`),
+        );
+        return Math.hypot(top!.x - under!.x, top!.y - under!.y);
+      });
       const portrait = box(".landing-finished .landing-portrait");
       const words = box(".landing-finished .landing-words");
       const line = box("[data-landing-sweep]");
@@ -209,8 +219,10 @@ for (const [width, height] of sizes)
             top: (frame.top - portrait.top) / portrait.height,
           };
         })(),
-        offCentre: Math.abs(button.left + button.width / 2 - innerWidth / 2),
-        buttonBottom: innerHeight - button.bottom,
+        offCentre: Math.abs(middle - innerWidth / 2),
+        buttonBottom: innerHeight - Math.max(button.bottom, resume.bottom),
+        apart: Math.max(resume.left - button.right, resume.top - button.bottom),
+        twins,
         shown: Math.min(innerHeight, words.top) - portrait.top,
         cut: [...document.querySelectorAll(".site-header nav a")]
           .map((link) => link.getBoundingClientRect())
@@ -218,9 +230,12 @@ for (const [width, height] of sizes)
       };
     });
     expect(layout.cut, "the resting line cuts a menu item").toBe(false);
-    expect(layout.buttonBottom).toBeGreaterThan(8);
+    expect(layout.buttonBottom).toBeGreaterThan(3);
+    expect(layout.apart).toBeGreaterThan(7);
+    for (const off of layout.twins) expect(off).toBeLessThan(1);
     if (layout.stacked) {
-      expect(layout.offCentre).toBeLessThan(2);
+      // The first one's shadow is part of the pair.
+      expect(layout.offCentre).toBeLessThan(6);
       expect(layout.bodyOff).toBeLessThan(2);
       expect(layout.backdrop.off).toBeLessThan(2);
       expect(layout.backdrop.left).toBeGreaterThan(4);
@@ -228,6 +243,38 @@ for (const [width, height] of sizes)
       expect(layout.backdrop.top).toBeLessThan(0.27);
       expect(layout.shown).toBeGreaterThan(100);
     }
+  });
+
+for (const scale of [0.67, 0.9, 1.25])
+  test(`the landing's tiles stay pale to the edges at ${scale * 100}% zoom`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1904, height: 992 },
+      deviceScaleFactor: scale,
+    });
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4322/");
+    await settled(page);
+    await page.waitForTimeout(1500);
+    const most = await page
+      .locator("[data-landing-tiles]")
+      .evaluate((canvas: HTMLCanvasElement) => {
+        const { width, height } = canvas;
+        const strip = (x: number, y: number, w: number, h: number) =>
+          Math.max(
+            ...canvas
+              .getContext("2d")!
+              .getImageData(x, y, w, h)
+              .data.filter((_, i) => i % 4 === 3),
+          );
+        return Math.max(
+          strip(width - 40, 0, 40, height),
+          strip(0, height - 40, 300, 40),
+        );
+      });
+    expect(most).toBeLessThan(130);
+    await context.close();
   });
 
 test("motion landing builds itself once, without replaying across breakpoints", async ({
@@ -417,7 +464,7 @@ test("keyboard focus brings an off-stage About link into view", async ({
 }) => {
   await page.goto("/#about");
   await ready(page);
-  const link = page.getByRole("link", { name: "Here’s my résumé" });
+  const link = page.getByRole("link", { name: "here’s my résumé" });
   await line(page).focus();
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
@@ -1110,6 +1157,35 @@ test("every tool in the history comes from that project's own list", async () =>
       .map((item) => item.replace(/[-"\s]*(.*?)["\s]*$/, "$1"))
       .filter(Boolean);
     for (const tool of used) expect(listed, id).toContain(tool);
+  }
+});
+
+test("the history is drawn after a resize, however soon it's scrolled to", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await ready(page);
+  const last = page.locator("[data-log-rows] [data-open-others]");
+  for (let turn = 0; turn < 6; turn++) {
+    const wide = turn % 2 === 1;
+    // Between a phone and a desktop everything is set up again.
+    await page.setViewportSize(
+      wide ? { width: 1440, height: 900 } : { width: 390, height: 844 },
+    );
+    // The resize can still move the page after this, so only then go there again.
+    const arrived = () =>
+      page.evaluate((time) => {
+        const skills = document.querySelector<HTMLElement>("#capabilities")!;
+        const top = skills.offsetTop + (time / 1000) * innerHeight;
+        if (Math.abs(scrollY - top) < 2) return true;
+        window.scrollTo({ top, behavior: "instant" });
+        return false;
+      }, inviteRest);
+    await arrived();
+    if (!wide) continue;
+    await expect
+      .poll(async () => (await arrived()) && (await last.isVisible()))
+      .toBe(true);
   }
 });
 

@@ -14,7 +14,6 @@ export const motionDurations = {
 export const motionEasings = {
   entrance: cubicBezier(0.22, 1, 0.36, 1),
   reading: cubicBezier(0.3, 0.05, 0.3, 1),
-  scrub: cubicBezier(0.4, 0, 0.6, 1),
   state: cubicBezier(0.4, 0, 0.2, 1),
 } as const;
 

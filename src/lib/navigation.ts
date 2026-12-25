@@ -18,8 +18,8 @@ export function setupNavigation() {
   const update = () => {
     const section = sections.find((section) => visible.has(section));
     const id = section?.dataset.journey;
-    const active =
-      id === "capabilities" ? "about" : id === "more-work" ? "work" : id;
+    // The history is the work itself.
+    const active = id === "capabilities" ? "work" : id;
     links.forEach((link) =>
       link.dataset.navSection === active
         ? link.setAttribute("aria-current", "location")

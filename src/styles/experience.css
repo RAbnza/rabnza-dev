@@ -25,70 +25,8 @@
   transform: scaleX(0);
   transform-origin: left;
 }
-.work-bridge {
-  position: relative;
-  overflow: hidden;
-  background: var(--night-canvas);
-  min-height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--lavender);
-}
-.flagship {
-  padding-top: 48px;
-}
-.contact-section {
-  position: relative;
-  overflow: hidden;
-}
-.contact-grid {
-  position: relative;
-  align-items: start;
-}
-.contact-copy > p:not(.eyebrow) {
-  max-width: 40ch;
-  margin-top: 24px;
-  color: var(--muted-light);
-}
-.contact-details {
-  margin-top: 40px;
-}
 .email-link {
   font-size: clamp(14px, 1.6vw, 20px);
-}
-.contact-orbit {
-  position: absolute;
-  width: 650px;
-  height: 650px;
-  left: -180px;
-  bottom: -360px;
-  border: 1px solid #c8b6f266;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.contact-orbit::after {
-  content: "";
-  position: absolute;
-  inset: 48px;
-  border: 1px solid #c8b6f266;
-  border-radius: 50%;
-}
-.contact-form {
-  padding: 32px;
-  background: var(--silver-canvas);
-  border: 1px solid #d4c9e3;
-  border-radius: 20px;
-  min-width: 0;
-}
-.contact-form h3 {
-  font-size: 26px;
-}
-.form-intro {
-  font-size: 14px;
-  color: var(--muted-light);
-  margin-top: 8px;
-  margin-bottom: 24px;
 }
 .form-row {
   display: grid;
@@ -104,10 +42,6 @@
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 500;
-}
-.field label > span {
-  font-weight: 400;
-  color: var(--muted-light);
 }
 .field input,
 .field textarea {
@@ -143,13 +77,6 @@
   font-size: 13px;
   color: var(--muted-light);
 }
-.contact-form .button:disabled {
-  cursor: not-allowed;
-  background: var(--soft-silver);
-  border-color: var(--control-border-light);
-  color: var(--muted-light);
-  transform: none;
-}
 .form-trap {
   position: absolute;
   width: 1px;
@@ -175,11 +102,6 @@
 [data-motion="reduced"] .reading-progress {
   display: none;
 }
-@media (max-width: 1023px) {
-  .contact-form {
-    padding: 24px;
-  }
-}
 @media (max-width: 767px) {
   .header-inner {
     padding-top: 4px;
@@ -191,95 +113,15 @@
     width: 36px;
     height: 36px;
   }
-  .work-bridge {
-    min-height: 120px;
-  }
-  .contact-grid {
-    gap: 48px;
-  }
-  .contact-form {
-    padding: 24px 20px;
-  }
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
   }
-  .contact-form h3 {
-    font-size: 24px;
-  }
-}
-.work-bridge {
-  min-height: 240px;
-  background: linear-gradient(#1b0e35, var(--night-canvas) 90%);
-}
-/* Main comes down out of the history and fades into the next section. --exit is
-   where it left. */
-.bridge-line {
-  position: absolute;
-  left: var(--exit, 50%);
-  top: 0;
-  height: 80%;
-  width: var(--exit-width, 7px);
-  margin-left: calc(var(--exit-width, 7px) / -2);
-  background: linear-gradient(var(--lavender) 30%, transparent);
-  transform-origin: top;
-}
-html:not([data-scenes]) .bridge-line {
-  display: none;
-}
-.daybreak-bridge {
-  position: relative;
-  height: 220px;
-  background: var(--night-canvas);
-  overflow: hidden;
-  display: grid;
-  place-items: end center;
-}
-.daybreak-bridge > span {
-  position: absolute;
-  inset: 0;
-  background: var(--silver-canvas);
-  clip-path: ellipse(100% 110% at 50% 100%);
-}
-.daybreak-bridge > p {
-  position: relative;
-  color: var(--charcoal);
-  background: var(--silver-canvas);
-  border-radius: 30px;
-  padding: 12px 20px;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  margin-bottom: 32px;
-}
-.contact-light {
-  position: absolute;
-  inset: -30% -20%;
-  background: radial-gradient(ellipse at 25% 65%, #c8b6f266, transparent 62%);
-  pointer-events: none;
-}
-.contact-orbit {
-  border-color: #ac91d188;
 }
 .project-image-link:focus-visible {
   clip-path: none !important;
 }
-@media (max-width: 767px) {
-  .work-bridge {
-    min-height: 190px;
-  }
-  .daybreak-bridge {
-    height: 150px;
-  }
-  .daybreak-bridge > p {
-    margin-bottom: 16px;
-    font-size: 9px;
-  }
-}
 @media print {
-  .work-bridge,
-  .daybreak-bridge {
-    display: none !important;
-  }
   [data-text-motion] {
     transform: none !important;
     clip-path: none !important;
@@ -301,10 +143,7 @@ html:not([data-scenes]) .bridge-line {
   }
 }
 @media print {
-  [data-text-motion],
-  [data-arrival],
-  .story-inline-media,
-  #more-work .project-image-link {
+  [data-text-motion] {
     opacity: 1 !important;
     clip-path: none !important;
     transform: none !important;

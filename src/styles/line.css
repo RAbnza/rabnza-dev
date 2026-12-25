@@ -73,8 +73,14 @@ html[data-scenes] .about {
   height: 1295svh;
   margin-top: -395svh;
 }
+/* After a fast scroll the stage stays while the section goes on. */
+html[data-scenes] .about-stage {
+  background: var(--wall);
+}
+/* Until the history has taken over the screen, 115 into Skills. */
 html[data-scenes] .about .nav-area {
   top: 125svh;
+  bottom: 235svh;
 }
 /* The menu goes to the whole desk, not to the page still open on it. */
 html[data-scenes] #about.scene {
@@ -340,18 +346,23 @@ html[data-scenes] .landing-build {
   position: absolute;
   left: max(20px, calc((100% - var(--container-main)) / 2));
   bottom: 7svh;
-  width: min(19.5vw, 17.5rem);
 }
 .landing-words p {
+  width: min(19.5vw, 17.5rem);
   font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
   line-height: 1.4;
   font-weight: 500;
+}
+.landing-actions {
+  display: flex;
+  gap: 19px;
+  width: fit-content;
+  margin-top: 24px;
 }
 .build-button {
   position: relative;
   display: inline-flex;
   align-items: stretch;
-  margin-top: 24px;
   border-radius: 12px;
   background: var(--violet-deep);
   color: #fff;
@@ -406,6 +417,31 @@ html:not([data-motion="reduced"])
   46% {
     transform: translateY(-36px);
   }
+}
+/* The same shape, but only an outline. It opens in another tab. */
+.resume-button {
+  display: grid;
+  place-items: center;
+  padding: 0 18px;
+  border: 2px solid var(--violet-deep);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.4);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 180ms;
+}
+a.resume-button:hover {
+  background: #fff;
+}
+.resume-button:active {
+  scale: 0.98;
+}
+.landing-build .resume-button {
+  border: 2px dashed var(--build-line);
+  background: none;
+  color: var(--build-line);
 }
 .landing-build .build-button {
   background: none;
@@ -484,8 +520,26 @@ html[data-scenes] .landing-sweep {
   .landing-words p {
     font-size: 1.0625rem;
   }
-  .build-button {
+  .landing-actions {
     margin-top: 14px;
+  }
+}
+/* Where the portrait is too close, one goes under the other. */
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1000) and (max-width: 74.99rem),
+  (min-width: 48rem) and (min-aspect-ratio: 1001/1000) and (min-height: 62rem) {
+  .landing-words {
+    bottom: max(14px, 7svh - 58px);
+  }
+  .landing-actions {
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .resume-button {
+    min-height: 46px;
+  }
+  .landing-build .build-button .tag {
+    display: none;
   }
 }
 
@@ -581,10 +635,46 @@ html[data-scenes] .landing-sweep {
     text-align: center;
   }
   .landing-words p {
+    width: auto;
     text-wrap: balance;
   }
-  .build-button {
-    margin-top: 16px;
+  /* Side by side, so the portrait keeps its room. */
+  .landing-actions {
+    gap: 17px;
+    margin: 16px auto 0;
+    /* The outline behind the first one. */
+    padding-bottom: 7px;
+  }
+  @media (max-width: 27rem) {
+    .landing-words :is(.build-button, .resume-button) {
+      font-size: 0.9375rem;
+    }
+    .landing-words .build-button > span:first-child {
+      padding: 14px 8px 14px 14px;
+    }
+    .landing-words .build-button-cell {
+      width: 38px;
+    }
+    .resume-button {
+      padding: 0 12px;
+    }
+  }
+  @media (max-width: 22.4rem) {
+    .landing-actions {
+      gap: 12px;
+    }
+    .landing-words :is(.build-button, .resume-button) {
+      font-size: 0.875rem;
+    }
+    .landing-words .build-button > span:first-child {
+      padding: 13px 5px 13px 11px;
+    }
+    .landing-words .build-button-cell {
+      width: 32px;
+    }
+    .resume-button {
+      padding: 0 8px;
+    }
   }
   .landing-sweep span {
     top: 64%;
@@ -1319,6 +1409,50 @@ html[data-scenes] .mini {
 }
 .note .skills-more {
   margin-top: 12px;
+}
+/* So nobody takes the search for the end. On the ordinary page it comes first. */
+.skills-on {
+  display: none;
+}
+html[data-scenes] .skills-on {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(43 22 80 / 0.25);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.skills-on b {
+  font-weight: 600;
+}
+/* Laptops and phones with little height only have room for one line. */
+@media (max-height: 50rem) {
+  html[data-scenes] .skills-on {
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    font-size: 0.875rem;
+  }
+  .skills-so-far {
+    display: none;
+  }
+}
+.skills-on:hover b {
+  color: var(--violet-line);
+}
+.skills-on svg {
+  flex: none;
+}
+html:not([data-motion="reduced"]) .skills-on svg {
+  animation: skills-on 1.8s ease-in-out infinite;
+}
+@keyframes skills-on {
+  50% {
+    transform: translateY(5px);
+  }
 }
 .note .skills-answer {
   min-height: 3em;

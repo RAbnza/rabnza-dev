@@ -44,73 +44,6 @@ test("text entrances stay within the viewport for their entire animation", async
   }
 });
 
-test("motion compositions build with the showcase, hold, and stay established on return", async ({
-  page,
-}) => {
-  test.setTimeout(90000);
-  for (const width of [320, 390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(`/?composition=${width}#home`);
-    const heading = page.locator("#flagship-title");
-    await expect(heading).toHaveAttribute("data-motion-policy", "scroll-once");
-    await page.evaluate(() => document.fonts.ready);
-    const top = await page
-      .locator("#work")
-      .evaluate((el) => el.getBoundingClientRect().top + scrollY);
-    const revealed = () =>
-      heading.evaluate((el) => {
-        const style = getComputedStyle(el);
-        const right = parseFloat(
-          style.clipPath.slice(6).split(/\s+/)[1] || "0",
-        );
-        return Number(style.opacity) === 0 ? 0 : 1 - right / 100;
-      });
-    let previous = 0;
-    let partial = false;
-    let completedAt = 0;
-    for (let y = top - 900; y <= top + 100; y += 25) {
-      await scroll(page, y);
-      const opacity = await revealed();
-      expect(opacity).toBeGreaterThanOrEqual(previous - 0.002);
-      if (!partial && opacity > 0.25 && opacity < 0.7) {
-        partial = true;
-        await page.waitForTimeout(350);
-        expect(await revealed()).toBeCloseTo(opacity, 2);
-        await scroll(page, y - 60);
-        expect(await revealed()).toBeCloseTo(opacity, 2);
-        await scroll(page, y);
-      }
-      if (!completedAt && opacity >= 0.999) completedAt = y;
-      previous = opacity;
-    }
-    expect(partial).toBe(true);
-    expect(previous).toBe(1);
-    await scroll(page, completedAt);
-    const composition = await page.locator("#work").evaluate((el) => {
-      const nav = el.querySelector(".chapter-nav")!;
-      const visual = el.querySelector(
-        el.hasAttribute("data-enhanced") ? ".story-stage" : ".chapter-nav",
-      )!;
-      return {
-        visualTop: visual.getBoundingClientRect().top,
-        navOpacity: Number(getComputedStyle(nav).opacity),
-        titleTop: el.querySelector("h2")!.getBoundingClientRect().top,
-      };
-    });
-    expect(composition.visualTop).toBeLessThan(850);
-    expect(composition.navOpacity).toBeGreaterThan(0.9);
-    expect(composition.titleTop).toBeGreaterThan(60);
-    await page.screenshot({
-      path: `artifacts/refinement/work-established-${width}.png`,
-    });
-    await scroll(page, top + 1000);
-    await scroll(page, top - 500);
-    await expect(heading).toHaveCSS("opacity", "1");
-    await page.setViewportSize({ width, height: 840 });
-    await expect(heading).toHaveCSS("opacity", "1");
-  }
-});
-
 test("motion pre-paint gate covers a delayed import and late imports never reset visible text", async ({
   page,
 }) => {
@@ -125,7 +58,7 @@ test("motion pre-paint gate covers a delayed import and late imports never reset
       await route.continue();
     });
     await page.goto(`/?delay=${delay}#home`, { waitUntil: "domcontentloaded" });
-    const title = page.locator("#flagship-title");
+    const title = page.locator("#contact-title");
     if (delay === 650) {
       await expect(page.locator("html")).toHaveAttribute(
         "data-motion-boot",
@@ -151,8 +84,8 @@ test("motion pre-paint gate covers a delayed import and late imports never reset
 test("motion ordinary text is hidden before arrival and metadata stays calm on re-entry", async ({
   page,
 }) => {
-  await page.goto("/#home");
-  const tags = page.locator(".project-card .tags").first();
+  await page.goto("/projects/");
+  const tags = page.locator(".project-card .tags").last();
   await expect(tags).toHaveAttribute("data-text-state", "pending");
   await expect(tags).toHaveCSS("opacity", "0");
   await tags.scrollIntoViewIfNeeded();

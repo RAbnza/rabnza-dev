@@ -34,7 +34,7 @@ Playwright tests the **built `dist/` site**, automatically serving it on `127.0.
 - `src/content/projects/`: validated Markdown for all six projects.
 - `src/data/`: profile, navigation, and evidence-linked capabilities.
 - `src/layouts/`: shared document and project layouts.
-- `src/components/`: header/footer, static UI, flagship narrative, and engineering detail.
+- `src/components/`: header/footer, static UI, the homepage sections, and engineering detail.
 - `src/lib/motion/`: held scenes, scroll scenes, and persistent motion preferences.
 - `src/lib/contact.ts`: validated EmailJS submission with timeout and retry states.
 - `src/styles/`: finalized tokens and responsive editorial styles.
@@ -51,6 +51,6 @@ Set `PUBLIC_SITE_URL` to the final HTTPS production origin before the production
 
 For the contact form, configure `PUBLIC_EMAILJS_SERVICE_ID`, `PUBLIC_EMAILJS_TEMPLATE_ID`, and `PUBLIC_EMAILJS_PUBLIC_KEY` in a local uncommitted `.env` and the deployment environment, then rebuild. These are intentionally public browser identifiers; never add a private key. Confirm the recipient, template variables, domain restrictions, and real delivery before relying on the form. Until configured, the form explains its status and keeps Send disabled.
 
-Place an approved PDF at `public/resume/rendel-abainza-resume.pdf` and rebuild to enable the download automatically. To add a project, add a collection entry and local media; publication flags drive routes, archive, sitemap, and supporting homepage features.
+Place an approved PDF at `public/resume/rendel-abainza-resume.pdf` and rebuild to enable the download automatically. To add a project, add a collection entry and local media; publication flags drive routes, archive, and sitemap.
 
 Read [architecture and motion](ARCHITECTURE.md), [asset conventions](assets.md), and the original [development context](PORTFOLIO_PROJECT_DEVELOPMENT_CONTEXT.md). The planning context is preserved; implementation deviations are explained in the architecture notes.

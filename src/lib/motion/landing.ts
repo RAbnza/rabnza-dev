@@ -274,7 +274,8 @@ function tileFloor(canvas: HTMLCanvasElement, field: HTMLElement) {
     // Thirty frames a second is plenty for a slow shimmer.
     if (now - last < 32) return;
     last = now;
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    // In the page's pixels, which are smaller than the canvas's when zoomed out.
+    context.clearRect(0, 0, columns * size, rows * size);
     for (let row = 0; row < rows; row++)
       for (let column = 0; column < columns; column++) {
         const i = row * columns + column;

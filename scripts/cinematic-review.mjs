@@ -20,8 +20,7 @@ for (const width of [1440, 390, 320]) {
     "about",
     "capabilities",
     "work",
-    "debts",
-    "more-work",
+    "pull-request",
     "contact",
   ]) {
     await page.evaluate(

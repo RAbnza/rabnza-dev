@@ -65,7 +65,6 @@ links:
 
 publication:
   published: true
-  homepage: true
 ---
 
 TindaTrack is an inventory and sales management application designed for small local retail stores such as sari-sari stores.

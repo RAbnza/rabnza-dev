@@ -13,17 +13,24 @@ test("portfolio flow, section state and secondary return paths are clear", async
     "home",
     "about",
     "capabilities",
-    "work",
-    "more-work",
+    "pull-request",
     "contact",
   ]);
   await expect(page.locator('[data-nav-section="about"]')).toHaveAttribute(
     "aria-current",
     "location",
   );
+  // The history is the work, whichever name its link uses.
   await page
-    .getByRole("link", { name: "View all projects", exact: true })
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Work" })
     .click();
+  await expect(page.locator('[data-nav-section="work"]')).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await expect(page.locator("#capabilities-title")).toBeInViewport();
+  await page.goto("/projects/");
   await expect(
     page
       .getByRole("navigation", { name: "Main navigation" })
@@ -53,12 +60,12 @@ test("motion journey progresses and reverses on desktop and mobile, then cleans 
       "true",
     );
     const line = page.locator("[data-bridge-line]");
+    // The strip above the pull request, as a share of a screen before it.
     const move = async (fraction: number) => {
       await page.evaluate((fraction) => {
-        const bridge = document.querySelector(".work-bridge")!;
-        const top = bridge.getBoundingClientRect().top + scrollY;
+        const next = document.querySelector<HTMLElement>("#pull-request")!;
         window.scrollTo({
-          top: top - innerHeight * 0.7 + bridge.clientHeight * fraction,
+          top: next.offsetTop - innerHeight * (1.15 - fraction * 0.15),
           behavior: "instant",
         });
       }, fraction);
@@ -69,7 +76,7 @@ test("motion journey progresses and reverses on desktop and mobile, then cleans 
           ),
       );
     };
-    await move(-0.5);
+    await move(0);
     await expect
       .poll(() => line.evaluate((el) => el.style.transform))
       .not.toBe("");
@@ -77,11 +84,11 @@ test("motion journey progresses and reverses on desktop and mobile, then cleans 
     const beforeSize = await line.evaluate(
       (el) => new DOMMatrix(getComputedStyle(el).transform).m22,
     );
-    await move(0.7);
+    await move(1);
     await expect
       .poll(() => line.evaluate((el) => el.style.transform))
       .not.toBe(before);
-    await move(-0.5);
+    await move(0);
     await expect
       .poll(async () =>
         Math.abs(
@@ -95,7 +102,6 @@ test("motion journey progresses and reverses on desktop and mobile, then cleans 
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-journey-motion",
     );
-    await expect(page.locator(".text-mask")).toHaveCount(0);
     await expect(line).not.toHaveAttribute("style", /transform/);
     await expect(page.locator("#capabilities-title")).toHaveText(
       "What I’ve been building",

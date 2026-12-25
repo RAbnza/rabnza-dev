@@ -594,11 +594,6 @@ export function skillsScene(section: HTMLElement, desk: DeskScene): Scene {
       const index = panels.findIndex((panel) => panel.contains(element));
       return index < 0 ? undefined : rests[index]! / ending.length;
     },
-    // The projects on the way would only flash by.
-    heading: (to) =>
-      cards.forEach((card) =>
-        card.toggleAttribute("data-passed", !!to && card !== to),
-      ),
     revert: () => {
       observer.disconnect();
       desk.hide(false);

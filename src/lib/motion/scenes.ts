@@ -1,14 +1,12 @@
-import { eases } from "animejs";
 import { deskScene } from "./desk";
 import { landingScene } from "./landing";
 import { pullRequestScene } from "./pullRequest";
 import { skillsScene } from "./skills";
 import { clamp, type Scene, type Tail } from "./drawing";
+import { travel } from "./travel";
 
 export const scenesQuery = "(min-height: 34rem)";
 const root = document.documentElement;
-/** What someone does to scroll for themselves. */
-const taking = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
 export function setupScenes(entrance: boolean, tail: Tail) {
   const home = document.querySelector<HTMLElement>("#home.scene");
@@ -36,8 +34,6 @@ export function setupScenes(entrance: boolean, tail: Tail) {
   }));
   let frame = 0;
   let alive = true;
-  /** Where a link inside a scene is taking the page. */
-  let ride: { goal: HTMLElement; frame: number } | undefined;
   const target = (index: number, scroll: number) => {
     const { start, distance } = state[index]!;
     return clamp((scroll - start) / distance);
@@ -85,13 +81,14 @@ export function setupScenes(entrance: boolean, tail: Tail) {
     still = next;
     scenes.forEach((scene) => scene.settle?.(next));
   };
-  const tick = (now: number) => {
+  const tick = (now: number, leap = false) => {
     frame = 0;
     if (!alive || document.hidden) return;
-    // A link, not a scroll: go straight there instead of playing what's between.
+    // Not a scroll: go straight there instead of playing what's between.
     const scroll = window.scrollY;
     const past = scroll > state.at(-1)!.holds[1];
     const jumped =
+      leap ||
       Math.abs(scroll - scrolled) > window.innerHeight * 1.2 ||
       // Past all of them, there's nothing left to see of the earlier ones.
       (past && state.at(-2)!.value < 1);
@@ -139,7 +136,7 @@ export function setupScenes(entrance: boolean, tail: Tail) {
         // its way off the screen.
         const step = Math.abs(gap) * (1 - Math.exp(-passed / 150));
         const most = Math.max(
-          (ride || hurries ? Infinity : (scene.pace ?? Infinity)) * passed,
+          (hurries ? Infinity : (scene.pace ?? Infinity)) * passed,
           (Math.abs(gap) * passed) / 700,
         );
         item.value = Math.min(
@@ -214,67 +211,70 @@ export function setupScenes(entrance: boolean, tail: Tail) {
   };
   /** Where something in a scene comes to rest. */
   const restOf = (element: HTMLElement) => {
-    const index = scenes.findIndex(({ section }) => section.contains(element));
+    const index = scenes.findIndex(
+      ({ section }) => section !== element && section.contains(element),
+    );
     const share = scenes[index]?.find?.(element);
     if (share === undefined) return;
     const { start, distance } = state[index]!;
     return start + distance * share;
   };
-  const stopRide = () => {
-    if (!ride) return;
-    cancelAnimationFrame(ride.frame);
-    ride = undefined;
-    scenes.forEach((scene) => scene.heading?.());
-  };
-  /** Scrolls there, playing the scene on the way. The browser's own smooth scroll
-   *  takes the same short time however far it is, which is too fast for this. */
-  const rideTo = (goal: HTMLElement) => {
-    stopRide();
-    const from = window.scrollY;
-    const screens = Math.abs(restOf(goal)! - from) / window.innerHeight;
-    const lasts = 700 + 420 * screens;
-    let at = from;
-    let time = 0;
-    let before = performance.now();
-    const step = (now: number) => {
-      const top = restOf(goal);
-      // Any other scrolling, such as dragging the scrollbar, takes over.
-      if (top === undefined || Math.abs(window.scrollY - at) > 4)
-        return stopRide();
-      time += Math.max(0, Math.min(50, now - before));
-      before = now;
-      const share = clamp(time / lasts);
-      at = from + (top - from) * eases.inOutSine(share);
-      window.scrollTo({ top: at, behavior: "instant" });
-      if (share < 1) ride!.frame = requestAnimationFrame(step);
-      else stopRide();
-    };
-    ride = { goal, frame: requestAnimationFrame(step) };
-    scenes.forEach((scene) => scene.heading?.(goal));
+  /** Puts the page there at once, with everything on it drawn. */
+  const jump = () => {
+    cancelAnimationFrame(frame);
+    tick(performance.now(), true);
+    settle(true);
   };
   // Tabbing to something off-stage brings its part of the scene into view.
   const focus = (event: FocusEvent) => {
     const element = event.target as HTMLElement;
     // Pressing something with a pointer means it's already in view.
-    if (!element.matches(":focus-visible") || ride?.goal === element) return;
+    if (!element.matches(":focus-visible")) return;
     const top = restOf(element);
     if (top === undefined) return;
-    stopRide();
     window.scrollTo({ top, behavior: "instant" });
   };
-  // A link to it from the same scene goes there without skipping what's between.
+  const focusOn = (goal: HTMLElement) => {
+    const given = goal.hasAttribute("tabindex");
+    if (!given) goal.tabIndex = -1;
+    goal.focus({ preventScroll: true });
+    if (!given)
+      goal.addEventListener("blur", () => goal.removeAttribute("tabindex"), {
+        once: true,
+      });
+  };
+  // A link goes straight to where it leads, instead of playing what's between.
   const press = (event: MouseEvent) => {
-    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey)
+    if (
+      event.defaultPrevented ||
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
       return;
     const link = (event.target as Element).closest<HTMLAnchorElement>(
-      '.scene a[href^="#"]',
+      'a[href*="#"]',
     );
-    const goal = link && document.getElementById(link.hash.slice(1));
-    if (!goal || !link.closest(".scene")!.contains(goal)) return;
-    if (restOf(goal) === undefined) return;
+    if (!link?.hash || link.target) return;
+    if (link.href.split("#")[0] !== location.href.split("#")[0]) return;
+    const goal = document.getElementById(link.hash.slice(1));
+    if (!goal?.closest("[data-journey]")) return;
     event.preventDefault();
-    rideTo(goal);
-    goal.focus({ preventScroll: true });
+    travel(() => {
+      const from = window.scrollY;
+      const top = restOf(goal);
+      if (top === undefined) {
+        // A place in the page's history, as with any other link.
+        if (link.hash !== location.hash) history.pushState(null, "", link.hash);
+        goal.scrollIntoView({ behavior: "instant" });
+      } else window.scrollTo({ top, behavior: "instant" });
+      jump();
+      // The keyboard carries on from there.
+      focusOn(goal);
+      return window.scrollY - from;
+    });
   };
   const observer = new ResizeObserver(measure);
   scenes.forEach(({ section }) => observer.observe(section));
@@ -284,8 +284,6 @@ export function setupScenes(entrance: boolean, tail: Tail) {
   document.addEventListener("visibilitychange", schedule);
   document.addEventListener("focusin", focus);
   document.addEventListener("click", press);
-  for (const name of taking)
-    window.addEventListener(name, stopRide, { passive: true });
   void document.fonts.ready.then(measure);
   measure();
   tail.moved = schedule;
@@ -299,8 +297,6 @@ export function setupScenes(entrance: boolean, tail: Tail) {
     document.removeEventListener("visibilitychange", schedule);
     document.removeEventListener("focusin", focus);
     document.removeEventListener("click", press);
-    for (const name of taking) window.removeEventListener(name, stopRide);
-    stopRide();
     state.forEach(({ stage }) => {
       for (const name of ["position", "top", "width"])
         stage.style.removeProperty(name);

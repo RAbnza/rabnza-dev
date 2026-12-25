@@ -20,8 +20,6 @@ export interface Scene {
   settle?: (still: boolean) => void;
   /** Where in the scene a part of it can be seen, for keyboard focus. */
   find?: (element: HTMLElement) => number | undefined;
-  /** Told when a link is taking the page somewhere in it, and when that's over. */
-  heading?: (to?: HTMLElement) => void;
 }
 
 /** Something on the ordinary page after the last scene, which carries on from it. */

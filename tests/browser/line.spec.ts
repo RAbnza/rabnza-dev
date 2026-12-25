@@ -1392,55 +1392,111 @@ for (const [width, height] of [
     await context.close();
   });
 
-/** A link in a scene has finished taking the page somewhere. */
+/** A link has finished sliding the page somewhere. */
 const arrived = (page: Page) =>
-  expect(page.locator("#capabilities [data-passed]")).toHaveCount(0);
+  expect(page.locator("html[data-travel]")).toHaveCount(0);
 
-test("motion choosing a branch scrolls down to it", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  await ready(page);
-  await scrollSkills(page, introRest);
-  const link = page.locator('[data-log-list] a[href="#branch-tindatrack"]');
-  await page.evaluate(() => {
-    const seen = { places: [] as number[], cards: new Set<string>() };
-    Object.assign(window, { seen });
-    const look = () => {
-      if (seen.places.at(-1) !== scrollY) seen.places.push(scrollY);
-      for (const card of document.querySelectorAll<HTMLElement>(".pull")) {
-        const { opacity, filter } = getComputedStyle(card);
-        if (Number(opacity) > 0.05 && filter === "none")
-          seen.cards.add(card.dataset.project!);
-      }
-      requestAnimationFrame(look);
-    };
-    look();
+for (const slides of [true, false])
+  test(`motion a link goes straight there, without playing what's between${slides ? "" : ", in a browser that can't slide"}`, async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    if (!slides)
+      await page.addInitScript(() => {
+        Object.assign(Document.prototype, { startViewTransition: undefined });
+      });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    await page.evaluate(() => {
+      const seen = { places: [scrollY], shown: new Set<string>(), ways: "" };
+      Object.assign(window, { seen });
+      const look = () => {
+        if (seen.places.at(-1) !== scrollY) seen.places.push(scrollY);
+        const way = document.documentElement.dataset.travel;
+        if (way && !seen.ways.endsWith(way)) seen.ways += way;
+        for (const part of document.querySelectorAll<HTMLElement>(
+          "#about [data-panel], .pull, [data-change]",
+        )) {
+          const { opacity, visibility } = getComputedStyle(part);
+          const { top, bottom } = part.getBoundingClientRect();
+          if (
+            Number(opacity) > 0.05 &&
+            visibility === "visible" &&
+            part.checkVisibility({ contentVisibilityAuto: true }) &&
+            top < innerHeight &&
+            bottom > 0 &&
+            // The desk is there under the history, out of sight.
+            !(
+              part.closest("#about") &&
+              document.querySelector('[data-on="true"]')
+            )
+          )
+            seen.shown.add(part.id || part.textContent!.trim().slice(0, 20));
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    const menu = page.getByRole("navigation", { name: "Main navigation" });
+    const history = page.locator("[data-log-list]");
+    const card = page.locator("#branch-tindatrack");
+    for (const [link, goal, way, shown] of [
+      [
+        page.getByRole("link", { name: "See my work" }),
+        history,
+        "down",
+        [] as string[],
+      ],
+      [
+        history.getByRole("link", { name: "tindatrack" }),
+        card,
+        "down",
+        ["branch-tindatrack"],
+      ],
+      [
+        menu.getByRole("link", { name: "Contact" }),
+        page.locator("#contact-title"),
+        "down",
+        undefined,
+      ],
+      [menu.getByRole("link", { name: "Work" }), history, "up", [] as string[]],
+    ] as const) {
+      const before = await page.evaluate(() => {
+        const { seen } = window as unknown as {
+          seen: { places: number[]; shown: Set<string>; ways: string };
+        };
+        seen.places = [scrollY];
+        seen.ways = "";
+        seen.shown.clear();
+        return scrollY;
+      });
+      // Not `click`, which first scrolls the page for a link in the sticky header.
+      const { x, y, width, height } = (await link.boundingBox())!;
+      await page.mouse.click(x + width / 2, y + height / 2);
+      await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(before);
+      await arrived(page);
+      await expect(goal).toBeInViewport({ ratio: 0.99 });
+      await expect(goal).toHaveCSS("opacity", "1");
+      const seen = await page.evaluate(() => {
+        const { seen } = window as unknown as {
+          seen: { places: number[]; shown: Set<string>; ways: string };
+        };
+        return { ...seen, shown: [...seen.shown] };
+      });
+      expect(seen.places, "one move").toHaveLength(2);
+      expect(seen.places[1]! > seen.places[0]!).toBe(way === "down");
+      expect(seen.ways).toBe(slides ? way : "");
+      // What's left behind may still be seen in the frame before it goes.
+      if (shown && way === "down") expect(seen.shown).toEqual(shown);
+    }
+    await expect(page).toHaveURL(/#work$/);
+    await expect(page.locator("#work")).toBeFocused();
+    // The browser's own way back still works.
+    await page.goBack();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator("#contact-title")).toBeInViewport({ ratio: 1 });
   });
-  await link.click();
-  const card = page.locator("#branch-tindatrack");
-  await expect(card).toBeFocused();
-  await arrived(page);
-  await expect(card).toHaveCSS("opacity", "1");
-  const { places, cards } = await page.evaluate(() => {
-    const { seen } = window as unknown as {
-      seen: { places: number[]; cards: Set<string> };
-    };
-    return { places: seen.places, cards: [...seen.cards] };
-  });
-  // Always down, in many small steps, without the other cards flashing by.
-  expect(places.length).toBeGreaterThan(20);
-  expect(places).toEqual([...places].sort((a, b) => a - b));
-  expect(cards).toEqual(["tindatrack"]);
-  // Scrolling takes over from it.
-  await scrollSkills(page, introRest);
-  await link.click();
-  await page.waitForTimeout(700);
-  await page.mouse.wheel(0, 40);
-  await arrived(page);
-  await scrollSkills(page, cardRests[1]!);
-  await expect(page.locator("#branch-travelwise")).toHaveCSS("opacity", "1");
-});
 
 for (const touch of [false, true])
   test(`the list of branches goes to each one by ${touch ? "touch" : "mouse and keyboard"}`, async ({

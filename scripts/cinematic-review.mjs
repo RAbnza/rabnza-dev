@@ -18,7 +18,7 @@ for (const width of [1440, 390, 320]) {
   await page.setViewportSize({ width, height: 900 });
   for (const id of [
     "about",
-    "tech-stack",
+    "capabilities",
     "work",
     "debts",
     "more-work",

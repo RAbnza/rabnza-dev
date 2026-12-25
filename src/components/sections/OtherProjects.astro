@@ -1,0 +1,73 @@
+---
+import type { ImageMetadata } from "astro";
+import Shots from "./Shots.astro";
+import oldAbout from "@/assets/projects/archive/original-portfolio-about.webp";
+import oldHome from "@/assets/projects/archive/original-portfolio.webp";
+import oldProjects from "@/assets/projects/archive/original-portfolio-projects.webp";
+import radmedics from "@/assets/projects/archive/radmedics.webp";
+import rentease from "@/assets/projects/archive/rentease.webp";
+import { colors, others, tools } from "@/data/skills";
+
+/** Add as many as there are. Buttons to move between them appear on their own. */
+const pictures: Record<string, { src: ImageMetadata; alt: string }[]> = {
+  rentease: [
+    { src: rentease, alt: "RentEase's cover, its house logo on orange." },
+  ],
+  radmedics: [
+    { src: radmedics, alt: "The top of the RADMedics website's homepage." },
+  ],
+  "old-portfolio": [
+    { src: oldHome, alt: "My old portfolio's homepage." },
+    { src: oldAbout, alt: "Its About section, with the tools I used then." },
+    { src: oldProjects, alt: "Its Projects section." },
+  ],
+};
+---
+
+{/* The closed branch. It only opens when someone asks for it. */}
+<dialog
+  class="others"
+  data-others
+  aria-labelledby="others-title"
+  style={`--c:${colors["other-projects"]}`}
+>
+  <div class="others-body">
+    <p class="others-command" aria-hidden="true">
+      <code>
+        $ git checkout <b>other-projects</b>
+      </code>
+    </p>
+    <h3 id="others-title">My other projects</h3>
+    <ul class="others-list">
+      {others.map(({ name, about, tools: used, project }) => {
+        return (
+          <li>
+            <Shots
+              name={name}
+              shots={pictures[name]!}
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 48rem) 380px, 85vw"
+            />
+            <div class="others-text">
+              <a href={project.href}>
+                <code>{name}</code>
+              </a>
+              <p>{about}</p>
+              <span class="others-tools">
+                {used.map((id) => (
+                  <span>{tools[id]!.name}</span>
+                ))}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="others-end">
+      <a href="/projects/">See all my projects</a>
+      <button type="button" data-close-others>
+        Close
+      </button>
+    </p>
+  </div>
+</dialog>

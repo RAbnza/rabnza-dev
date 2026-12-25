@@ -1,12 +1,11 @@
 import { createTimeline } from "animejs";
-import { motionEasings } from "./config";
 
 /** Cached geometry, native scroll, one scheduler; each scene has its own rhythm. */
 export function setupJourney(prepare = true) {
   type Scene = {
     element: HTMLElement;
     timeline: ReturnType<typeof createTimeline>;
-    range: "enter" | "travel" | "transition";
+    range: "enter" | "transition";
     start: number;
     distance: number;
     last: number;
@@ -35,64 +34,13 @@ export function setupJourney(prepare = true) {
     });
   };
   document.documentElement.dataset.journeyMotion = "true";
-  add(".capability", "enter", (timeline, element) => {
-    timeline.add(
-      element,
-      {
-        translateY: [mobile ? 24 : 60, 0],
-        clipPath: ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"],
-        duration: 1000,
-        ease: motionEasings.scrub,
-      },
-      0,
-    );
-  });
-  add(".tech-stack", "travel", (timeline, element) => {
-    element.querySelectorAll("[data-tech-plane]").forEach((plane, i) => {
-      timeline.add(
-        plane,
-        {
-          translateX: [0, (i - 1) * (mobile ? 18 : 42)],
-          translateY: [0, (i - 1) * 24],
-          rotate: [-30, -12 + i * 12],
-          duration: 1000,
-        },
-        0,
-      );
-    });
-  });
-  add(".tech-row", "enter", (timeline, element) => {
-    timeline.add(
-      element.querySelector(".tech-number")!,
-      {
-        translateY: [mobile ? 8 : 16, 0],
-        color: ["#5e5e6b", "#6b469c"],
-        duration: 700,
-      },
-      0,
-    );
-  });
   add(".work-bridge", "transition", (timeline, element) => {
-    timeline
-      .add(
-        element.querySelector("[data-environment-light]")!,
-        {
-          clipPath: [
-            "ellipse(100% 100% at 50% 0%)",
-            "ellipse(12% 0% at 50% 0%)",
-          ],
-          duration: 1000,
-        },
-        0,
-      )
-      .add(
-        element.querySelector(".mono")!,
-        {
-          translateY: [mobile ? 18 : 45, -12],
-          duration: 1000,
-        },
-        0,
-      );
+    // Main carries on down into the next section.
+    timeline.add(
+      element.querySelector("[data-bridge-line]")!,
+      { scaleY: [0, 1], duration: 620 },
+      0,
+    );
   });
   // The Selected Work controller retains exclusive ownership of its sticky stage.
   if (
@@ -195,14 +143,6 @@ export function setupJourney(prepare = true) {
       document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
     const available = Math.max(1, height - header);
     maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
-    // Sticky offsets depend on scroll position. Measure their normal flow once,
-    // without changing sizing, then restore before the browser paints.
-    const sticky = [...document.querySelectorAll<HTMLElement>(".tech-heading")]
-      .filter((element) => getComputedStyle(element).position === "sticky")
-      .map((element) => ({ element, position: element.style.position }));
-    sticky.forEach(({ element }) => {
-      element.style.position = "relative";
-    });
     for (const scene of scenes) {
       // Offset geometry is unaffected by the scene's own animated transform.
       let top = 0;
@@ -219,21 +159,11 @@ export function setupJourney(prepare = true) {
         header +
         available *
           (scene.range === "transition" ? 0.35 : mobile ? 0.68 : 0.62);
-      const anchor =
-        scene.range === "travel"
-          ? Math.max(
-              Math.min(size / 2, available * 0.5),
-              size - available * 0.45,
-            )
-          : Math.min(size * 0.3, available * 0.32);
+      const anchor = Math.min(size * 0.3, available * 0.32);
       const end = top + anchor - focus;
       scene.distance = Math.max(1, Math.min(maxScroll, end) - scene.start);
       scene.last = -1;
     }
-    sticky.forEach(({ element, position }) => {
-      if (position) element.style.position = position;
-      else element.style.removeProperty("position");
-    });
     update();
   };
   const observer = new ResizeObserver(measure);

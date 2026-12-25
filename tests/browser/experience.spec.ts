@@ -52,13 +52,13 @@ test("motion journey progresses and reverses on desktop and mobile, then cleans 
       "data-journey-motion",
       "true",
     );
-    const plane = page.locator("[data-tech-plane]").first();
+    const line = page.locator("[data-bridge-line]");
     const move = async (fraction: number) => {
       await page.evaluate((fraction) => {
-        const stack = document.querySelector(".tech-stack")!;
-        const top = stack.getBoundingClientRect().top + scrollY;
+        const bridge = document.querySelector(".work-bridge")!;
+        const top = bridge.getBoundingClientRect().top + scrollY;
         window.scrollTo({
-          top: top - innerHeight * 0.7 + stack.clientHeight * fraction,
+          top: top - innerHeight * 0.7 + bridge.clientHeight * fraction,
           behavior: "instant",
         });
       }, fraction);
@@ -71,33 +71,35 @@ test("motion journey progresses and reverses on desktop and mobile, then cleans 
     };
     await move(-0.5);
     await expect
-      .poll(() => plane.evaluate((el) => el.style.transform))
+      .poll(() => line.evaluate((el) => el.style.transform))
       .not.toBe("");
-    const before = await plane.evaluate((el) => el.style.transform);
-    const beforeX = await plane.evaluate(
-      (el) => new DOMMatrix(getComputedStyle(el).transform).m41,
+    const before = await line.evaluate((el) => el.style.transform);
+    const beforeSize = await line.evaluate(
+      (el) => new DOMMatrix(getComputedStyle(el).transform).m22,
     );
     await move(0.7);
     await expect
-      .poll(() => plane.evaluate((el) => el.style.transform))
+      .poll(() => line.evaluate((el) => el.style.transform))
       .not.toBe(before);
     await move(-0.5);
     await expect
       .poll(async () =>
         Math.abs(
-          (await plane.evaluate(
-            (el) => new DOMMatrix(getComputedStyle(el).transform).m41,
-          )) - beforeX,
+          (await line.evaluate(
+            (el) => new DOMMatrix(getComputedStyle(el).transform).m22,
+          )) - beforeSize,
         ),
       )
-      .toBeLessThan(1);
+      .toBeLessThan(0.01);
     await page.selectOption("#motion-preference", "reduced");
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-journey-motion",
     );
     await expect(page.locator(".text-mask")).toHaveCount(0);
-    await expect(plane).not.toHaveAttribute("style", /transform/);
-    await expect(page.locator("#tech-title")).toHaveText("Tech stack.");
+    await expect(line).not.toHaveAttribute("style", /transform/);
+    await expect(page.locator("#capabilities-title")).toHaveText(
+      "What I’ve been building",
+    );
     await page.selectOption("#motion-preference", "full");
   }
 });

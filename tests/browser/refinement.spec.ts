@@ -10,8 +10,8 @@ for (const width of [320, 390, 768, 1440])
     const selectors = [
       "#about-title",
       "#capabilities-title",
-      "[data-panel]:nth-of-type(2) h3",
-      "#tech-title",
+      "#about [data-panel]:nth-of-type(2) h3",
+      ".skills-usual h3",
       "#contact-title",
     ];
     await page.setViewportSize({ width, height: 900 });
@@ -36,7 +36,16 @@ for (const width of [320, 390, 768, 1440])
         height: (el as HTMLElement).offsetHeight,
         lineHeight: getComputedStyle(el).lineHeight,
       }));
-      expect(animated, `${selector} at ${width}`).toEqual(natural);
+      // This one grows with the window, so only its lines have to match.
+      const grows = selector === ".skills-usual h3";
+      const lines = ({ html, height, lineHeight }: typeof natural) => ({
+        html,
+        lines: Math.round(height / parseFloat(lineHeight)),
+      });
+      expect(
+        grows ? lines(animated) : animated,
+        `${selector} at ${width}`,
+      ).toEqual(grows ? lines(natural) : natural);
     }
     await expect(page.locator(".text-word, .text-mask")).toHaveCount(0);
     await context.close();
@@ -127,7 +136,9 @@ test("text stays settled on reentry and responsive rebuilds do not accumulate ob
     };
   });
   await page.goto("/#about");
-  const paragraph = page.locator(".tech-heading > p:not(.eyebrow)").first();
+  const paragraph = page
+    .locator(".story-chapter > div > p:not(.eyebrow)")
+    .first();
   await paragraph.scrollIntoViewIfNeeded();
   await expect(paragraph).toHaveAttribute("data-text-state", "settled");
   const baseline = await page.evaluate(

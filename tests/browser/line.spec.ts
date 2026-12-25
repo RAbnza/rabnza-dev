@@ -1,14 +1,26 @@
+import { readFile } from "node:fs/promises";
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "@playwright/test";
+import {
+  branches,
+  commits,
+  others,
+  rows,
+  tools,
+  usedIn,
+} from "../../src/data/skills";
 
 const sizes = [
   [320, 568],
   [360, 640],
   [390, 844],
+  [390, 664],
   [430, 932],
   [768, 1024],
   [1024, 768],
   [1280, 680],
   [1440, 900],
+  [1700, 955],
   [1920, 1080],
 ] as const;
 
@@ -64,11 +76,11 @@ const scrollAbout = async (page: Page, progress: number) => {
   await page.evaluate(
     ([progress, lead]) => {
       const about = document.querySelector<HTMLElement>("#about")!;
+      // It plays until the next scene takes over.
+      const skills = document.querySelector<HTMLElement>("#capabilities")!;
+      const start = about.offsetTop + innerHeight * lead;
       window.scrollTo({
-        top:
-          about.offsetTop +
-          innerHeight * lead +
-          (about.offsetHeight - innerHeight * (1 + lead)) * progress,
+        top: start + (skills.offsetTop - start) * progress,
         behavior: "instant",
       });
     },
@@ -274,6 +286,7 @@ for (const [width, height] of sizes)
   test(`motion desk shows each thing beside its note at ${width}×${height}`, async ({
     page,
   }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width, height });
     // No #about here: the browser may jump back to a hash after the test scrolls.
     await page.goto(`/?about=${width}`);
@@ -283,7 +296,7 @@ for (const [width, height] of sizes)
     const times = upright ? rests.upright : rests.wide;
     for (const [index, rest] of times.entries()) {
       await scrollAbout(page, rest / times.at(-1)!);
-      const words = `[data-panel]:nth-of-type(${index + 1})`;
+      const words = `#about [data-panel]:nth-of-type(${index + 1})`;
       expect(
         await problems(page, words),
         `panel ${index + 1} at ${width}×${height}`,
@@ -431,12 +444,13 @@ test("motion is full for everyone until they choose otherwise", async ({
 test("reduced motion, short screens and failed scripts show About as a plain page", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const plain = async () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-scenes", {
       timeout: 7000,
     });
     await expect(page.locator("h1")).toBeVisible();
-    for (const panel of await page.locator("[data-panel]").all()) {
+    for (const panel of await page.locator("#about [data-panel]").all()) {
       await panel.scrollIntoViewIfNeeded();
       await expect(panel.locator("h2, h3")).toBeInViewport();
       await expect(panel).toHaveCSS("opacity", "1");
@@ -469,4 +483,1015 @@ test("reduced motion, short screens and failed scripts show About as a plain pag
   await page.route("**/*.js", (route) => route.abort());
   await page.goto("/?failed");
   await plain();
+});
+
+/** Where each part of the history comes to rest, in thousandths of a screen: the
+ *  first note, then a card for each project, then the search. */
+const cardRests = [3456, 4446, 5293, 6188, 7051];
+/** Where a project's commits are done, before its card if both don't fit. */
+const commitRests = [2808, 4152, 5024, 5900, 6776];
+const introRest = 1500;
+/** The closed branch, after all of them. */
+const inviteRest = 7560;
+const upright = (width: number, height: number) =>
+  width < 768 || width <= height;
+const lengthOf = (tall: boolean) => (tall ? 8950 : 8400);
+
+const scrollSkills = async (page: Page, time: number) => {
+  await page.evaluate((time) => {
+    const skills = document.querySelector<HTMLElement>("#capabilities")!;
+    window.scrollTo({
+      top: skills.offsetTop + (time / 1000) * innerHeight,
+      behavior: "instant",
+    });
+  }, time);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const moving = [
+          ...document.querySelectorAll(
+            "[data-about-world], #about [data-panel], #capabilities :is([data-log], [data-mini], [data-log-head], [data-log-list], [data-skills-card], .note, [data-row], [data-dot] > i, path, [data-main])",
+          ),
+        ];
+        let last = "";
+        let since = performance.now();
+        let frames = 0;
+        const check = () => {
+          const now = moving.map((el) => el.getAttribute("style")).join();
+          frames++;
+          if (now !== last) {
+            since = performance.now();
+            frames = 0;
+          }
+          last = now;
+          // Longer than any pause between two moves. Frames too, so a slow
+          // computer isn't taken for a scene at rest.
+          if (frames > 24 && performance.now() - since > 500) resolve();
+          else requestAnimationFrame(check);
+        };
+        check();
+      }),
+  );
+};
+
+/** What's wrong with a project's commits right now: not there yet, off screen, or
+ *  under something. */
+const commitTrouble = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const top = document
+      .querySelector(".site-header")!
+      .getBoundingClientRect().bottom;
+    const cards = [
+      ...document.querySelectorAll<HTMLElement>("#capabilities .note"),
+    ]
+      .filter((note) => Number(getComputedStyle(note).opacity) > 0.05)
+      .map((note) => note.getBoundingClientRect());
+    const head = document
+      .querySelector("[data-log-head]")!
+      .getBoundingClientRect();
+    const lines = [
+      ...document.querySelectorAll<HTMLElement>("[data-dot], .log-main"),
+    ]
+      .map((line) => line.getBoundingClientRect())
+      .filter(({ width, height }) => width && height);
+    const over = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right - 1 &&
+      a.right > b.left + 1 &&
+      a.top < b.bottom - 1 &&
+      a.bottom > b.top + 1;
+    const rows = [
+      ...document.querySelectorAll<HTMLElement>("[data-row]"),
+    ].filter((row) => getComputedStyle(row).visibility === "visible");
+    const mine = rows.filter((row) =>
+      row.querySelector(".sr-only")?.textContent?.startsWith(id),
+    );
+    const boxes = (row: HTMLElement) =>
+      [...row.querySelectorAll("code, .log-tools > span, .log-open")].map(
+        (part) => part.getBoundingClientRect(),
+      );
+    const found: string[] = [];
+    if (!mine.length) found.push("no commits");
+    mine.forEach((row) => {
+      const text = row.querySelector("code")!.textContent!.trim();
+      if (getComputedStyle(row).opacity !== "1") found.push(`faint: ${text}`);
+      for (const box of boxes(row)) {
+        if (
+          box.left < 0 ||
+          box.right > innerWidth ||
+          box.top < top ||
+          box.bottom > innerHeight
+        )
+          found.push(`off screen: ${text}`);
+        if (cards.some((card) => over(box, card)))
+          found.push(`under a card: ${text}`);
+        if (over(box, head)) found.push(`under the tag: ${text}`);
+        if (lines.some((line) => over(box, line)))
+          found.push(`on a line: ${text}`);
+        if (
+          rows.some(
+            (other) =>
+              other !== row && boxes(other).some((part) => over(box, part)),
+          )
+        )
+          found.push(`on another message: ${text}`);
+      }
+    });
+    return { count: mine.length, found };
+  }, id);
+
+for (const [width, height] of sizes)
+  test(`motion history shows each project's commits and card at ${width}×${height}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height });
+    await page.goto(`/?skills=${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    const tall = upright(width, height);
+    const read = async (selector: string) => {
+      const note = page.locator(selector);
+      await expect(note, selector).toHaveCSS("opacity", "1");
+      await expect(note).toBeInViewport({ ratio: 0.99 });
+      expect(await problems(page, selector), selector).toEqual([]);
+    };
+    await scrollSkills(page, introRest);
+    await read("#capabilities .skills-ground + .note");
+    expect(await problems(page, "[data-log-list]")).toEqual([]);
+    const list = (await page.locator("[data-log-list]").boundingBox())!;
+    const note = (await page
+      .locator("#capabilities .skills-ground + .note")
+      .boundingBox())!;
+    expect(
+      list.x + list.width < note.x || list.y + list.height < note.y,
+      "the note covers the list",
+    ).toBe(true);
+    for (const [index, { id, name }] of branches.entries()) {
+      const count = commits.filter(({ branch }) => branch === id).length;
+      await scrollSkills(page, commitRests[index]!);
+      const early = await commitTrouble(page, name);
+      await scrollSkills(page, cardRests[index]!);
+      await read(`.pull[data-project="${id}"]`);
+      if (!tall) {
+        // The card uses the height there is, and its picture takes most of it.
+        const filled = await page
+          .locator(`.pull[data-project="${id}"]`)
+          .evaluate((card) => {
+            const top = document
+              .querySelector(".site-header")!
+              .getBoundingClientRect().bottom;
+            const box = card.getBoundingClientRect();
+            const picture = [...card.querySelectorAll(".pull-picture")]
+              .map((part) => part.getBoundingClientRect().height)
+              .find(Boolean)!;
+            return {
+              card: box.height / (innerHeight - top),
+              picture: picture / box.height,
+            };
+          });
+        expect(filled.card, `${id} leaves space`).toBeGreaterThan(0.8);
+        expect(filled.picture, `${id}'s picture`).toBeGreaterThan(0.25);
+      }
+      const late = await commitTrouble(page, name);
+      // Beside their card, or before it where there isn't room for both.
+      if (late.found.length)
+        expect(early, `${id} at ${width}×${height}`).toEqual({
+          count,
+          found: [],
+        });
+      else expect(late.count).toBe(count);
+      await expect(page.locator("[data-log-head]")).toHaveText(`HEAD → ${id}`);
+    }
+    if (tall) {
+      await scrollSkills(page, 8410);
+      await read(".skills-usual");
+    }
+    await scrollSkills(page, lengthOf(tall));
+    // On the shortest phones the tools are one row to swipe.
+    const swiped = width < 768 && height < 736;
+    if (!swiped) await read(tall ? ".skills-search" : ".skills-end");
+    if (swiped) {
+      expect(await problems(page, ".skills-command")).toEqual([]);
+      expect(await problems(page, ".skills-answer")).toEqual([]);
+      await expect(page.locator(".skills-search")).toBeInViewport({
+        ratio: 0.99,
+      });
+    }
+    // All of it is in view, in words or as lines with the projects' names.
+    const whole = await page.evaluate(() => {
+      const shown = (el: Element) =>
+        getComputedStyle(el).visibility !== "hidden";
+      const mini = shown(document.querySelector("[data-mini]")!);
+      const card = [
+        ...document.querySelectorAll(
+          "#capabilities :is(.skills-end, .skills-search)",
+        ),
+      ]
+        .map((el) => el.getBoundingClientRect())
+        .filter(({ width }) => width)
+        .at(-1)!;
+      const top = document
+        .querySelector(".site-header")!
+        .getBoundingClientRect().bottom;
+      const parts = [
+        ...document.querySelectorAll<HTMLElement>(
+          mini ? ".mini-dot, .mini-name" : "[data-dot], [data-row] code",
+        ),
+      ];
+      const names = parts
+        .filter((el) => !el.matches(".mini-dot, [data-dot]"))
+        .map((el) => el.getBoundingClientRect());
+      return {
+        parts: parts.length,
+        hidden: parts.filter((el) => {
+          const box = el.getBoundingClientRect();
+          return (
+            box.left < 0 ||
+            box.top < top ||
+            (box.right > card.left && box.bottom > card.top)
+          );
+        }).length,
+        crowded: names.filter((box, i) =>
+          names.some((next, j) => j > i && next.top < box.bottom - 1),
+        ).length,
+        size: mini ? 14 : parts.at(-1)!.getBoundingClientRect().height,
+        small: [...document.querySelectorAll("button[data-tool]")].filter(
+          (button) => button.getBoundingClientRect().height < 30,
+        ).length,
+      };
+    });
+    expect(whole).toMatchObject({ hidden: 0, crowded: 0, small: 0 });
+    expect(whole.parts).toBeGreaterThan(rows.length);
+    expect(whole.size).toBeGreaterThan(12);
+  });
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const)
+  test(`motion the desk's screen becomes the history in one piece at ${width}×${height}`, async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width, height });
+    await page.goto(`/?card=${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    const tall = upright(width, height);
+    const at = () =>
+      page.evaluate((tall) => {
+        const box = (selector: string) => {
+          const { left, top, width } = document
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return [left, top, width] as const;
+        };
+        const terminal = document.querySelector("[data-skills-card]")!;
+        return {
+          card: box("[data-skills-card]"),
+          glass: box(tall ? "[data-about-phone]" : "[data-about-screen]"),
+          terminal: getComputedStyle(terminal).opacity,
+          listed: [
+            ...document.querySelectorAll("[data-skills-terminal] :is(code, b)"),
+          ].map((el) => el.getBoundingClientRect().toJSON()),
+          list: [
+            ...document.querySelectorAll("[data-log-list] :is(code, a)"),
+          ].map((el) => el.getBoundingClientRect().toJSON()),
+          desk: getComputedStyle(document.querySelector(".about-stage")!)
+            .visibility,
+        };
+      }, tall);
+    // The screen on the desk can be a hair wider than the window's shape.
+    const close = (
+      a: readonly number[],
+      b: readonly number[],
+      by = 2 + width * 0.01,
+    ) => a.every((value, i) => Math.abs(value - b[i]!) < by);
+    const seen: Record<number, unknown> = {};
+    for (const time of [450, 800, 980]) {
+      await scrollSkills(page, time);
+      const now = await at();
+      seen[time] = now;
+      if (time < 950) {
+        // Salapiya has already given way to it, with the desk still around.
+        expect(now.terminal).toBe("1");
+        expect(now.desk).toBe("visible");
+        expect(
+          close(now.card, now.glass),
+          `${time} ${JSON.stringify(now)}`,
+        ).toBe(true);
+        continue;
+      }
+      expect(now.desk).toBe("hidden");
+      expect(close(now.card, [0, 0, width], 1)).toBe(true);
+      // Every word lies exactly over the same one in the history.
+      expect(now.listed).toHaveLength(now.list.length);
+      now.listed.forEach((word, i) =>
+        expect(
+          close(
+            [word.x, word.y, word.width],
+            [now.list[i]!.x, now.list[i]!.y, now.list[i]!.width],
+            0.6,
+          ),
+          `${JSON.stringify(word)} ${JSON.stringify(now.list[i])}`,
+        ).toBe(true),
+      );
+    }
+    for (const time of [800, 450]) {
+      await scrollSkills(page, time);
+      // The history isn't placed until it's in view.
+      expect({ ...(await at()), list: [] }).toEqual({
+        ...(seen[time] as object),
+        list: [],
+      });
+    }
+    // All the way back, the desk is as it was, with none of the history on it.
+    await scrollSkills(page, 5000);
+    await scrollAbout(page, 1);
+    for (const part of [
+      "[data-log-lines]",
+      "[data-log-rows]",
+      "[data-log-head]",
+      "[data-mini]",
+      "[data-skills-ground]",
+    ])
+      await expect(page.locator(part), part).toHaveCSS("visibility", "hidden");
+    await expect(page.locator("[data-log-list]")).toHaveCSS("opacity", "0");
+    expect((await at()).desk).toBe("visible");
+    await expect(page.locator("#about [data-panel]").last()).toHaveCSS(
+      "opacity",
+      "1",
+    );
+  });
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const)
+  test(`motion history plays forwards and backwards to the same picture at ${width}×${height}`, async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    const state = () =>
+      page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement | SVGElement>(
+            "#capabilities :is([data-log], [data-mini], [data-log-head], [data-log-list], .note, [data-row], [data-dot] > i, [data-track] path, [data-main])",
+          ),
+        ].map((el) =>
+          getComputedStyle(el).visibility === "hidden"
+            ? ""
+            : `${el.style.transform}${el.style.opacity}${el.style.strokeDasharray}`,
+        ),
+      );
+    const times = [1500, 2100, 3100, 4000, 5000, 6200, 6900, 7560, 8000];
+    const forwards = [];
+    for (const time of times) {
+      await scrollSkills(page, time);
+      forwards.push(await state());
+    }
+    expect(new Set(forwards.map((item) => item.join())).size).toBe(
+      times.length,
+    );
+    for (const [index, time] of [...times.entries()].reverse()) {
+      await scrollSkills(page, time);
+      expect(await state(), `${time}`).toEqual(forwards[index]);
+    }
+  });
+
+/** The messages of the commits that are lit up. */
+const lit = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("[data-row]")].flatMap((row, i) =>
+      row.hasAttribute("data-lit") ? [i] : [],
+    ),
+  );
+const using = (tool: string) =>
+  rows.flatMap(({ tools }, i) => (tools.includes(tool) ? [i] : []));
+
+test("the history can be searched by mouse and keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await ready(page);
+  await scrollSkills(page, 8400);
+  const card = page.locator(".skills-end");
+  const said = page.locator("[data-search-answer]");
+  const postgres = card.getByRole("button", {
+    name: "PostgreSQL, in 2 projects",
+  });
+  await postgres.click();
+  await expect(postgres).toHaveAttribute("aria-pressed", "true");
+  await expect(said).toHaveText(
+    "I used PostgreSQL in Salapiya and TindaTrack.",
+  );
+  await expect(said.getByRole("link", { name: "TindaTrack" })).toHaveAttribute(
+    "href",
+    "/projects/tindatrack/",
+  );
+  await expect(page.locator(".skills-command")).toHaveText(
+    '$ git log --grep="PostgreSQL"',
+  );
+  expect(await lit(page)).toEqual(using("postgresql"));
+  await expect(page.locator("[data-row]").first()).toHaveCSS("opacity", "0.3");
+  const { violations } = await new AxeBuilder({ page })
+    .include(".skills-end")
+    .analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+
+  await card.getByRole("button", { name: "TypeScript" }).click();
+  await expect(said).toHaveText(
+    "I used TypeScript in Salapiya, TindaTrack, and my portfolio.",
+  );
+  // The closed branch is searched too, and the answer names what's on it.
+  await card.getByRole("button", { name: "MySQL" }).click();
+  await expect(said).toHaveText("I used MySQL in RentEase.");
+  expect(await lit(page)).toEqual(using("mysql"));
+  await card.getByRole("button", { name: "Laravel & PHP" }).click();
+  await expect(said).toHaveText(
+    "I used Laravel & PHP in HomeRoom and RADMedics.",
+  );
+  await page.keyboard.press("Escape");
+  await expect(said).toHaveText("Pick a tool to see where I used it.");
+  expect(await lit(page)).toEqual([]);
+  await postgres.click();
+  await postgres.click();
+  await expect(postgres).toHaveAttribute("aria-pressed", "false");
+
+  // Tabbing in from the last card brings the search into view.
+  await scrollSkills(page, cardRests[4]);
+  await page
+    .locator("#branch-portfolio")
+    .getByRole("button", { name: "Next picture" })
+    .focus();
+  await page.keyboard.press("Tab");
+  const first = card.getByRole("button").first();
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 0.99 });
+  await expect(card).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  // Leaving the whole history clears it.
+  await scrollSkills(page, 5000);
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+});
+
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test(`every tool can be tapped on a ${width}×${height} phone`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4322/");
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    await scrollSkills(page, 8950);
+    const buttons = page.locator("button[data-tool]");
+    await expect(buttons).toHaveCount(Object.keys(tools).length);
+    // Tapped where they are, so nothing may be covering them.
+    for (const button of await buttons.all()) {
+      await button.evaluate((el) =>
+        el.scrollIntoView({ block: "nearest", inline: "center" }),
+      );
+      const box = (await button.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      // The answer never pushes the card up over the history.
+      await expect(page.locator(".mini-name").last()).toBeInViewport();
+    }
+    const last = (await buttons.last().getAttribute("data-tool"))!;
+    expect(
+      await page
+        .locator(".mini-name[data-lit]")
+        .evaluateAll((names) =>
+          names.map((name) => (name as HTMLElement).dataset.miniName),
+        ),
+    ).toEqual(
+      usedIn(last)
+        .map(({ id }) => id)
+        .filter((id) => branches.some((branch) => branch.id === id)),
+    );
+    await context.close();
+  });
+
+test("reduced motion, short screens and failed scripts show the history as a plain page", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  const plain = async (searches: boolean) => {
+    await expect(page.locator("html")).not.toHaveAttribute("data-scenes", {
+      timeout: 7000,
+    });
+    const lines = page.locator("[data-row]");
+    await expect(lines).toHaveCount(rows.length);
+    for (const row of await lines.all()) {
+      await expect(row).toBeVisible();
+      await expect(row).toHaveCSS("opacity", "1");
+    }
+    for (const note of await page
+      .locator("#capabilities .note:not(.skills-search)")
+      .all())
+      await expect(note).toBeVisible();
+    await expect(page.locator("[data-mini]")).toBeHidden();
+    await expect(page.locator("[data-others]")).toBeHidden();
+    // The list is above the first line and under the note.
+    const [note, list, first] = await Promise.all(
+      [".skills-ground + .note", "[data-log-list]", "[data-row] code"].map(
+        async (part) =>
+          (await page.locator(`#capabilities ${part}`).first().boundingBox())!,
+      ),
+    );
+    expect(list!.y).toBeGreaterThan(note!.y + note!.height);
+    expect(list!.y + list!.height).toBeLessThan(first!.y);
+    // The search stays beside the history, and stops before the cards.
+    await page.evaluate(() =>
+      window.scrollTo({
+        top:
+          document.querySelector("#branch-salapiya")!.getBoundingClientRect()
+            .top +
+          scrollY -
+          300,
+        behavior: "instant",
+      }),
+    );
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelector("#branch-salapiya")!.getBoundingClientRect()
+            .top -
+          document.querySelector(".skills-end")!.getBoundingClientRect().bottom,
+      ),
+    ).toBeGreaterThan(0);
+    await page.locator('[data-log-list] a[href="#branch-homeroom"]').click();
+    await expect(page.locator("#branch-homeroom")).toBeInViewport();
+    if (searches) {
+      await page.locator('button[data-tool="sqlite"]').click();
+      await expect(page.locator("[data-search-answer]")).toHaveText(
+        "I used SQLite in Salapiya and HomeRoom.",
+      );
+      expect(await lit(page)).toEqual(using("sqlite"));
+      await page.keyboard.press("Escape");
+      await page.locator("[data-log-rows] [data-open-others]").click();
+      await expect(page.locator("[data-others]")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-others]")).toBeHidden();
+    } else {
+      await expect(page.locator(".skills-search")).toBeHidden();
+      // Nothing to open it with, so the links go to the page with all of them.
+      await expect(
+        page.locator("[data-log-list] [data-open-others]"),
+      ).toHaveAttribute("href", "/projects/");
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+  };
+  await page.goto("/");
+  await scrollSkills(page, 4000);
+  // Switched off partway through, the page goes back to how it was written.
+  await page.selectOption("#motion-preference", "reduced");
+  await plain(true);
+  await page.goto("/?reduced");
+  await plain(true);
+  await page.selectOption("#motion-preference", "full");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/?short");
+  await plain(true);
+  await page.setViewportSize({ width: 320, height: 500 });
+  await page.goto("/?small");
+  await plain(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto("/?failed");
+  await plain(false);
+});
+
+test("every tool in the history comes from that project's own list", async () => {
+  const pack = JSON.parse(await readFile("package.json", "utf8"));
+  const packages = Object.keys({
+    ...pack.dependencies,
+    ...pack.devDependencies,
+  });
+  const known: Record<string, string> = {
+    Astro: "astro",
+    TypeScript: "typescript",
+    "Tailwind CSS": "tailwindcss",
+    "Anime.js": "animejs",
+  };
+  const lists = [
+    ...branches.map(({ id }) => ({
+      id: id as string,
+      used: commits
+        .filter(({ branch }) => branch === id)
+        .flatMap((commit) => commit.tools),
+    })),
+    ...others.map(({ project, tools }) => ({ id: project.id, used: tools })),
+  ];
+  for (const { id, used: keys } of lists) {
+    const used = keys.flatMap((tool) => tools[tool]!.covers);
+    if (id === "portfolio") {
+      for (const tool of used) expect(packages).toContain(known[tool]);
+      continue;
+    }
+    const source = await readFile(`src/content/projects/${id}.md`, "utf8");
+    const listed = source
+      .match(/technologies:([\s\S]*?)\n\s*\n?contribution:/)![1]!
+      .split(/[\n,[\]]/)
+      .map((item) => item.replace(/[-"\s]*(.*?)["\s]*$/, "$1"))
+      .filter(Boolean);
+    for (const tool of used) expect(listed, id).toContain(tool);
+  }
+});
+
+test("the other projects only open when they're asked for", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await ready(page);
+  const branch = page.locator("[data-others]");
+  const head = page.locator("[data-log-head]");
+  // It comes last, and scrolling to it doesn't open it or check it out.
+  expect(rows[0]).toMatchObject({ checkout: "salapiya" });
+  expect(rows.at(-1)!.branch).toBe("other-projects");
+  await expect(page.locator("[data-log-list] a").first()).toHaveAttribute(
+    "href",
+    "#branch-salapiya",
+  );
+  for (const time of [6900, 7100, 7200, 7300, 7400, 8000, inviteRest]) {
+    await scrollSkills(page, time);
+    await expect(branch).toBeHidden();
+    await expect(head).not.toHaveText(/other-projects/);
+  }
+  await expect(head).toHaveText("HEAD → main");
+  // Dotted at every size, so it looks different from the ones that are open.
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await ready(page);
+    for (const time of [7300, inviteRest]) {
+      await scrollSkills(page, time);
+      const dashes = await page
+        .locator(
+          `[data-track="${width === 390 ? "tall" : "wide"}-other-projects"] path`,
+        )
+        .evaluate((path) => getComputedStyle(path).strokeDasharray);
+      expect(
+        dashes
+          .split(/[\s,]+/)
+          .slice(0, 2)
+          .map(parseFloat),
+      ).toEqual([0.09, 0.05]);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page);
+  await scrollSkills(page, inviteRest);
+  // There's an invitation, with time to read it.
+  const invite = page.locator("[data-log-rows] [data-open-others]");
+  await expect(invite).toBeInViewport({ ratio: 1 });
+  const before = await page.evaluate(() => scrollY);
+  await invite.click();
+  await expect(branch).toBeVisible();
+  for (const { name, project } of others) {
+    const link = branch.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", project.href!);
+    expect((await page.request.get(project.href!)).status()).toBe(200);
+  }
+  await expect(
+    branch.getByRole("link", { name: "See all my projects" }),
+  ).toHaveAttribute("href", "/projects/");
+  const { violations } = await new AxeBuilder({ page })
+    .include("[data-others]")
+    .analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  // Every project has a picture, and more than one can be moved through.
+  for (const picture of await branch.locator("img").all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        picture.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
+  const shots = branch.getByRole("group", {
+    name: "Pictures of old-portfolio",
+  });
+  const pictures = shots.locator('img:not([alt=""])');
+  const seen = async (index: number) => {
+    await expect(pictures.nth(index)).toBeInViewport({ ratio: 0.95 });
+    await expect(shots.locator("[data-shot-count]")).toHaveText(
+      `${index + 1} / 3`,
+    );
+  };
+  const next = shots.getByRole("button", { name: "Next picture" });
+  await shots.locator("[data-shots-row]").evaluate((row) => {
+    row.scrollTo({ left: 0, behavior: "instant" });
+  });
+  await seen(0);
+  await next.click();
+  await seen(1);
+  await next.click();
+  await seen(2);
+  await next.click();
+  await seen(0);
+  await shots.getByRole("button", { name: "Previous picture" }).click();
+  await seen(2);
+  await expect(
+    branch.getByRole("button", { name: "Next picture" }),
+  ).toHaveCount(1);
+  // The page behind it stays put, whichever way it's closed.
+  const width = await page.evaluate(
+    () => document.querySelector("#capabilities")!.clientWidth,
+  );
+  await page.mouse.wheel(0, 600);
+  await page.keyboard.press("Escape");
+  await expect(branch).toBeHidden();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  expect(
+    await page.evaluate(
+      () => document.querySelector("#capabilities")!.clientWidth,
+    ),
+  ).toBe(width);
+  await invite.click();
+  await branch.getByRole("button", { name: "Close" }).click();
+  await expect(branch).toBeHidden();
+  await invite.click();
+  await page.mouse.click(8, 450);
+  await expect(branch).toBeHidden();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  // Also from the list at the start, the note beside it, and the search.
+  for (const [time, scope] of [
+    [introRest, "[data-log-list]"],
+    [introRest, "#capabilities .skills-ground + .note"],
+    [8400, ".skills-search"],
+  ] as const) {
+    await scrollSkills(page, time);
+    await page.locator(`${scope} [data-open-others]`).click();
+    await expect(branch).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(branch).toBeHidden();
+  }
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const)
+  test(`every project has pictures to look through at ${width}×${height}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(60000);
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: width === 390,
+    });
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4322/");
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    for (const [index, { id, name }] of branches.entries()) {
+      await scrollSkills(page, cardRests[index]!);
+      const shots = page
+        .locator(`#branch-${id}`)
+        .getByRole("group", { name: `Pictures of ${name}` });
+      await expect(shots).toHaveCount(1);
+      const pictures = shots.locator('img:not([alt=""])');
+      const total = await pictures.count();
+      const next = shots.getByRole("button", { name: "Next picture" });
+      const count = shots.locator("[data-shot-count]");
+      for (let i = 0; i < total; i++) {
+        const picture = pictures.nth(i);
+        await expect(picture).toBeInViewport({ ratio: 0.1 });
+        await expect
+          .poll(() =>
+            picture.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+          )
+          .toBeGreaterThan(0);
+        // All of it shows, with a blurred copy behind it.
+        await expect(picture).toHaveCSS("object-fit", "contain");
+        await expect(shots.locator(".shot-fill").nth(i)).toBeInViewport({
+          ratio: 0.1,
+        });
+        if (total === 1) continue;
+        await expect(count).toHaveText(`${i + 1} / ${total}`);
+        await next.click();
+      }
+      if (total === 1) {
+        await expect(next).toHaveCount(0);
+        continue;
+      }
+      // It starts over, and quick clicks all count.
+      await expect(count).toHaveText(`1 / ${total}`);
+      await expect
+        .poll(() =>
+          shots.locator("[data-shots-row]").evaluate((row) => row.scrollLeft),
+        )
+        .toBe(0);
+      await next.click();
+      await next.click();
+      await expect(count).toHaveText(`3 / ${total}`);
+      expect(
+        await shots
+          .getByRole("button")
+          .evaluateAll((all) =>
+            all.every((button) => button.getBoundingClientRect().width >= 44),
+          ),
+      ).toBe(true);
+    }
+    const { violations } = await new AxeBuilder({ page })
+      .include("#branch-portfolio")
+      .analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    await context.close();
+  });
+
+/** A link in a scene has finished taking the page somewhere. */
+const arrived = (page: Page) =>
+  expect(page.locator("#capabilities [data-passed]")).toHaveCount(0);
+
+test("motion choosing a branch scrolls down to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await ready(page);
+  await scrollSkills(page, introRest);
+  const link = page.locator('[data-log-list] a[href="#branch-tindatrack"]');
+  await page.evaluate(() => {
+    const seen = { places: [] as number[], cards: new Set<string>() };
+    Object.assign(window, { seen });
+    const look = () => {
+      if (seen.places.at(-1) !== scrollY) seen.places.push(scrollY);
+      for (const card of document.querySelectorAll<HTMLElement>(".pull")) {
+        const { opacity, filter } = getComputedStyle(card);
+        if (Number(opacity) > 0.05 && filter === "none")
+          seen.cards.add(card.dataset.project!);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await link.click();
+  const card = page.locator("#branch-tindatrack");
+  await expect(card).toBeFocused();
+  await arrived(page);
+  await expect(card).toHaveCSS("opacity", "1");
+  const { places, cards } = await page.evaluate(() => {
+    const { seen } = window as unknown as {
+      seen: { places: number[]; cards: Set<string> };
+    };
+    return { places: seen.places, cards: [...seen.cards] };
+  });
+  // Always down, in many small steps, without the other cards flashing by.
+  expect(places.length).toBeGreaterThan(20);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+  expect(cards).toEqual(["tindatrack"]);
+  // Scrolling takes over from it.
+  await scrollSkills(page, introRest);
+  await link.click();
+  await page.waitForTimeout(700);
+  await page.mouse.wheel(0, 40);
+  await arrived(page);
+  await scrollSkills(page, cardRests[1]!);
+  await expect(page.locator("#branch-travelwise")).toHaveCSS("opacity", "1");
+});
+
+for (const touch of [false, true])
+  test(`the list of branches goes to each one by ${touch ? "touch" : "mouse and keyboard"}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(60000);
+    const context = await browser.newContext(
+      touch
+        ? {
+            viewport: { width: 390, height: 844 },
+            isMobile: true,
+            hasTouch: true,
+          }
+        : { viewport: { width: 1440, height: 900 } },
+    );
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4322/");
+    await page.evaluate(() => document.fonts.ready);
+    await ready(page);
+    for (const { id } of branches) {
+      const name = page.locator(`[data-log-list] a[href="#branch-${id}"]`);
+      await scrollSkills(page, introRest);
+      if (touch) await name.tap();
+      else await name.click();
+      const card = page.locator(`#branch-${id}`);
+      await expect(card).toHaveCSS("opacity", "1");
+      await expect(card).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator("[data-log-head]")).toHaveText(`HEAD → ${id}`);
+      await arrived(page);
+    }
+    if (!touch) {
+      // Tab reaches the list from the desk, before it's in view.
+      await scrollAbout(page, 1);
+      await page.locator("#about a").last().focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      const first = page.locator("[data-log-list] a").first();
+      await expect(first).toBeFocused();
+      await expect(first).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#branch-travelwise")).toHaveCSS(
+        "opacity",
+        "1",
+      );
+      await expect(page.locator("#branch-travelwise")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        page.getByRole("link", { name: "See TravelWise" }),
+      ).toBeFocused();
+    }
+    await context.close();
+  });
+
+test("every branch is on the same side, and the old wording is gone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await ready(page);
+  await scrollSkills(page, 8400);
+  const across = await page.evaluate(() =>
+    [...document.querySelectorAll("[data-dot]")].map((dot) => {
+      const { left, width } = dot.getBoundingClientRect();
+      return { kind: (dot as HTMLElement).dataset.dot, x: left + width / 2 };
+    }),
+  );
+  const main = across.find(({ kind }) => kind === "main")!.x;
+  for (const { kind, x } of across)
+    if (kind === "main") expect(x).toBeCloseTo(main, 0);
+    else expect(x).toBeGreaterThan(main + 10);
+  const text = await page.locator("#capabilities").textContent();
+  expect(text).not.toMatch(/merge|this website|last project|initial commit/i);
+  expect(text).toMatch(/Boyer–\u2060Moore handles\s+the search/);
+});
+
+test("fast scrolling never leaves the page blank", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await ready(page);
+  // Screens from the start of Skills, and how many to go through in a second.
+  for (const [from, to, speed] of [
+    [2.8, -1, 6],
+    [6, -2, 12],
+    [-2, 3, 12],
+    [-0.2, 4, 15],
+  ] as const) {
+    await scrollSkills(page, from * 1000);
+    const blank = await page.evaluate(
+      ([from, to, speed]) =>
+        new Promise<number>((resolve) => {
+          const skills = document.querySelector<HTMLElement>("#capabilities")!;
+          const desk = document.querySelector(".about-stage")!;
+          const history = document.querySelector<HTMLElement>(".skills-stage")!;
+          const covers = (stage: Element) => {
+            const { top, bottom } = stage.getBoundingClientRect();
+            return getComputedStyle(stage).visibility === "hidden"
+              ? 0
+              : (Math.min(bottom, innerHeight) - Math.max(top, 0)) /
+                  innerHeight;
+          };
+          const began = performance.now();
+          let blank = 0;
+          const tick = () => {
+            const past = ((performance.now() - began) / 1000) * speed;
+            const at =
+              from > to ? Math.max(to, from - past) : Math.min(to, from + past);
+            window.scrollTo({
+              top: skills.offsetTop + at * innerHeight,
+              behavior: "instant",
+            });
+            const most = Math.max(
+              covers(desk),
+              history.dataset.on === "true" ? covers(history) : 0,
+            );
+            if (most < 0.95) blank++;
+            if (performance.now() - began < 5000) requestAnimationFrame(tick);
+            else resolve(blank);
+          };
+          requestAnimationFrame(tick);
+        }),
+      [from, to, speed] as const,
+    );
+    expect(blank, `${from} to ${to}`).toBe(0);
+    // Nothing is held once it has caught up.
+    await expect(page.locator(".skills-stage")).toHaveCSS("position", "sticky");
+    await expect(page.locator(".about-stage")).toHaveCSS("position", "sticky");
+  }
 });

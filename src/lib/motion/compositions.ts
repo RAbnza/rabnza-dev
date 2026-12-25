@@ -56,7 +56,6 @@ export function setupCompositions(
           clipPath: [mask, "inset(0% 0% 0% 0%)"],
           transformOrigin: "0% 50%",
         });
-        if (element.id === "capabilities") params.scale = [0.94, 1];
       }
       if (kind === "visual") {
         params.scale = [0.96, 1];
@@ -166,11 +165,9 @@ export function setupCompositions(
         band = enhanced ? 0.86 : 0.8;
       } else {
         const selector =
-          element.id === "capabilities"
-            ? ".capability-grid"
-            : element.id === "more-work"
-              ? ".project-grid"
-              : ".contact-copy > p:not(.eyebrow)";
+          element.id === "more-work"
+            ? ".project-grid"
+            : ".contact-copy > p:not(.eyebrow)";
         anchor = element.querySelector<HTMLElement>(selector)!;
         depth =
           element.id === "contact" ? anchor.offsetHeight : mobile ? 70 : 140;

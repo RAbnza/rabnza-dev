@@ -67,9 +67,10 @@ html[data-scenes] .landing .nav-area {
   bottom: auto;
   height: 125svh;
 }
+/* The last 250 lie under Skills, until the desk is out of sight. */
 html[data-scenes] .about {
   z-index: 1;
-  height: 1045svh;
+  height: 1295svh;
   margin-top: -395svh;
 }
 html[data-scenes] .about .nav-area {
@@ -81,7 +82,7 @@ html[data-scenes] #about.scene {
 }
 @media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
   html[data-scenes] .about {
-    height: 1125svh;
+    height: 1375svh;
   }
 }
 html[data-field="on"] .site-header {
@@ -852,15 +853,1017 @@ html[data-scenes] .note[data-side="bottom"] {
     margin-top: 6px;
   }
 }
-@media print {
+/* Skills: the desk's screen turns into a terminal, the line is main, and every
+   project is a branch to check out. The history is measured in its own units (--u), so it scales
+   as one. Its sizes come from data/skills.ts. */
+.skills {
+  --night: #1b0e35;
+  --ghost: #4d3a7c;
+  --row: var(--tall-row);
+  --lane-gap: var(--tall-lane);
+  --left: var(--tall-left);
+  --top: var(--tall-top);
+  --text: var(--tall-text);
+  background: var(--night);
+}
+html[data-scenes] .skills {
+  z-index: 3;
+  height: 940svh;
+  margin-top: -350svh;
+  background: none;
+  pointer-events: none;
+}
+/* A link here goes to the first note. */
+html[data-scenes] #capabilities.scene {
+  scroll-margin-top: -150svh;
+}
+/* Asleep until it's near, so it costs nothing while the page is starting. Until
+   the scene wakes, nothing in it shows. */
+html[data-scenes] .skills-stage {
+  content-visibility: auto;
+}
+html[data-scenes] .skills .note {
+  z-index: 2;
+  opacity: 0;
+}
+html[data-scenes] .skills-stage[data-on="true"] {
+  background: var(--night);
+}
+.skills-ground {
+  display: none;
+}
+.log {
+  position: relative;
+  height: calc((var(--top) + var(--last) * var(--row) + 36) * var(--u));
+}
+.log-lines :is(svg, i) {
+  position: absolute;
+}
+.log-lines svg {
+  left: 0;
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  max-width: none;
+  overflow: visible;
+}
+.log-lines path {
+  fill: none;
+  stroke: var(--c, var(--ghost));
+  stroke-width: 5;
+}
+.log-lines [data-closed] path {
+  stroke-dasharray: 0.09 0.05;
+}
+.log-main {
+  left: calc((var(--left) - 3) * var(--u));
+  top: calc(var(--top) * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(var(--last) * var(--row) * var(--u));
+  background: var(--lavender);
+  transform-origin: top;
+}
+.log-exit {
+  top: calc((var(--top) + var(--last) * var(--row)) * var(--u));
+  height: var(--exit-length, 0);
+}
+.log-main.log-ghost {
+  background: var(--ghost);
+}
+/* Undrawn at first, with the drawn one growing over it. */
+.log-dot {
+  --size: calc(16 * var(--u));
+  left: calc((var(--left) + var(--lane) * var(--lane-gap)) * var(--u));
+  top: calc((var(--top) + var(--i) * var(--row)) * var(--u));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--ghost);
+}
+.log-dot[data-dot="main"] {
+  --size: calc(15 * var(--u));
+}
+.log-dot > i {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--night);
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--c);
+}
+.log-dot:is([data-dot="main"], [data-dot="tip"]) > i {
+  background: var(--c);
+}
+/* What the desk's screen shows, and where the history starts. */
+.log-list {
+  --rest: calc(1.35 * var(--row) * var(--u));
+  position: absolute;
+  left: calc(var(--text) * var(--u));
+  bottom: calc(100% - var(--top) * var(--u) + var(--rest));
+  width: max-content;
+  color: #b9a9dc;
+  font: 700 calc(14.5 * var(--u) * var(--fit, 1)) / 2.5 var(--font-mono);
+}
+.log-list > i {
+  position: absolute;
+  left: calc((var(--left) - var(--text) - 3) * var(--u));
+  top: 1.25em;
+  bottom: calc(-1 * var(--rest));
+  width: calc(6 * var(--u));
+  background: var(--lavender);
+}
+.log-list > i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  border-radius: 50%;
+  background: inherit;
+  translate: -50% -50%;
+}
+.log-list :is(code, ul) {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+.log-list li {
+  padding-left: 1.2em;
+}
+.log-list li:last-child {
+  margin-top: 0.7em;
+}
+.log-list :is(a, b) {
+  display: inline-block;
+  color: var(--c);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--c) 45%, transparent);
+  text-underline-offset: 0.32em;
+}
+.log-list a:hover,
+.log-list a:focus-visible {
+  text-decoration-color: currentColor;
+}
+.log-list :is(a, b) > span {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0 0.7em;
+  border: 1.5px solid var(--c);
+  border-radius: 99px;
+  color: #f3eeff;
+  font: 600 0.82em / 1.75 var(--font-sans);
+}
+/* A name in the middle of a sentence. */
+.note .log-word {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 700;
+}
+.log-rows {
+  position: absolute;
+  inset: 0;
+  color: #f3eeff;
+}
+.log-rows li {
+  position: absolute;
+  left: calc(var(--text) * var(--u));
+  top: calc((var(--top) + var(--i) * var(--row)) * var(--u));
+  display: grid;
+  justify-items: start;
+  gap: calc(5 * var(--u));
+  width: calc(252 * var(--u));
+  translate: 0 -50%;
+}
+.log-rows code {
+  font: 400 calc(14.5 * var(--u)) / 1.2 var(--font-mono);
+}
+.log-rows b {
+  font-weight: 700;
+  color: var(--c);
+}
+.log-rows [data-checkout],
+.log-aside {
+  color: #b9a9dc;
+}
+.log-rows .log-open {
+  padding: 0 calc(11 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--c);
+  border-radius: 99px;
+  background: var(--night);
+  color: var(--c);
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  line-height: calc(25 * var(--u));
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.log-rows .log-open:hover {
+  background: var(--c);
+  color: var(--night);
+}
+.log-tools {
+  display: flex;
+  gap: calc(5 * var(--u));
+}
+.log-tools span {
+  padding: 0 calc(8 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--c);
+  border-radius: 99px;
+  background: #2c1b52;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  line-height: calc(20 * var(--u));
+  white-space: nowrap;
+}
+.log-wide {
+  display: none;
+}
+@media (min-width: 75rem) and (min-aspect-ratio: 1001/1000) {
+  html[data-scenes] .skills {
+    --row: var(--wide-row);
+    --lane-gap: var(--wide-lane);
+    --left: var(--wide-left);
+    --top: var(--wide-top);
+    --text: var(--wide-text);
+  }
+  html[data-scenes] .log-list {
+    font-size: calc(17 * var(--u) * var(--fit, 1));
+    line-height: 2.3;
+  }
+  html[data-scenes] .log-list > i {
+    top: 1.15em;
+  }
+  html[data-scenes] .log-wide {
+    display: block;
+  }
+  html[data-scenes] .log-tall {
+    display: none;
+  }
+  html[data-scenes] .log-rows li {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    width: max-content;
+  }
+  html[data-scenes] .log-rows code {
+    font-size: calc(17 * var(--u));
+    white-space: nowrap;
+  }
+  html[data-scenes] .log-tools span {
+    padding-inline: calc(9 * var(--u));
+    font-size: calc(13.5 * var(--u));
+    line-height: calc(23 * var(--u));
+  }
+}
+.log-head {
+  display: none;
+}
+
+/* The held version */
+html[data-scenes] .skills-ground {
+  display: block;
+  position: absolute;
+  inset: -60px;
+  background:
+    linear-gradient(rgb(205 188 247 / 0.07) 2px, transparent 2px) 0 0 / 60px
+      60px,
+    linear-gradient(90deg, rgb(205 188 247 / 0.07) 2px, transparent 2px) 0 0 /
+      60px 60px;
+}
+/* Rows fade out under the header instead of being cut off by it. */
+html[data-scenes] .skills-stage[data-on="true"]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--header-height) + 34px);
+  background: linear-gradient(var(--night) calc(100% - 34px), transparent);
+}
+html[data-scenes] :is(.log, .mini) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+html[data-scenes] :is(.log, .mini, .skills-ground) {
+  visibility: hidden;
+}
+/* See-through until it's in view, so Tab can reach it before that. */
+html[data-scenes] .log > .log-list {
+  visibility: visible;
+  opacity: 0;
+}
+html[data-scenes] .skills-stage[data-on="true"] > .skills-ground {
+  visibility: visible;
+}
+html[data-scenes] .log {
+  width: 1px;
+}
+html[data-scenes] .log-head {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 calc(9 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--c);
+  color: var(--night);
+  font: 700 calc(13.5 * var(--u)) / calc(25 * var(--u)) var(--font-mono);
+  white-space: nowrap;
+}
+.mini {
+  display: none;
+}
+html[data-scenes] .mini {
+  display: block;
+}
+.mini :is(svg, i, span) {
+  position: absolute;
+}
+.mini svg {
+  left: 0;
+  top: 0;
+  width: calc(var(--mini-text) * var(--m));
+  height: auto;
+  max-width: none;
+  overflow: visible;
+}
+.mini path {
+  fill: none;
+  stroke: var(--c);
+}
+.mini [data-closed] {
+  stroke-dasharray: 0.14 0.1;
+}
+.mini-exit {
+  left: calc(var(--mini-left) * var(--m));
+  top: calc((var(--mini-top) + var(--last) * var(--mini-row)) * var(--m));
+  width: calc(3.6 * var(--m));
+  height: 100vh;
+  margin-left: calc(-1.8 * var(--m));
+  background: var(--lavender);
+  transform-origin: top;
+}
+.mini-dot {
+  --size: calc(9.5 * var(--m));
+  left: calc((var(--mini-left) + var(--lane) * var(--mini-lane)) * var(--m));
+  top: calc((var(--mini-top) + var(--i) * var(--mini-row)) * var(--m));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow: inset 0 0 0 calc(2.4 * var(--m)) var(--c);
+}
+.mini-dot[data-dot-kind="main"] {
+  --size: calc(7.5 * var(--m));
+}
+.mini-dot:is([data-dot-kind="main"], [data-dot-kind="tip"]) {
+  background: var(--c);
+}
+.mini-name {
+  left: calc(var(--mini-text) * var(--m));
+  top: calc((var(--mini-top) + var(--i) * var(--mini-row)) * var(--m));
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--c);
+  color: var(--night);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+/* Each project's note says which branch it's about. */
+.pull[tabindex]:focus {
+  outline: none;
+}
+.note .pull-branch {
+  max-width: none;
+  margin-bottom: 12px;
+}
+/* On the way to another project, chosen from the list. */
+.pull {
+  transition: filter 0.25s;
+}
+.pull[data-passed] {
+  filter: opacity(0);
+}
+.pull-branch + :is(h3, div) {
+  margin-top: 0;
+}
+.pull-branch code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 6px;
+  background: var(--night);
+  color: var(--c);
+  font: 700 0.875rem / 28px var(--font-mono);
+}
+.pull-branch code::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pull-picture {
+  height: clamp(110px, 100svh - 500px, 262px);
+  margin-bottom: 14px;
+}
+.pull:not([data-project="salapiya"]) .pull-picture {
+  height: clamp(100px, 100svh - 540px, 220px);
+}
+.pull-picture .shots-row {
+  height: 100%;
+  aspect-ratio: auto;
+  border: 3px solid var(--violet-deep);
+  border-radius: 9px;
+  background: var(--wall);
+}
+/* Its buttons are across from the branch's name, so they don't cover it. */
+.pull-picture .shots-nav {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  color: var(--violet-deep);
+  --c: var(--violet-deep);
+}
+
+/* Searching the history */
+.skills:not([data-searchable]) .skills-search {
+  display: none;
+}
+.note .skills-also {
+  padding-top: 10px;
+  border-top: 2px solid var(--lavender);
+  font-size: 0.9375rem;
+}
+.note .skills-command {
+  max-width: none;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--night);
+  color: #e9defd;
+  overflow: hidden;
+}
+.skills-command code {
+  font: 500 0.875rem / 36px var(--font-mono);
+  white-space: nowrap;
+}
+.note .skills-more {
+  margin-top: 12px;
+}
+.note .skills-answer {
+  min-height: 3em;
+  max-width: none;
+  margin-top: 10px;
+  font-size: 1rem;
+}
+.skills-tools {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 6px -3px -4px;
+}
+.skills-tools button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: var(--violet-deep);
+  cursor: pointer;
+  outline: none;
+}
+.skills-tools button > span {
+  padding: 0 10px;
+  border: 1.5px solid #c5b4ea;
+  border-radius: 99px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 25px;
+  white-space: nowrap;
+}
+.skills-tools small {
+  margin-left: 5px;
+  font-size: 0.75rem;
+  color: var(--violet-line);
+}
+.skills-tools button[aria-pressed="true"] > span {
+  border-color: var(--violet-line);
+  background: var(--violet-line);
+  color: #fff;
+}
+.skills-tools [aria-pressed="true"] small {
+  color: inherit;
+}
+.skills-tools button:focus-visible > span {
+  outline: 3px solid var(--violet-line);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .skills-tools button:hover > span {
+    border-color: var(--violet-line);
+  }
+}
+/* The commits it found, and the rest stepped back. Dots get darker rather than
+   see-through, or the line would show through them. */
+[data-picked] :is(.log-lines > svg, .log-main, .mini svg, .mini-exit) {
+  opacity: 0.38;
+}
+[data-picked] :is(.log-dot > i, .mini-dot) {
+  --c2: color-mix(in srgb, var(--c) 40%, var(--night));
+}
+[data-picked] .log-dot > i {
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--c2);
+}
+[data-picked] .mini-dot {
+  box-shadow: inset 0 0 0 calc(2.4 * var(--m)) var(--c2);
+}
+[data-picked]
+  :is(
+    .log-dot:is([data-dot="main"], [data-dot="tip"]) > i,
+    .mini-dot:is([data-dot-kind="main"], [data-dot-kind="tip"])
+  ) {
+  background: var(--c2);
+}
+[data-picked] .log-dot[data-dot][data-lit] > i {
+  background: var(--c);
+  box-shadow: 0 0 0 calc(6 * var(--u))
+    color-mix(in srgb, var(--c) 35%, transparent);
+}
+[data-picked] .mini-dot[data-tools][data-lit] {
+  background: var(--c);
+  box-shadow: 0 0 0 calc(4 * var(--m))
+    color-mix(in srgb, var(--c) 35%, transparent);
+}
+[data-picked] .log-rows li:not([data-lit]) {
+  opacity: 0.3;
+}
+.log-tools span[data-lit] {
+  background: var(--c);
+  color: var(--night);
+}
+[data-picked] .mini-name:not([data-lit]) {
+  background: color-mix(in srgb, var(--c) 28%, var(--night));
+  color: #d9cfee;
+}
+
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1000) {
+  /* The cards beside the history use the window's whole height. The picture takes
+     what the words leave, and they all get wider and larger with the window. */
+  html[data-scenes] .skills {
+    --edge: clamp(14px, 3svh, 36px);
+    --high: calc(100svh - var(--header-height) - 2 * var(--edge));
+    --card: min(80vw - 19.5rem, 0.95 * var(--high));
+    --words: clamp(0.9375rem, min(1.25vw, 2.1svh), 1.5rem);
+  }
+  html[data-scenes] .skills-stage > .note[data-side="end"] {
+    top: calc(var(--header-height) + var(--edge));
+    right: max(32px, 15vw - 16rem);
+    bottom: var(--edge);
+    width: var(--card);
+    height: fit-content;
+    max-height: var(--high);
+    margin-block: auto;
+  }
+  html[data-scenes] .skills .note[data-side="end"] p {
+    max-width: 62ch;
+    font-size: var(--words);
+    line-height: 1.45;
+  }
+  html[data-scenes] .skills .note[data-side="end"] h3 {
+    font-size: calc(1.2 * var(--words));
+  }
+  html[data-scenes] .pull {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-scenes] .pull > * {
+    flex: none;
+  }
+  html[data-scenes] .pull .pull-picture {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 0 1 calc(var(--card) / 1.42);
+    height: auto;
+    min-height: 0;
+  }
+  html[data-scenes] .skills-end > .note {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+  }
+  .skills-usual {
+    margin-bottom: calc(0.9 * var(--words));
+  }
+  html[data-scenes] .skills .skills-end .skills-also {
+    font-size: calc(0.9 * var(--words));
+  }
   html[data-scenes]
-    :is(.scene, .scene-stage, .about-world, .about-notes, .note) {
+    .skills
+    .note[data-side="end"]
+    :is(.skills-command, .skills-answer) {
+    max-width: none;
+  }
+  .skills-command code {
+    font-size: calc(0.85 * var(--words));
+    line-height: 2.6;
+  }
+  .skills-tools button {
+    height: calc(2.15 * var(--words));
+  }
+  .skills-tools button > span {
+    font-size: calc(0.8 * var(--words));
+    line-height: 1.9;
+  }
+  .skills-tools small {
+    font-size: 0.92em;
+  }
+}
+/* From here each message has its tools beside it, so the history is wider. */
+@media (min-width: 75rem) and (min-aspect-ratio: 1001/1000) {
+  html[data-scenes] .skills {
+    --card: min(64vw - 21rem, 0.95 * var(--high));
+  }
+}
+/* Laptops with little height. */
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1000) and (max-height: 50rem) {
+  html[data-scenes] .skills .skills-end :is(.skills-also, code) {
+    font-size: 0.8125rem;
+  }
+  html[data-scenes] .skills-tools button {
+    height: 31px;
+  }
+}
+.skills-card {
+  display: none;
+}
+html[data-scenes] .skills-card {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+  /* The glass can be a hair wider than the window's shape. */
+  box-shadow: 0 0 0 0.9vw var(--night);
+  transform-origin: 0 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.skills-card .log-list {
+  bottom: auto;
+}
+
+/* The other projects, in a terminal of their own over the page. */
+.others {
+  --night: #1b0e35;
+  width: min(50rem, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--lavender);
+  border-radius: 16px;
+  background: var(--night);
+  color: #f3eeff;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.others::backdrop {
+  background: rgb(15 6 33 / 0.72);
+}
+.others-body {
+  padding: 22px 26px 0;
+}
+.others p {
+  max-width: none;
+  margin: 0;
+}
+.others code {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.others-command {
+  color: #b9a9dc;
+  font-size: clamp(0.8125rem, 4vw, 0.9375rem);
+}
+.others-command b,
+.others li code {
+  color: var(--c);
+  font-weight: 700;
+}
+.others h3 {
+  margin: 12px 0 0;
+  color: inherit;
+  font-size: 1.25rem;
+}
+/* Its own little branch, each project with its pictures. */
+.others-list {
+  display: grid;
+  gap: 26px;
+  margin: 18px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.others-list > li {
+  position: relative;
+  display: grid;
+  gap: 12px 22px;
+  padding-left: 32px;
+}
+.others-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--c);
+  border-radius: 50%;
+  background: var(--night);
+}
+.others-list > li:last-child::before {
+  background: var(--c);
+}
+.others-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 21px;
+  width: 4px;
+  height: calc(100% + 10px);
+  background: var(--c);
+}
+.others-text a {
+  font-size: 1.0625rem;
+  text-decoration: underline var(--c);
+  text-underline-offset: 4px;
+}
+.others .others-text p {
+  margin: 4px 0 10px;
+  line-height: 1.45;
+}
+.shots {
+  min-width: 0;
+}
+.shots-row {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--lavender);
+  border-radius: 10px;
+  background: #2c1b52;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shot {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 2%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* All of the picture shows, whatever its shape. */
+.shot img {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: contain;
+}
+.shot .shot-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  object-fit: cover;
+  filter: blur(14px) brightness(0.95) saturate(1.3);
+  scale: 1.2;
+}
+.shots-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #d9cfee;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.shots-nav[hidden] {
+  display: none;
+}
+.shots-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c);
+  cursor: pointer;
+}
+.shots-nav svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.others .shots-nav button:hover svg {
+  color: #fff;
+}
+@media (min-width: 48rem) {
+  .others-list > li {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.others-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.others-tools span {
+  padding: 0 10px;
+  border: 1.5px solid var(--c);
+  border-radius: 99px;
+  background: #2c1b52;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 24px;
+}
+/* Always in reach, even where the rest has to scroll. */
+.others-end {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding-block: 12px 20px;
+  background: var(--night);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.others-end a {
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.others-end button {
+  min-height: 44px;
+  padding: 0 clamp(14px, 5vw, 20px);
+  border: 0;
+  border-radius: 10px;
+  background: var(--lavender);
+  color: var(--night);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.others :is(a, button):focus-visible,
+.shots :is(button, .shots-row):focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  html[data-scenes] .skills {
+    height: 995svh;
+  }
+  .pull .pull-picture.pull-picture {
+    height: clamp(84px, 18svh, 240px);
+  }
+  html[data-scenes] .skills-end {
+    display: contents;
+  }
+}
+.skills .note p {
+  text-wrap: pretty;
+}
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  html[data-scenes] .pull .pull-picture.pull-picture {
+    height: 92px;
+    margin-bottom: 10px;
+  }
+}
+/* The smallest phones only have room for the words. */
+@media (max-width: 47.99rem) and (max-height: 37.99rem) {
+  html[data-scenes] .pull .pull-picture {
+    display: none;
+  }
+}
+/* On a short phone the tools are one row to swipe, so the history has room. */
+@media (max-width: 47.99rem) and (max-height: 46rem) {
+  html[data-scenes] .skills-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -14px;
+    padding-inline: 11px;
+    scrollbar-width: none;
+  }
+  html[data-scenes] .skills-tools button {
+    height: 44px;
+  }
+}
+
+/* The ordinary page: the finished history, with the search beside it, then a
+   card for each project. */
+html:not([data-scenes]) .skills-stage {
+  display: grid;
+  gap: clamp(28px, 4vw, 44px);
+  width: min(100% - 24px, 62rem);
+  margin-inline: auto;
+  padding-block: 80px;
+  container-type: inline-size;
+}
+html:not([data-scenes]) .log {
+  margin-top: calc((14.5 * 18.6 + 1.35 * var(--row)) * var(--u));
+  --u: clamp(0.78px, 100cqw / 346, 1.15px);
+}
+html:not([data-scenes]) .log-ghost {
+  display: none;
+}
+html:not([data-scenes]) .skills .note {
+  justify-self: stretch;
+  padding: 20px 24px 22px;
+  border-radius: 14px;
+  background: #fff;
+  text-align: left;
+}
+/* As tall as the history, so the search stays with it but not past it. */
+html[data-scenes] .skills-beside {
+  display: contents;
+}
+html:not([data-scenes]) .skills-end > .note {
+  padding: 0;
+}
+html:not([data-scenes]) .pull {
+  position: relative;
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+html:not([data-scenes]) .skills-usual {
+  margin-bottom: 16px;
+}
+@media (min-width: 60rem) {
+  html:not([data-scenes]) .skills-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+  html:not([data-scenes])
+    .skills-stage
+    > :is(.skills-ground + .note, [data-project="salapiya"]) {
+    grid-column: 1 / -1;
+  }
+  html:not([data-scenes]) .pull[data-project="salapiya"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto) 1fr;
+    column-gap: 28px;
+  }
+  html:not([data-scenes]) .pull[data-project="salapiya"] > * {
+    grid-column: 2;
+  }
+  html:not([data-scenes]) .pull[data-project="salapiya"] > .pull-picture {
+    grid-area: 1 / 1 / -1;
+    height: auto;
+    aspect-ratio: 1.6;
+    margin: 0;
+  }
+  html:not([data-scenes]) .skills .skills-end {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    align-self: start;
+  }
+}
+@media print {
+  html[data-scenes] :is(.skills-card, .mini, .log-ghost) {
+    display: none;
+  }
+  html[data-scenes]
+    :is(.scene, .scene-stage, .about-world, .about-notes, .note, .log) {
     position: relative;
     inset: auto !important;
     width: auto;
     height: auto;
     margin: 0 !important;
     overflow: visible;
+    visibility: visible !important;
     opacity: 1 !important;
     transform: none !important;
   }

@@ -1,10 +1,13 @@
 import { animate, createTimeline, eases, stagger } from "animejs";
 import {
+  between,
   clamp,
   drawable,
-  offsetIn,
+  frameIn,
+  freeArea,
   prime,
   undraw,
+  type Camera,
   type Scene,
 } from "./drawing";
 import { stackedQuery } from "./landing";
@@ -114,11 +117,18 @@ const upright: Tour = {
   rests: [1300, 2720, 3700, 5730, 6780, 7930, 8980, 9800],
 };
 const tour = () => (window.matchMedia(stackedQuery).matches ? upright : wide);
-/** Where each note comes to rest, as a share of the scene. */
-export const deskRests = () => {
-  const { rests, length } = tour();
-  return rests.map((time) => time / length);
-};
+
+export interface DeskScene extends Scene {
+  /** Leaves the last note and moves on into the screen, until what's on it fills
+   *  the window. Both run from 0 to 1. Returns where that picture is by then: its
+   *  middle and its width, on the page. */
+  into: (
+    share: number,
+    leaving: number,
+  ) => { x: number; y: number; width: number };
+  /** Out of sight once the next scene covers it. */
+  hide: (hidden: boolean) => void;
+}
 
 /** When each thing starts being drawn. The screens are already there. */
 const drawOrder = [
@@ -161,7 +171,10 @@ const roundRect = ({ x, y, width, height, border, corner }: Screen) => {
   );
 };
 
-export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
+export function deskScene(
+  section: HTMLElement,
+  landing: HTMLElement,
+): DeskScene {
   const all = (selector: string) => [
     ...section.querySelectorAll<HTMLElement | SVGElement>(
       `.about-world ${selector}`,
@@ -365,31 +378,8 @@ export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
     };
 
     cameras = plan.stops.map(({ frame, note, at }) => {
-      const el = notes[note]!;
-      const box = offsetIn(el, stage);
-      const gap = stacked ? 14 : 28;
-      // The part of the screen the note leaves free.
-      const area = {
-        left: gap,
-        top: header + gap,
-        right: width - gap,
-        bottom: height - gap,
-      };
-      const side = stacked ? "bottom" : el.dataset.side;
-      if (side === "bottom") area.bottom = box.y - gap;
-      if (side === "right") area.right = box.x - gap;
-      if (side === "left") area.left = box.x + box.width + gap;
-      const [x, y, w, h] = frame;
-      const scale = Math.min(
-        (area.right - area.left) / w,
-        (area.bottom - area.top) / h,
-      );
-      return {
-        at,
-        scale,
-        x: x + w / 2 - ((area.left + area.right) / 2 - width / 2) / scale,
-        y: y + h / 2 - ((area.top + area.bottom) / 2 - height / 2) / scale,
-      };
+      const area = freeArea(notes[note]!, stage, stacked, header);
+      return { at, ...frameIn(frame, area, width, height) };
     });
     // Laid out at twice the size of the first view: sharp enough while moving,
     // without a picture too big for a phone to hold. It's redrawn at its exact
@@ -414,16 +404,14 @@ export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
     const a = cameras[next - 1]!;
     const b = cameras[Math.min(next, cameras.length - 1)]!;
     const raw = clamp((time - a.at[1]) / Math.max(1, b.at[0] - a.at[1]));
-    const t = eases.inOutSine(raw);
-    let scale = a.scale * (b.scale / a.scale) ** t;
-    // Move in step with the zoom, so both seem to come from one push.
-    const u =
-      Math.abs(Math.log(b.scale / a.scale)) > 0.1
-        ? (1 / scale - 1 / a.scale) / (1 / b.scale - 1 / a.scale)
-        : t;
+    const view = between(a, b, raw);
     // Pull back a little on the way, as you would to look for the next thing.
-    if (next > 1) scale *= 1 - 0.12 * Math.sin(Math.PI * raw) ** 2;
-    return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, scale };
+    if (next > 1) view.scale *= 1 - 0.12 * Math.sin(Math.PI * raw) ** 2;
+    return view;
+  };
+
+  const look = ({ x, y, scale }: Camera) => {
+    world.style.transform = `translate(${width / 2}px, ${height / 2}px) scale(${scale / unit}) translate(${-x * unit}px, ${-y * unit}px)`;
   };
 
   let covered = false;
@@ -442,7 +430,7 @@ export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
     covered = time === 0;
     if (covered) world.style.willChange = "transform";
     const { x, y, scale } = covered ? cameras[1]! : camera(time);
-    world.style.transform = `translate(${width / 2}px, ${height / 2}px) scale(${scale / unit}) translate(${-x * unit}px, ${-y * unit}px)`;
+    look({ x, y, scale });
 
     // The landing's page stays on the glass until the app wipes it away.
     const wipe = eases.inOutSine(within(time, plan.wipe));
@@ -503,13 +491,14 @@ export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
     const volume = clamp((time - plan.music) / 250);
     song.style.opacity = String(volume);
     near = volume > 0;
-    listen(near && onScreen);
+    listen(near && onScreen && !covering);
   };
 
+  let covering = false;
   let onScreen = true;
   const observer = new IntersectionObserver(([entry]) => {
     onScreen = entry!.isIntersecting;
-    listen(near && onScreen);
+    listen(near && onScreen && !covering);
   });
   observer.observe(stage);
 
@@ -523,6 +512,32 @@ export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
     settle: (still) => {
       if (still) draw(latest, true);
       world.style.willChange = still && !covered ? "auto" : "transform";
+    },
+    find: (element) => {
+      const index = notes.findIndex((note) => note.contains(element));
+      return index < 0 ? undefined : plan.rests[index]! / plan.length;
+    },
+    into: (share, leaving) => {
+      const view = between(cameras.at(-1)!, cameras[0]!, share);
+      if (latest === plan.length) {
+        look(view);
+        const note = notes.at(-1)!;
+        note.style.opacity = String(1 - leaving);
+        note.style.transform = leaving ? `translateY(${leaving * 32}px)` : "";
+        note.style.pointerEvents = leaving < 0.5 ? "" : "none";
+      }
+      return {
+        x: (fit.x + fit.width / 2 - view.x) * view.scale + width / 2,
+        y:
+          (fit.y + (fit.width * height) / width / 2 - view.y) * view.scale +
+          height / 2,
+        width: fit.width * view.scale,
+      };
+    },
+    hide: (hidden) => {
+      stage.style.visibility = hidden ? "hidden" : "";
+      covering = hidden;
+      listen(near && onScreen && !covering);
     },
     revert: () => {
       observer.disconnect();
@@ -545,6 +560,7 @@ export function deskScene(section: HTMLElement, landing: HTMLElement): Scene {
         ...inks.map(({ ink }) => ink),
       ].forEach((el) => el.removeAttribute("style"));
       field.style.removeProperty("border-radius");
+      stage.style.removeProperty("visibility");
       delete glass.dataset.on;
     },
   };

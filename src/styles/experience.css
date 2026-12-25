@@ -25,21 +25,6 @@
   transform: scaleX(0);
   transform-origin: left;
 }
-.capabilities-section {
-  position: relative;
-}
-.approach-outro {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--divider-light);
-}
-.approach-outro > .mono {
-  color: var(--violet-ink);
-}
 .work-bridge {
   position: relative;
   overflow: hidden;
@@ -49,17 +34,6 @@
   align-items: center;
   justify-content: center;
   color: var(--lavender);
-}
-.work-bridge > div {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #eeeef3 0%, #c8b6f225 85%, #111116 100%);
-  transform-origin: top;
-}
-.work-bridge > .mono {
-  position: relative;
-  margin-top: 80px;
-  font-size: 11px;
 }
 .flagship {
   padding-top: 48px;
@@ -217,16 +191,8 @@
     width: 36px;
     height: 36px;
   }
-  .approach-outro {
-    flex-direction: column;
-    align-items: start;
-    gap: 8px;
-  }
   .work-bridge {
     min-height: 120px;
-  }
-  .work-bridge > .mono {
-    margin-top: 48px;
   }
   .contact-grid {
     gap: 48px;
@@ -242,127 +208,24 @@
     font-size: 24px;
   }
 }
-
-.tech-heading h3 > span {
-  color: var(--violet-ink);
-}
-
-/* A compact editorial column, paired with the existing process markers. */
-@media (min-width: 64rem) and (min-height: 45rem) {
-  [data-journey-motion] .tech-heading {
-    position: sticky;
-    top: calc(var(--header-height) + 40px);
-    align-self: start;
-  }
-}
-.tech-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
-  gap: clamp(32px, 7vw, 100px);
-  margin-top: 120px;
-  padding-top: 56px;
-  border-top: 1px solid var(--divider-light);
-  scroll-margin-top: calc(var(--header-height) + 32px);
-}
-.tech-heading h3 {
-  font-size: clamp(36px, 4vw, 56px);
-  letter-spacing: -0.045em;
-  line-height: 1.15;
-  margin-block: 20px;
-}
-.tech-heading > p:not(.eyebrow) {
-  max-width: 30ch;
-  color: var(--muted-light);
-  font-size: 15px;
-}
-.tech-heading .tech-footnote {
-  font-size: 11px;
-  max-width: 32ch;
-}
-.tech-diagram {
-  position: relative;
-  height: 210px;
-  width: min(100%, 240px);
-  margin-top: 20px;
-}
-.tech-diagram span {
-  position: absolute;
-  width: 130px;
-  height: 90px;
-  left: 50px;
-  top: 60px;
-  border-radius: 12px;
-  border: 1px solid #9984b5;
-  background: linear-gradient(140deg, #f7f7fae6, #c8b6f240);
-  transform: rotate(-30deg);
-}
-.tech-diagram span:nth-child(1) {
-  top: 85px;
-}
-.tech-diagram span:nth-child(3) {
-  top: 35px;
-}
-.tech-row {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 20px;
-  padding: 32px 0;
-  border-top: 1px solid #bdb4cd;
-}
-.tech-row:last-child {
-  border-bottom: 1px solid #bdb4cd;
-}
-.tech-number {
-  color: var(--violet-ink);
-  font-size: 11px;
-  padding-top: 6px;
-}
-.tech-row h4 {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted-light);
-}
-.tech-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-block: 18px;
-  list-style: none;
-}
-.tech-tools li {
-  font-size: clamp(20px, 2vw, 27px);
-  letter-spacing: -0.035em;
-  line-height: 1.4;
-}
-.tech-row p {
-  color: var(--muted-light);
-  font-size: 13px;
-  max-width: 52ch;
-}
-.tech-evidence {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-  margin-top: 12px;
-}
-.tech-evidence a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--violet-ink);
-  font-size: 11px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .work-bridge {
-  min-height: 300px;
+  min-height: 240px;
+  background: linear-gradient(#1b0e35, var(--night-canvas) 90%);
 }
-.work-bridge > div {
-  background: var(--soft-silver);
+/* Main comes down out of the history and fades into the next section. --exit is
+   where it left. */
+.bridge-line {
+  position: absolute;
+  left: var(--exit, 50%);
+  top: 0;
+  height: 80%;
+  width: var(--exit-width, 7px);
+  margin-left: calc(var(--exit-width, 7px) / -2);
+  background: linear-gradient(var(--lavender) 30%, transparent);
+  transform-origin: top;
 }
-.work-bridge > .mono {
-  margin-top: 150px;
+html:not([data-scenes]) .bridge-line {
+  display: none;
 }
 .daybreak-bridge {
   position: relative;
@@ -397,71 +260,12 @@
 .contact-orbit {
   border-color: #ac91d188;
 }
-.capability:focus-within,
 .project-image-link:focus-visible {
   clip-path: none !important;
 }
 @media (max-width: 767px) {
-  .tech-stack {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    margin-top: 72px;
-    padding-top: 40px;
-  }
-  .tech-heading {
-    position: relative;
-    padding-right: 96px;
-  }
-  .tech-heading h3 {
-    font-size: 36px;
-  }
-  .tech-heading > p:not(.eyebrow) {
-    font-size: 13px;
-  }
-  .tech-heading .tech-footnote {
-    margin-top: 16px;
-    font-size: 10px;
-  }
-  .tech-diagram {
-    position: absolute;
-    right: 0;
-    top: 20px;
-    width: 90px;
-    height: 110px;
-    margin: 0;
-  }
-  .tech-diagram span {
-    width: 58px;
-    height: 40px;
-    left: 16px;
-    top: 36px;
-  }
-  .tech-diagram span:nth-child(1) {
-    top: 48px;
-  }
-  .tech-diagram span:nth-child(3) {
-    top: 24px;
-  }
-  .tech-row {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 12px;
-    padding-block: 28px;
-  }
-  .tech-tools {
-    gap: 8px 16px;
-  }
-  .tech-tools li {
-    font-size: 21px;
-  }
-  .tech-evidence {
-    gap: 0 12px;
-  }
   .work-bridge {
     min-height: 190px;
-  }
-  .work-bridge > .mono {
-    margin-top: 100px;
-    font-size: 10px;
   }
   .daybreak-bridge {
     height: 150px;
@@ -473,37 +277,20 @@
 }
 @media print {
   .work-bridge,
-  .daybreak-bridge,
-  .tech-diagram {
+  .daybreak-bridge {
     display: none !important;
-  }
-  [data-journey-motion] .tech-heading {
-    position: static;
   }
   [data-text-motion] {
     transform: none !important;
     clip-path: none !important;
   }
 }
-.work-bridge > .mono {
-  background: var(--night-canvas);
-  padding: 12px 20px;
-  border-radius: 30px;
-}
 .project-card-heading h3 a {
   display: inline-block;
   min-height: 44px;
   padding-block: 4px;
 }
-.tech-stack > *,
-.tech-tools li {
-  min-width: 0;
-}
-.tech-tools li {
-  overflow-wrap: anywhere;
-}
 [data-text-motion]:focus-within,
-.capability:focus-within,
 .project-image-link:focus-within {
   clip-path: none !important;
   opacity: 1 !important;
@@ -516,7 +303,6 @@
 @media print {
   [data-text-motion],
   [data-arrival],
-  .capability,
   .story-inline-media,
   #more-work .project-image-link {
     opacity: 1 !important;

@@ -342,11 +342,13 @@ export function deskScene(
         corner: 14,
       };
     } else {
-      const h = Math.max(230, Math.min(300, 448 / shape));
+      const h = Math.max(180, Math.min(300, 448 / shape));
+      // Over the middle of its stand.
+      const w = Math.min(448, h * shape);
       pane = {
-        x: 396,
+        x: 620 - w / 2,
         y: 676 - h,
-        width: 448,
+        width: w,
         height: h,
         border: 16,
         corner: 16,

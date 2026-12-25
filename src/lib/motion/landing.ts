@@ -257,7 +257,8 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
 }
 
 /** The finished floor: the build's grid squares, filled in. They light up as
- *  the line or the cursor passes. Drawn only while the landing is on screen. */
+ *  the line or the cursor passes. Drawn only while the landing is on screen, and
+ *  until they're no longer lit: what's drawn last stays on the desk's screen. */
 function tileFloor(canvas: HTMLCanvasElement, field: HTMLElement) {
   const context = canvas.getContext("2d")!;
   const events = new AbortController();
@@ -270,17 +271,23 @@ function tileFloor(canvas: HTMLCanvasElement, field: HTMLElement) {
   let last = 0;
   let running = false;
   const draw = (now: number) => {
-    frame = running && !document.hidden ? requestAnimationFrame(draw) : 0;
+    frame = 0;
+    if (document.hidden) return;
     // Thirty frames a second is plenty for a slow shimmer.
-    if (now - last < 32) return;
+    if (now - last < 32) {
+      start();
+      return;
+    }
     last = now;
+    let glowing = false;
     // In the page's pixels, which are smaller than the canvas's when zoomed out.
     context.clearRect(0, 0, columns * size, rows * size);
     for (let row = 0; row < rows; row++)
       for (let column = 0; column < columns; column++) {
         const i = row * columns + column;
         const lit = energy[i]!;
-        energy[i] = lit < 0.01 ? 0 : lit * 0.93;
+        energy[i] = lit < 0.01 ? 0 : lit * (running ? 0.93 : 0.85);
+        glowing ||= lit > 0;
         const wave = Math.sin(now / 1500 + column * 0.55 - row * 0.4);
         const base = shade[i]! + wave * 0.035;
         const gap = 1.5 + (1 - Math.min(1, lit)) * 1.5;
@@ -299,9 +306,10 @@ function tileFloor(canvas: HTMLCanvasElement, field: HTMLElement) {
           context.fill();
         }
       }
+    if (running || glowing) start();
   };
   const start = () => {
-    if (running && !frame) frame = requestAnimationFrame(draw);
+    frame ||= requestAnimationFrame(draw);
   };
   document.addEventListener("visibilitychange", start, {
     signal: events.signal,
@@ -339,6 +347,7 @@ function tileFloor(canvas: HTMLCanvasElement, field: HTMLElement) {
         const value = noise - Math.floor(noise);
         return value > 0.6 ? (value - 0.6) * 0.62 : -value * 0.13;
       });
+      // Setting its size has emptied it.
       last = 0;
       start();
     },
@@ -354,6 +363,7 @@ function tileFloor(canvas: HTMLCanvasElement, field: HTMLElement) {
               0.55 + 0.45 * Math.abs(Math.sin(row * 2.7 + column));
     },
     active: (value: boolean) => {
+      if (running === value) return;
       running = value;
       start();
     },

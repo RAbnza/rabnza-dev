@@ -277,6 +277,81 @@ for (const scale of [0.67, 0.9, 1.25])
     await context.close();
   });
 
+for (const [width, height] of [
+  [430, 932],
+  [820, 1100],
+  [1024, 768],
+  [1700, 955],
+  [1904, 950],
+  [2560, 1080],
+] as const)
+  test(`motion the landing fills the desk's screen at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await settled(page);
+    /** How much whiter each edge of the squares is than the rest. */
+    const paler = () =>
+      page
+        .locator("[data-landing-tiles]")
+        .evaluate((canvas: HTMLCanvasElement) => {
+          const { data, width, height } = canvas
+            .getContext("2d")!
+            .getImageData(0, 0, canvas.width, canvas.height);
+          const white = (from: number, to: number) => {
+            let sum = 0;
+            for (let y = 0; y < height; y += 3)
+              for (let x = from; x < to; x++) {
+                const i = (y * width + x) * 4;
+                if (data[i]! > 200) sum += data[i + 3]!;
+              }
+            return sum / (((to - from) * height) / 3);
+          };
+          const all = white(0, width);
+          return {
+            all,
+            edge: Math.max(white(width - 12, width), white(0, 12)) - all,
+          };
+        });
+    // As a visitor scrolls: the line crosses the last squares, and then it's a
+    // picture on the desk.
+    for (let share = 0; share <= 0.7; share += 0.05) {
+      await page.evaluate(
+        (top) => scrollTo({ top, behavior: "instant" }),
+        height * share,
+      );
+      await page.waitForTimeout(40);
+    }
+    await expect.poll(async () => (await paler()).edge).toBeLessThan(28);
+    // It's as large as the screen it's on.
+    const gap = () =>
+      page.evaluate(() => {
+        const box = (part: string) =>
+          [...document.querySelectorAll(part)]
+            .map((element) => element.getBoundingClientRect())
+            .find(({ width }) => width)!;
+        const page = box("[data-landing-screen]");
+        const glass = box(
+          innerWidth < 768 || innerWidth <= innerHeight
+            ? ".about-phone"
+            : ".about-stage [data-about-screen]",
+        );
+        return Math.max(
+          ...[
+            page.left - glass.left,
+            page.top - glass.top,
+            glass.right - page.right,
+            glass.bottom - page.bottom,
+          ].map(Math.abs),
+        );
+      });
+    await expect.poll(gap).toBeLessThan(2);
+    // The squares are still there after the window changes.
+    await page.setViewportSize({ width: width - 20, height });
+    await expect.poll(async () => (await paler()).all).toBeGreaterThan(3);
+  });
+
 test("motion landing builds itself once, without replaying across breakpoints", async ({
   page,
 }) => {

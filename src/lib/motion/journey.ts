@@ -4,15 +4,15 @@ import { mergeEntry } from "./pullRequest";
 /** How much of the way is the line itself; the dots to where it joins are the rest. */
 const drawn = 0.86;
 
-/** What follows the ordinary scroll, outside the held scenes: the reading progress,
- *  and the line running into the merge, beside the project's own. */
+/** What follows the ordinary scroll, outside the held scenes: the line along the
+ *  top bar, and the one running into the merge, beside the project's own. */
 export function setupJourney() {
   const contact = document.querySelector<HTMLElement>("#contact");
   const box = contact?.querySelector<HTMLElement>("[data-merge]");
   const line = contact?.querySelector<SVGPathElement>("[data-merge-line]");
   const lane = contact?.querySelector<HTMLElement>("[data-merge-lane]");
   const dots = contact?.querySelector<SVGPathElement>("[data-merge-dots]");
-  const rail = document.querySelector<HTMLElement>("[data-reading-progress]");
+  const bar = document.querySelector<HTMLElement>("[data-bar-line]");
   const steps = dots ? Math.ceil(dots.getTotalLength() / 10) : 0;
   let maxScroll = 1;
   let start = 0;
@@ -44,7 +44,7 @@ export function setupJourney() {
     frame = 0;
     if (!alive || document.hidden) return;
     const y = window.scrollY;
-    if (rail) rail.style.transform = `scaleX(${clamp(y / maxScroll)})`;
+    if (bar) bar.style.transform = `scaleX(${clamp(y / maxScroll)})`;
     // With scenes, those move the line, when it has come all the way down to here.
     if (tail.moved) return;
     const next = clamp(tail.target(y));
@@ -102,7 +102,7 @@ export function setupJourney() {
       window.removeEventListener("resize", measure);
       window.removeEventListener("pageshow", measure);
       document.removeEventListener("visibilitychange", schedule);
-      rail?.style.removeProperty("transform");
+      bar?.style.removeProperty("transform");
       line?.removeAttribute("style");
       dots?.removeAttribute("style");
       delete document.documentElement.dataset.journeyMotion;

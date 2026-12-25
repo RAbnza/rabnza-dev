@@ -88,11 +88,6 @@ html[data-travel="up"]::view-transition-new(root) {
 }
 
 /* Landing */
-.site-header {
-  transition:
-    background 300ms,
-    border-color 300ms;
-}
 .landing {
   --build: #1b0e35;
   --build-line: #cdbcf7;
@@ -134,9 +129,8 @@ html[data-scenes] #about.scene {
 }
 html[data-field="on"] .site-header {
   background: transparent;
-  border-color: transparent;
 }
-html[data-field="on"] .reading-progress {
+html[data-field="on"] .bar-line {
   opacity: 0;
 }
 html[data-field="on"][data-scenes="on"]
@@ -619,9 +613,10 @@ html[data-scenes] .landing-sweep {
     position: relative;
     bottom: auto;
     left: auto;
-    height: calc(100% + 3svh);
-    max-width: 92vw;
-    margin: -1svh 0 0;
+    /* As tall as its room, but no wider than 86% of the screen. */
+    height: min(100% + 3svh, 86vw * 1451 / 1069);
+    align-self: end;
+    margin: -1svh 0 -2svh;
   }
   .landing-portrait {
     -webkit-mask: linear-gradient(#000 82%, transparent);

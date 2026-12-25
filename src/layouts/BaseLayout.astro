@@ -35,7 +35,10 @@ const socialImage = siteOrigin
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f7fa" />
+    <meta
+      name="theme-color"
+      content={Astro.url.pathname === "/" ? "#f1ebfd" : "#f7f7fa"}
+    />
     <meta
       name="robots"
       content={
@@ -111,7 +114,8 @@ const socialImage = siteOrigin
           matchMedia("(min-height: 34rem)").matches
         ) {
           root.dataset.scenes = "on";
-          if (!location.hash) root.dataset.field = "on";
+          if (!location.hash || location.hash === "#home")
+            root.dataset.field = "on";
         }
         // Fail open. A late import must then leave the already visible text alone.
         const timer = setTimeout(() => {

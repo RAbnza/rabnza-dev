@@ -8,9 +8,15 @@ const projectPage =
 const items = isHome ? navigationItems : secondaryNavigationItems;
 ---
 
-<header class="site-header" data-site-header>
+{/* On the homepage it takes the colour of the section under it (`navigation.ts`), and
+     the line along it follows the scroll (`journey.ts`). */}
+<header class="site-header" data-site-header data-home={isHome || undefined}>
   <div class="container-main header-inner">
-    <a class="wordmark" href="/" aria-label="Rendel Abainza, portfolio home">
+    <a
+      class="wordmark"
+      href={isHome ? "/#home" : "/"}
+      aria-label="Rendel Abainza, portfolio home"
+    >
       <IdentityMark class="header-mark" />
       <span>Rendel Abainza</span>
     </a>
@@ -32,7 +38,9 @@ const items = isHome ? navigationItems : secondaryNavigationItems;
       ))}
     </nav>
   </div>
-  <div class="reading-progress" aria-hidden="true">
-    <span data-reading-progress></span>
-  </div>
+  {isHome && (
+    <div class="bar-line" aria-hidden="true">
+      <span data-bar-line></span>
+    </div>
+  )}
 </header>

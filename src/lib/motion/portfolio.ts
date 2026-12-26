@@ -1,6 +1,7 @@
 import { observeMotionPreference, shouldReduceMotion } from "./preferences";
 import { scenesQuery, setupScenes } from "./scenes";
 import { setupJourney } from "./journey";
+import { setupProjects } from "./projects";
 import { setupResume } from "./resume";
 import { setupTextReveals } from "./text";
 
@@ -28,6 +29,7 @@ export function setupMotion() {
     if (disposed || shouldReduceMotion()) return;
     const journey = setupJourney();
     const stopResume = setupResume();
+    const stopProjects = setupProjects();
     const stopScenes =
       tallQuery.matches && held
         ? setupScenes(prepare && entrance, journey.tail)
@@ -40,6 +42,7 @@ export function setupMotion() {
     disposeScene = () => {
       journey.stop();
       stopResume();
+      stopProjects();
       stopScenes();
     };
   };

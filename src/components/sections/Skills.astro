@@ -463,13 +463,11 @@ const opens = {
             </p>
           </>
         )}
-        {id !== "portfolio" && (
-          <p>
-            <a class="text-link" href={`/projects/${id}/`}>
-              See {name}
-            </a>
-          </p>
-        )}
+        <p>
+          <a class="text-link" href={`/projects/${id}/`}>
+            {id === "portfolio" ? "See the old and the new" : `See ${name}`}
+          </a>
+        </p>
       </div>
     ))}
 

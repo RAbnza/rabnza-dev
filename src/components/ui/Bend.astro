@@ -1,0 +1,28 @@
+---
+import { bend } from "@/lib/pointer";
+
+/** The line winding from what's above to what's below, as shares of its own width.
+ *  It's written stretched to fit, and drawn in its real size once the script runs
+ *  (`motion/projects.ts`). */
+interface Props {
+  from: number;
+  to: number;
+  /** There's no picture above it. */
+  start?: boolean;
+  class?: string;
+}
+const { from, to, start, class: extra } = Astro.props;
+---
+
+<svg
+  class:list={["bend", extra]}
+  data-bend
+  data-from={from}
+  data-to={to}
+  data-start={start}
+  viewBox="0 0 1 1"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <path d={bend({ from, to, start }, 1, 1)} pathLength="1"></path>
+</svg>

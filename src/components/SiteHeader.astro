@@ -14,7 +14,7 @@ const items = isHome ? navigationItems : secondaryNavigationItems;
   class="site-header"
   data-site-header
   data-home={isHome || undefined}
-  data-wall={isHome || /^\/resume\/?$/.test(pathname) || undefined}
+  data-wall={isHome || /^\/(resume|projects)(\/|$)/.test(pathname) || undefined}
 >
   <div class="container-main header-inner">
     <a

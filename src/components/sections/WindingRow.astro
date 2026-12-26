@@ -1,0 +1,46 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Bend from "@/components/ui/Bend.astro";
+
+/** A picture with text beside it. They take turns being on the left, and the line
+ *  goes on to the next one. */
+interface Props {
+  index: number;
+  last: boolean;
+  src: ImageMetadata;
+  alt: string;
+  href?: string;
+}
+const { index, last, src, alt, href } = Astro.props;
+const right = index % 2 === 1;
+const picture = {
+  src,
+  alt,
+  widths: [480, 720, 960, 1400] as number[],
+  sizes: "(min-width: 80rem) 690px, (min-width: 48rem) 55vw, 92vw",
+  loading: index ? ("lazy" as const) : ("eager" as const),
+};
+---
+
+<li class:list={["row", { "row-right": right }]}>
+  <div class="row-picture">
+    {/* The name is the link for the keyboard and screen readers. */}
+    {href ? (
+      <a href={href} tabindex="-1" aria-hidden="true">
+        <Image {...picture} />
+      </a>
+    ) : (
+      <Image {...picture} />
+    )}
+  </div>
+  <div class="row-text">
+    <slot />
+  </div>
+  {!last && (
+    <>
+      <Bend class="row-bend" from={right ? 1 : 0} to={right ? 0 : 1} />
+      <Bend class="row-side" from={0.5} to={0.5} />
+    </>
+  )}
+</li>

@@ -1,0 +1,549 @@
+/* The project pages: the line winds between the pictures, or circles part of one. */
+.projects {
+  padding-block: clamp(28px, 5vw, 64px) clamp(64px, 9vw, 120px);
+  color: var(--violet-deep);
+  background: var(--wall);
+  overflow: clip;
+}
+.projects h1 {
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.projects h2 {
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.row-picture,
+.pointed-frame,
+.pointed-near > div,
+.phones img {
+  border: 3px solid var(--violet-deep);
+  border-radius: 14px;
+  background: #fff;
+}
+.row-picture,
+.pointed-frame,
+.phones img {
+  box-shadow: 8px 8px 0 rgb(74 42 128 / 0.28);
+}
+.row-picture img,
+.pointed-frame img {
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+}
+.on-small {
+  display: none;
+}
+
+/* From one to the next. */
+.bend {
+  display: block;
+  position: absolute;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.bend path {
+  fill: none;
+  stroke: var(--violet-line);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+/* Once it's in its real size, it can be drawn. */
+html[data-projects-motion] .bend path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  vector-effect: none;
+}
+html[data-motion-boot="pending"] .bend,
+.bend[data-empty] {
+  visibility: hidden;
+}
+
+.rows {
+  --gap: clamp(96px, 11vw, 144px);
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  position: relative;
+  grid-template-columns: 57fr 37fr;
+  gap: 6%;
+  align-items: center;
+}
+.row-right {
+  grid-template-columns: 37fr 57fr;
+}
+.row-right .row-picture {
+  order: 1;
+}
+.row-picture {
+  position: relative;
+  z-index: 1;
+}
+.row-picture a {
+  display: block;
+}
+/* From the middle of one picture to the middle of the next. */
+.row-bend {
+  top: 100%;
+  left: 28.5%;
+  width: 43%;
+  height: var(--gap);
+}
+.row-side {
+  display: none;
+}
+.row-text p {
+  margin-top: 12px;
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+.row-text h2 a {
+  display: inline-block;
+  padding-block: 4px;
+  text-decoration: underline transparent 3px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 180ms;
+}
+.row-text h2 a:hover,
+.row:has(.row-picture a:hover) h2 a {
+  text-decoration-color: #a985fa;
+}
+.row-text .row-role {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.row-text .row-tools {
+  margin-top: 2px;
+  font-size: 1rem;
+  color: #5b4a80;
+}
+.projects-head {
+  --gap: clamp(72px, 9vw, 120px);
+  position: relative;
+  margin-bottom: var(--gap);
+}
+.projects-head p {
+  max-width: 34ch;
+  margin-top: 20px;
+  padding-bottom: 12px;
+  font-size: 1.25rem;
+}
+.projects-head .row-bend {
+  left: 8px;
+  width: calc(28.5% - 8px);
+}
+
+/* One project. */
+.project-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px clamp(40px, 7vw, 96px);
+  align-items: end;
+}
+.project-back,
+.project-next b {
+  text-decoration: underline;
+  text-decoration-color: #a985fa;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.project-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.project-summary {
+  max-width: 30ch;
+  margin-top: 18px;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.project-links a:first-child {
+  color: #fff;
+  background: var(--violet-deep);
+}
+.project-links a:first-child:hover {
+  background: var(--violet-line);
+}
+.project-about > * + * {
+  margin-top: 12px;
+}
+.project-about ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.project-about li + li {
+  margin-top: 4px;
+}
+.project-about li::marker {
+  color: var(--violet-line);
+}
+.project-role {
+  font-weight: 600;
+}
+.project-links a:not(:first-child):hover {
+  background: #fff;
+}
+.project-tools {
+  color: #5b4a80;
+}
+.screen {
+  margin-top: clamp(64px, 8vw, 112px);
+}
+.project-head + .screen {
+  margin-top: clamp(48px, 5vw, 72px);
+}
+.projects article > .rows {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+
+/* The line on a picture is drawn in the picture's own pixels, so its width is a share
+   of the picture's: about 4px on the page. */
+.pointed {
+  --line: 0.37;
+  container-type: inline-size;
+  position: relative;
+  margin: 0;
+}
+.screen h2 ~ .pointed {
+  margin-top: 24px;
+}
+.pointed-frame {
+  position: relative;
+}
+.pointed-line {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pointed-line path {
+  fill: none;
+  stroke: var(--violet-line);
+  stroke-width: calc(var(--line) * var(--w) * 0.01px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+}
+/* It keeps the line apart from whatever it goes over. */
+.pointed-edge {
+  overflow: hidden;
+}
+.pointed-edge path {
+  stroke: #fff;
+  stroke-width: calc(var(--line) * var(--w) * 0.024px);
+}
+.pointed-mark {
+  position: absolute;
+  pointer-events: none;
+}
+/* The rest of the line, from the picture to the words. */
+/* Measured inside the frame. */
+.pointed :is(figcaption, .pointed-near) {
+  --at: calc(3px + var(--share) * (100% - 6px));
+}
+.pointed figcaption {
+  --hook: 30px;
+  position: relative;
+  max-width: min(34rem, 100% - var(--at));
+  margin-left: var(--at);
+  padding: 30px 0 0 calc(var(--hook) + 14px);
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.pointed figcaption::before,
+.pointed-near::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: calc(var(--line) * -0.5cqw);
+  width: var(--hook);
+  height: calc(33px + 0.72em);
+  border: solid var(--violet-line);
+  border-width: 0 0 calc(var(--line) * 1cqw) calc(var(--line) * 1cqw);
+  border-bottom-left-radius: 14px;
+  clip-path: inset(0 0 -2px -2px);
+}
+.pointed .note-left {
+  max-width: min(34rem, var(--at));
+  margin-right: calc(100% - var(--at));
+  margin-left: auto;
+  padding: 30px calc(var(--hook) + 14px) 0 0;
+  text-align: right;
+}
+.pointed .note-left::before {
+  right: calc(var(--line) * -0.5cqw);
+  left: auto;
+  border-width: 0 calc(var(--line) * 1cqw) calc(var(--line) * 1cqw) 0;
+  border-bottom-right-radius: 14px;
+  border-bottom-left-radius: 0;
+}
+@media screen {
+  html:is([data-motion-boot="pending"], [data-projects-motion]) {
+    & .pointed-line path {
+      transition: stroke-dashoffset 700ms cubic-bezier(0.45, 0.05, 0.4, 1);
+    }
+    & .pointed :is(figcaption, .pointed-near)::before {
+      transition: clip-path 180ms ease-out 640ms;
+    }
+    & .pointed:not([data-drawn]) {
+      & .pointed-line path {
+        stroke-dashoffset: 1.02;
+        transition-duration: 300ms;
+      }
+      & :is(figcaption, .pointed-near)::before {
+        clip-path: inset(0 0 100% -2px);
+        transition: none;
+      }
+    }
+  }
+}
+.phones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 3.5vw, 48px);
+  margin-top: 24px;
+}
+.phones img {
+  width: 100%;
+  height: auto;
+  border-radius: clamp(14px, 2vw, 24px);
+}
+
+.strengths,
+.limits {
+  margin-top: clamp(72px, 9vw, 128px);
+}
+.strengths ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(32px, 6vw, 80px);
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.strengths li {
+  padding-top: 18px;
+  border-top: 3px solid var(--violet-deep);
+}
+.strengths h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.strengths li p {
+  max-width: 48ch;
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.limits {
+  margin-top: clamp(56px, 7vw, 88px);
+}
+.limits ul {
+  max-width: 62ch;
+  margin-top: 14px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.limits li + li {
+  margin-top: 6px;
+}
+.limits li::marker {
+  color: var(--violet-line);
+}
+.project-next {
+  margin-top: clamp(72px, 9vw, 120px);
+}
+.project-next a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 48px;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.project-next b {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+.project-next span {
+  flex-basis: 100%;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.project-back:hover,
+.project-next a:hover {
+  color: var(--violet-line);
+}
+.project-back:hover,
+.project-next a:hover b {
+  text-decoration-color: currentcolor;
+}
+
+/* So the words are no higher than the picture beside them. */
+@media (48rem <= width < 64rem) {
+  .row-text p {
+    margin-top: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+@media (max-width: 47.99rem) {
+  .on-large {
+    display: none;
+  }
+  .on-small {
+    display: block;
+  }
+  .row-picture,
+  .pointed-frame {
+    box-shadow: 5px 5px 0 rgb(74 42 128 / 0.28);
+  }
+  .rows {
+    --gap: 56px;
+  }
+  /* The text keeps to one side, and the line goes down the other. */
+  .row,
+  .row-right {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .row-picture {
+    grid-area: 1 / 1;
+  }
+  .row-text {
+    grid-area: 2 / 1;
+    padding: 20px 0 0 40px;
+  }
+  .row-right .row-text {
+    padding: 20px 40px 0 0;
+  }
+  .row .row-bend {
+    display: none;
+  }
+  .row-side {
+    display: block;
+    grid-area: 2 / 1;
+    top: 0;
+    left: 6px;
+    width: 20px;
+    height: calc(100% + var(--gap));
+  }
+  .row-right .row-side {
+    right: 6px;
+    left: auto;
+  }
+  .projects-head {
+    --gap: 56px;
+  }
+  .projects-head .row-bend {
+    width: 50%;
+  }
+  .project-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .strengths ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pointed {
+    --line: 1.05;
+  }
+  .pointed-phone {
+    --line: 1.3;
+    max-width: 300px;
+    margin-inline: auto;
+  }
+  .pointed-phone .pointed-frame,
+  .pointed-phone .pointed-frame img {
+    border-radius: 22px;
+  }
+  .pointed-near {
+    display: block;
+    position: relative;
+    margin-top: 34px;
+  }
+  .pointed-near::before {
+    top: -37px;
+    left: calc(var(--at) - var(--line) * 0.5cqw);
+    width: 0;
+    height: 37px;
+    border-width: 0 0 0 calc(var(--line) * 1cqw);
+    border-radius: 0;
+  }
+  .pointed figcaption.has-near {
+    --at: 24px;
+    max-width: none;
+    margin: 0 0 0 24px;
+    padding: 30px 0 0 calc(var(--hook) + 14px);
+    text-align: left;
+  }
+  .pointed figcaption.has-near::before {
+    right: auto;
+    left: calc(var(--line) * -0.5cqw);
+    border-width: 0 0 calc(var(--line) * 1cqw) calc(var(--line) * 1cqw);
+    border-radius: 0 0 0 14px;
+  }
+}
+.pointed-near > div {
+  position: relative;
+  overflow: hidden;
+}
+.pointed-near img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+@media print {
+  .projects {
+    padding: 0;
+    background: none;
+  }
+  .project-links,
+  .project-next,
+  .project-back {
+    display: none;
+  }
+  /* All of it, however far it had been drawn on screen. */
+  html[data-motion-boot] .bend,
+  .bend[data-empty] {
+    visibility: visible;
+  }
+  html[data-projects-motion] .bend path {
+    stroke-dasharray: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .screen,
+  .row,
+  .strengths li {
+    break-inside: avoid;
+  }
+}

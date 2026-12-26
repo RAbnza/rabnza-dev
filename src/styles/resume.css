@@ -24,7 +24,7 @@
   column-gap: 24px;
   align-items: center;
 }
-.sheet header > :not(h1, .sheet-button) {
+.sheet header > :not(h1, .outline-button) {
   grid-column: 1 / -1;
 }
 .sheet h1 {
@@ -32,25 +32,6 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
-}
-.sheet-button {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 2px solid var(--violet-deep);
-  border-radius: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 180ms;
-}
-.sheet-button:hover {
-  background: var(--wall);
-}
-.sheet-button:active {
-  scale: 0.98;
 }
 .sheet-role {
   margin-top: 14px;
@@ -70,13 +51,13 @@
   align-items: center;
   min-height: 44px;
 }
-.sheet a:not(.sheet-button) {
+.sheet a:not(.outline-button) {
   text-decoration-line: underline;
   text-decoration-color: #a985fa;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
-.sheet a:not(.sheet-button):hover {
+.sheet a:not(.outline-button):hover {
   color: var(--violet-line);
   text-decoration-color: currentcolor;
 }
@@ -217,7 +198,7 @@ html:is([data-motion-boot="pending"], [data-resume-motion])
   .sheet header {
     display: block;
   }
-  .sheet-button {
+  .outline-button {
     margin-block: 18px 4px;
   }
   .sheet-contact {
@@ -253,13 +234,13 @@ html:is([data-motion-boot="pending"], [data-resume-motion])
     font-size: 10.5pt;
     line-height: 1.45;
   }
-  .sheet-button {
+  .outline-button {
     display: none;
   }
   .sheet header {
     display: block;
   }
-  .sheet :is(.sheet-contact li, a:not(.sheet-button)) {
+  .sheet :is(.sheet-contact li, a:not(.outline-button)) {
     min-height: 0;
   }
   .sheet-part {

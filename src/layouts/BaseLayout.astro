@@ -38,7 +38,9 @@ const socialImage = siteOrigin
     <meta
       name="theme-color"
       content={
-        /^\/(resume\/?)?$/.test(Astro.url.pathname) ? "#f1ebfd" : "#f7f7fa"
+        /^\/$|^\/(resume|projects)(\/|$)/.test(Astro.url.pathname)
+          ? "#f1ebfd"
+          : "#f7f7fa"
       }
     />
     <meta

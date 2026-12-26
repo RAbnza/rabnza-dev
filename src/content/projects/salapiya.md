@@ -1,93 +1,92 @@
 ---
-title: "Salapiya"
-
-summary: "An offline-first money and life tracker for Windows and Android. It keeps track of accounts, debts, shared bills, and everyday plans, encrypted on your device, with optional sync between devices."
-
-type: "cross-platform-app"
-
+title: Salapiya
+summary: Money and life tracker for Windows and Android that works offline.
 priority: 1
-
-featured: true
-
-status: "completed"
-
 technologies:
-  - "Flutter"
-  - "Dart"
-  - "SQLite"
-  - "PostgreSQL"
-  - "Supabase"
-  - "PowerSync"
-  - "GitHub Actions"
-  - "React"
-  - "TypeScript"
-
-contribution:
-  role: "Solo project"
-  teamContext: "Salapiya is my own project. I planned the product, made the design and architecture decisions, and released the app for Windows and Android along with the website people download it from."
-
-dates:
-  started: "October 2026"
-  completed: "December 2026"
-
+  [
+    Flutter,
+    Dart,
+    SQLite,
+    PostgreSQL,
+    Supabase,
+    PowerSync,
+    GitHub Actions,
+    React,
+    TypeScript,
+  ]
+role: My own project
+dates: October – December 2026
 cover:
-  src: "../../assets/projects/salapiya/windows-light-overview.png"
-  alt: "Salapiya's Overview on Windows, showing ₱29,300.75 of available money, spending and income this month, what is owed, a chart of daily spending, and what is due in the next seven days."
-  caption: "Overview on Windows. Every screenshot on this page uses the app's built-in demo data."
-
-gallery:
-  - src: "../../assets/projects/salapiya/windows-light-money.png"
-    alt: "Salapiya's Money screen on Windows with ₱29,300.75 available, money in and out this month, and balances for a bank account, mobile wallet, and cash wallet."
-    caption: "Money on Windows shows balances by account, with card credit kept separate from money you actually have."
-    role: "money"
-  - src: "../../assets/projects/salapiya/android-light-money.png"
-    alt: "Salapiya's Money screen on Android with available money at the top, a note about what needs attention, and the list of accounts."
-    caption: "The same records on Android."
-    role: "money"
-    device: "phone"
-
-  - src: "../../assets/projects/salapiya/windows-light-debts.png"
-    alt: "Salapiya's Debts screen on Windows with ₱63,010.00 owed in total, overdue and upcoming payments, and a table showing progress on each debt."
-    caption: "Debts on Windows. Each bar step is one scheduled payment, and the most urgent debt comes first."
-    role: "debts"
-  - src: "../../assets/projects/salapiya/android-light-debts.png"
-    alt: "Salapiya's Debts screen on Android with the total owed, a button to log a payment, and debts listed by urgency."
-    caption: "Logging a payment stays one tap away on a phone."
-    role: "debts"
-    device: "phone"
-
-  - src: "../../assets/projects/salapiya/windows-light-groups.png"
-    alt: "Salapiya's Groups screen on Windows showing a Household group that owes the user ₱1,969.74, a Boracay trip where the user owes ₱2,560.00, and two archived groups."
-    caption: "Groups on Windows. Each card says where you stand and whether a payment is waiting for you to confirm."
-    role: "groups"
-  - src: "../../assets/projects/salapiya/android-light-groups.png"
-    alt: "Salapiya's Groups screen on Android with options to create or join a group, followed by the Household and Boracay trip groups."
-    caption: "Groups can be joined with an invite code."
-    role: "groups"
-    device: "phone"
-
-  - src: "../../assets/projects/salapiya/windows-light-life.png"
-    alt: "Salapiya's Life screen on Windows with a December 2026 calendar beside today's task, card installment, and event, and a list of overdue items."
-    caption: "Life on Windows puts tasks and events on the same calendar as bills and debt payments."
-    role: "life"
-  - src: "../../assets/projects/salapiya/android-light-life.png"
-    alt: "Salapiya's Life screen on Android with a summary of today above the December 2026 calendar."
-    caption: "The calendar on Android."
-    role: "life"
-    device: "phone"
-
+  src: ../../assets/projects/salapiya/windows-light-overview.png
+  alt: Salapiya's Overview on Windows, with this month's money, what's owed, and what's due in the next seven days.
 links:
-  demo: "https://salapiya.vercel.app/"
-  source: "https://github.com/RAbnza/salapiya-app"
-
+  - label: Get the app
+    href: https://salapiya.vercel.app/
+  - label: See the code
+    href: https://github.com/RAbnza/salapiya-app
+screens:
+  - title: Know what you have.
+    note: Only money you can really spend. Card credit isn’t counted.
+    src: ../../assets/projects/salapiya/windows-light-money.png
+    alt: The Money screen on Windows, with ₱29,300.75 available and the balance of each account.
+    mark: [372, 280, 442, 290]
+    exit: 350
+    phone:
+      src: ../../assets/projects/salapiya/android-light-money.png
+      alt: The Money screen on Android, with ₱29,300.75 available and the list of accounts.
+      mark: [52, 372, 720, 456]
+      exit: 20
+  - title: See what’s due next.
+    note: One step for every payment. Two of five are done.
+    src: ../../assets/projects/salapiya/windows-light-debts.png
+    alt: The Debts screen on Windows, with ₱63,010.00 owed, the progress of each debt, and what's due next.
+    mark: [864, 710, 334, 135]
+    exit: 1539
+    phone:
+      src: ../../assets/projects/salapiya/android-light-debts.png
+      alt: The Debts screen on Android, with the total owed and the progress of each debt.
+      mark: [116, 1294, 592, 78]
+      exit: 20
+  - title: Split bills without guessing.
+    note: Someone says they’ve paid. It doesn’t count until you confirm it.
+    src: ../../assets/projects/salapiya/windows-light-groups.png
+    alt: The Groups screen on Windows. A household group owes ₱1,969.74 and has one payment to confirm.
+    mark: [396, 422, 188, 52]
+    exit: 350
+    phone:
+      src: ../../assets/projects/salapiya/android-light-groups.png
+      alt: The Groups screen on Android, with one payment to confirm in the household group.
+      mark: [92, 956, 238, 72]
+      exit: 20
+  - title: Plan around the money.
+    note: Tasks, events and bills share one calendar.
+    src: ../../assets/projects/salapiya/windows-light-life.png
+    alt: The Life screen on Windows, with a calendar beside a task, a card payment, and a lunch on December 15.
+    mark: [534, 964, 156, 97]
+    exit: 1393
+    phone:
+      src: ../../assets/projects/salapiya/android-light-life.png
+      alt: The Life screen on Android, with December 15 picked on the calendar.
+      mark: [182, 1250, 108, 138]
+      exit: 20
+strengths:
+  - title: Every centavo is counted.
+    text: Split ₱100 three ways and it’s ₱33.34, ₱33.33 and ₱33.33. The shares always add up to the total.
+  - title: Mistakes keep their history.
+    text: A correction is added after the original and never replaces it, so what changed is always there to see.
+  - title: Sent twice, counted once.
+    text: If the connection drops while saving an expense, the app can send it again without it being saved twice.
+  - title: It stays on your device.
+    text: The data is encrypted there, and the whole app works without an account or internet.
+limits:
+  - Amounts are in Philippine pesos only, and it isn’t in any app store.
+  - Windows shows a warning when you install it, because the installer isn’t signed.
+  - Synced data isn’t end-to-end encrypted, so whoever runs the server could read it.
+  - I’ve only tested it on my own devices and emulators.
 publication:
   published: true
 ---
 
-Money ends up in a lot of places: bank accounts, e-wallets, credit cards, debts you are still paying, and bills you split with family and friends. I built Salapiya to keep a clear, private record of all of it. It never holds, sends, or lends money itself.
+My money was in banks, e-wallets, cards, debts and shared bills. I wanted a clear, private record of all of it, so I built one, and I use it.
 
-It started in October 2026 as a web app built with Next.js and PostgreSQL. I then rebuilt it in Flutter so it could work fully offline, with one codebase for Windows and Android. The financial rules I had already worked out for the web version carried over. Version 0.9.0 came out in December 2026.
-
-You can use the whole app without an account or an internet connection. Signing in with Google is optional, and it adds sync between devices and shared groups.
-
-The [download website](https://salapiya.vercel.app/) is a separate project built with React, TypeScript, and Anime.js, and [its source](https://github.com/RAbnza/salapiya-web) is public too. It rebuilds itself when I publish a release, and the build fails if the release's signature doesn't check out.
+One codebase makes both apps. Syncing between devices and sharing groups are there if you want them. React and TypeScript are for the website people download it from.

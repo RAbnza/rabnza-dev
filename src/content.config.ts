@@ -1,6 +1,21 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, type SchemaContext } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+
+/** Left, top, width, and height, in the picture's own pixels. */
+const box = z.tuple([z.number(), z.number(), z.number(), z.number()]);
+
+const picture = ({ image }: SchemaContext) =>
+  z.object({
+    src: image(),
+    alt: z.string(),
+    /** What the line goes around. */
+    mark: box.optional(),
+    /** How far across the line leaves for the note, along something empty. */
+    exit: z.number().optional(),
+    /** The part phones show larger, when the picture is too small to read there. */
+    near: box.optional(),
+  });
 
 const projects = defineCollection({
   loader: glob({
@@ -8,88 +23,45 @@ const projects = defineCollection({
     base: "./src/content/projects",
   }),
 
-  schema: ({ image }) =>
+  schema: (context) =>
     z.object({
       title: z.string(),
       summary: z.string(),
-
-      type: z.enum([
-        "full-stack",
-        "frontend",
-        "backend",
-        "web-application",
-        "desktop-application",
-        "cross-platform-app",
-        "website",
-        "portfolio",
-        "other",
-      ]),
-
       priority: z.number().int().positive(),
-
-      featured: z.boolean().default(false),
-
-      status: z.enum([
-        "completed",
-        "in-development",
-        "archived",
-        "retrospective",
-      ]),
-
       technologies: z.array(z.string()).default([]),
-
-      contribution: z.object({
-        role: z.string(),
-        teamContext: z.string().optional(),
-        details: z.array(z.string()).default([]),
-      }),
-
-      dates: z
-        .object({
-          started: z.string().optional(),
-          completed: z.string().optional(),
-        })
-        .optional(),
-
-      cover: z
-        .object({
-          src: image(),
-          alt: z.string(),
-          caption: z.string().optional(),
-        })
-        .optional(),
-
-      gallery: z
+      /** On my own, in a team, or at work. */
+      role: z.string(),
+      dates: z.string().optional(),
+      cover: z.object({ src: context.image(), alt: z.string() }),
+      /** The first one is the main button. */
+      links: z
+        .array(z.object({ label: z.string(), href: z.url() }))
+        .default([]),
+      screens: z
         .array(
-          z.object({
-            src: image(),
-            alt: z.string(),
-            caption: z.string().optional(),
-
-            role: z
-              .enum([
-                "sell",
-                "receipt",
-                "track",
-                "audit",
-                "review",
-                "money",
-                "debts",
-                "groups",
-                "life",
-                "supporting",
-              ])
-              .default("supporting"),
-            device: z.enum(["desktop", "phone"]).default("desktop"),
+          picture(context).extend({
+            title: z.string().optional(),
+            note: z.string().optional(),
+            /** Shown on phones instead. */
+            phone: picture(context).optional(),
           }),
         )
         .default([]),
-
-      links: z.object({
-        demo: z.url().optional(),
-        source: z.url().optional(),
-      }),
-
+      /** What it was and what it is, with the line from one to the next. */
+      versions: z
+        .array(
+          z.object({
+            title: z.string(),
+            text: z.string(),
+            src: context.image(),
+            alt: z.string(),
+          }),
+        )
+        .default([]),
+      strengths: z
+        .array(z.object({ title: z.string(), text: z.string() }))
+        .default([]),
+      limits: z.array(z.string()).default([]),
       publication: z.object({
         published: z.boolean().default(false),
       }),

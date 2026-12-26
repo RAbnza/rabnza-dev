@@ -46,15 +46,10 @@ export function setupTextReveals(seen: WeakSet<Element>, prepare: boolean) {
       autoplay: false,
       onComplete: () => settle(element),
     };
-    if (pattern === "title" || pattern === "support")
-      Object.assign(parameters, {
-        clipPath: [
-          pattern === "title" ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)",
-          "inset(0 0% 0% 0)",
-        ],
-      });
-    // Labels and metadata never scale, rotate, float, or rearm on re-entry.
-    if (pattern === "label" || pattern === "metadata") {
+    if (pattern === "support")
+      parameters.clipPath = ["inset(0 100% 0 0)", "inset(0 0% 0% 0)"];
+    // Labels never scale, rotate, float, or rearm on re-entry.
+    if (pattern === "label") {
       parameters.translateY = [4, 0];
       parameters.clipPath = ["inset(0 100% 0 0)", "inset(0 0% 0 0)"];
     }

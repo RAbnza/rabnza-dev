@@ -31,10 +31,10 @@ Playwright tests the **built `dist/` site**, automatically serving it on `127.0.
 
 ## Structure
 
-- `src/content/projects/`: validated Markdown for all six projects.
+- `src/content/projects/`: validated Markdown for every project, with what the line points at in its pictures.
 - `src/data/`: profile, navigation, and evidence-linked capabilities.
 - `src/layouts/`: shared document and project layouts.
-- `src/components/`: header/footer, static UI, the homepage sections, and engineering detail.
+- `src/components/`: header/footer, static UI, and the homepage sections.
 - `src/lib/motion/`: held scenes, scroll scenes, and persistent motion preferences.
 - `src/lib/contact.ts`: validated EmailJS submission with timeout and retry states.
 - `src/styles/`: finalized tokens and responsive editorial styles.

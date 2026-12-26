@@ -36,16 +36,15 @@ test("portfolio flow, section state and secondary return paths are clear", async
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Projects", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Salapiya", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Salapiya");
+  await page.getByRole("link", { name: "All projects", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
   await page
-    .getByRole("link", { name: "Explore Salapiya", exact: true })
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Portfolio", exact: true })
     .click();
-  await expect(
-    page.getByRole("navigation", { name: "Breadcrumb" }),
-  ).toContainText("Portfolio");
-  await page
-    .getByRole("link", { name: "Back to portfolio", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/#work$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test("motion journey progresses and reverses on desktop and mobile, then cleans up", async ({

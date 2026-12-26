@@ -21,10 +21,14 @@ export const projects = {
   travelwise: project("travelwise", "TravelWise"),
   homeroom: project("homeroom", "HomeRoom"),
   tindatrack: project("tindatrack", "TindaTrack"),
-  portfolio: { id: "portfolio", inText: "my portfolio" } as Project,
+  portfolio: project("portfolio", "my portfolio"),
   rentease: project("rentease", "RentEase"),
   radmedics: project("radmedics", "RADMedics"),
-  oldPortfolio: project("original-portfolio", "my old portfolio"),
+  // The same page has both.
+  oldPortfolio: {
+    ...project("portfolio", "my old portfolio"),
+    id: "old-portfolio",
+  },
   salapiya: project("salapiya", "Salapiya"),
 };
 

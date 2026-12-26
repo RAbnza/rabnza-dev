@@ -2,9 +2,9 @@
 
 ## Static first
 
-Astro builds eleven HTML pages: homepage, archive, seven projects, résumé, and 404. `src/content.config.ts` validates project Markdown and image references. `ProjectLayout.astro` supplies a consistent project shell; Salapiya and TindaTrack each have their own page with workflow screenshots and engineering detail. Profile, navigation, and the Skills map are typed data, not repeated page content.
+Astro builds eleven HTML pages: homepage, archive, seven projects, résumé, and 404. `src/content.config.ts` validates project Markdown and image references. `ProjectLayout.astro` builds every project's page from its Markdown file: the screens, what the line circles on them, the strong points, and the limits. `/projects/original-portfolio/` forwards to `/projects/portfolio/`, which shows both portfolios (`redirects` in `astro.config.mjs`). Profile, navigation, and the Skills map are typed data, not repeated page content.
 
-`global.css` owns palette, typography, geometry, and Tailwind mappings. `portfolio.css` owns shared editorial layouts; `line.css` owns the landing, About, and Skills scenes; `pull-request.css` owns the pull request and Contact; `experience.css` adds narrative details and the form fields. Geist Latin variable is the single downloaded font. Lucide is rendered to SVG at build time using named React imports; no React island is hydrated. No external fonts, trackers, or embedded apps are required. The only third-party runtime request is EmailJS when a visitor explicitly submits a configured contact form.
+`global.css` owns palette, typography, geometry, and Tailwind mappings. `portfolio.css` owns shared editorial layouts; `line.css` owns the landing, About, and Skills scenes; `pull-request.css` owns the pull request and Contact; `resume.css` and `projects.css` own those pages; `experience.css` adds narrative details and the form fields. Geist Latin variable is the single downloaded font. Lucide is rendered to SVG at build time using named React imports; no React island is hydrated. No external fonts, trackers, or embedded apps are required. The only third-party runtime request is EmailJS when a visitor explicitly submits a configured contact form.
 
 ## Motion
 
@@ -22,6 +22,8 @@ The top bar takes the colour of the section under it (`setupBar` in `navigation.
 
 The résumé page (`resume.astro`) is a sheet of paper with everything readable from the start, so nothing on it is in `targets.ts`. `motion/resume.ts` only draws the line down its margin, one piece from each part's dot to the next (`--drawn`). Its tip stays a bit below the middle of the screen, and it's always done at the end of the page. The text is in `data/resume.ts`. It prints as a plain sheet.
 
+The project pages have the same lavender, and everything on them can be read from the start; only the line moves (`motion/projects.ts`). On the list, `Bend.astro` is one piece of it from each project to the next. It's written as a stretched S, so it's right without a script, and gets its real size once the script measures it. On a project's page, `PointedPicture.astro` draws a loop around part of a screenshot and out to a note. The loop (`lib/pointer.ts`) is in the picture's own pixels, from `mark` and `exit` in the Markdown: `mark` is the box it goes around, and `exit` is how far across it leaves, along a gap where it covers nothing. Phones show `phone` instead, a screenshot taken on one, or the whole picture with the `near` part larger under it. `motion/follow.ts` is shared with the résumé: it moves the tip after the scroll, both ways, and always finishes at the end of the page.
+
 Links to another part of the page never play what's between. `scenes.ts` puts the page there at once with everything drawn (`jump`), and `travel.ts` slides the two views past each other under the header with a view transition, down or up, as if they were neighbours. A browser without view transitions just goes there. Menu and button links still get a place in the browser's history, and the keyboard carries on from where they lead. Without held scenes, links scroll as usual.
 
 Two rules keep scenes reversible: one tween per property per element (entrance and exit use separate wrappers), and every timeline is primed so tweens that begin later already show their first value. An inline head script sets `data-scenes` before first paint so the page height never changes. Without JavaScript, with reduced motion, or on screens shorter than 34rem, the sections are ordinary stacked content. Each desk note shows its own crop of the desk (`<use>` of the same drawing, so its styles must start at `.desk-art`), and Skills shows the finished history with the search beside it. If the animation download fails, the held layout is removed straight away, or after five seconds if no script runs at all.
@@ -30,7 +32,7 @@ The homepage flows from personal identity to About, Skills (`#capabilities`, als
 
 `targets.ts` shares entrance selectors between pre-paint CSS and `text.ts`. A small inline head script gates those elements before the deferred animation import. The gate fails open after 1.4 seconds; a late import then keeps already exposed text settled. No-JS and reduced-motion HTML remains readable.
 
-`text.ts` animates native text without splitting or replacing text nodes. Ordinary headings, prose, labels, metadata, and actions enter once per document. Small text uses a mask and short translation, with no scale, wobble, loops, or re-entry reset. Masks keep revealed text at full contrast even when scrolling pauses midway. Keyboard focus settles the relevant text immediately.
+`text.ts` animates native text without splitting or replacing text nodes. The homepage's ordinary headings, labels, and actions enter once per document. Small text uses a mask and short translation, with no scale, wobble, loops, or re-entry reset. Masks keep revealed text at full contrast even when scrolling pauses midway. Keyboard focus settles the relevant text immediately.
 
 Each controller explicitly owns and cleans up its Anime.js instances, observers and listeners. Geometry is cached on setup, font readiness, resize, and layout changes, and is never read while scrolling. Each scroll handler is passive and schedules at most one animation frame, and hidden documents do not update. Preference changes and teardown put the static styles back.
 
@@ -56,7 +58,7 @@ Only a successful provider response clears the form. Errors, rate limits, and th
 
 ## Content maintenance
 
-Add Markdown under `src/content/projects/` and local images under `src/assets/projects/`. Set `publication.published` and a numeric `priority`. The archive, dynamic routes, and sitemap follow the collection. The homepage's projects are written in `data/skills.ts` and `data/pullRequest.ts`. Use `docs/CONTENT_EVIDENCE.md` to record provenance.
+Add Markdown under `src/content/projects/` and local images under `src/assets/projects/`. Set `publication.published` and a numeric `priority`, which is its place on the list. The list, the pages, and the sitemap follow the collection. When a screenshot changes, check its `mark`, `exit`, and `near` too. The homepage's projects are written in `data/skills.ts` and `data/pullRequest.ts`. Use `docs/CONTENT_EVIDENCE.md` to record provenance.
 
 Do not attach user data or production services to the demo screenshots. Review `docs/HUMAN_INTERVENTION_REQUIRED.md` before deployment.
 

@@ -81,20 +81,20 @@ test("motion pre-paint gate covers a delayed import and late imports never reset
   }
 });
 
-test("motion ordinary text is hidden before arrival and metadata stays calm on re-entry", async ({
+test("motion ordinary text is hidden before arrival and stays calm on re-entry", async ({
   page,
 }) => {
-  await page.goto("/projects/");
-  const tags = page.locator(".project-card .tags").last();
-  await expect(tags).toHaveAttribute("data-text-state", "pending");
-  await expect(tags).toHaveCSS("opacity", "0");
-  await tags.scrollIntoViewIfNeeded();
-  await expect(tags).toHaveAttribute("data-text-state", "settled");
-  await expect(tags).toHaveCSS("transform", "none");
+  await page.goto("/");
+  const link = page.locator(".email-link");
+  await expect(link).toHaveAttribute("data-text-state", "pending");
+  await expect(link).toHaveCSS("opacity", "0");
+  await link.scrollIntoViewIfNeeded();
+  await expect(link).toHaveAttribute("data-text-state", "settled");
+  await expect(link).toHaveCSS("transform", "none");
   await scroll(page, 0);
-  await tags.scrollIntoViewIfNeeded();
-  await expect(tags).toHaveAttribute("data-text-state", "settled");
+  await link.scrollIntoViewIfNeeded();
+  await expect(link).toHaveAttribute("data-text-state", "settled");
   await page.waitForTimeout(1000);
-  await expect(tags).toHaveCSS("transform", "none");
-  await expect(tags).toHaveCSS("opacity", "1");
+  await expect(link).toHaveCSS("transform", "none");
+  await expect(link).toHaveCSS("opacity", "1");
 });

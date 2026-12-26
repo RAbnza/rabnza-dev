@@ -10,7 +10,7 @@ const routes = [
   "/projects/travelwise/",
   "/projects/radmedics/",
   "/projects/rentease/",
-  "/projects/original-portfolio/",
+  "/projects/portfolio/",
   "/resume/",
   "/404/",
 ];

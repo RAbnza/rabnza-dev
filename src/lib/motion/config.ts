@@ -19,10 +19,8 @@ export const motionEasings = {
 
 // Reading rhythm is separate from the established loader/hero handoff.
 export const textDurations = {
-  title: 1400,
   support: 1100,
   label: 600,
   body: 1250,
-  metadata: 850,
   action: 800,
 } as const;

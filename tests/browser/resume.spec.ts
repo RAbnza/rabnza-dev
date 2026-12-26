@@ -141,7 +141,7 @@ test("the résumé's line is finished without motion and on paper", async ({
   await ready(page);
   await page.emulateMedia({ media: "print" });
   await expect.poll(() => line(page)).toEqual(whole);
-  for (const part of [".site-header", ".site-footer", ".sheet-button"])
+  for (const part of [".site-header", ".site-footer", ".outline-button"])
     await expect(page.locator(part)).toBeHidden();
   await expect(page.locator(".sheet")).toHaveCSS("box-shadow", "none");
   await page.emulateMedia({ media: "screen" });

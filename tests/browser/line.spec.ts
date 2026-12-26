@@ -62,6 +62,13 @@ const settled = async (page: Page) => {
   await expect
     .poll(
       async () => {
+        // A busy computer can go without a new frame between two looks.
+        await page.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(done)),
+            ),
+        );
         const now = await sweep(page);
         const still = now === last && now > 50 && now < 100;
         last = now;
@@ -1047,7 +1054,7 @@ test("the history can be searched by mouse and keyboard", async ({ page }) => {
   await scrollSkills(page, cardRests[4]);
   await page
     .locator("#branch-portfolio")
-    .getByRole("button", { name: "Next picture" })
+    .getByRole("link", { name: "See the old and the new" })
     .focus();
   await page.keyboard.press("Tab");
   const first = card.getByRole("button").first();
@@ -1225,9 +1232,10 @@ test("every tool in the history comes from that project's own list", async () =>
       for (const tool of used) expect(packages).toContain(known[tool]);
       continue;
     }
-    const source = await readFile(`src/content/projects/${id}.md`, "utf8");
+    const file = id === "old-portfolio" ? "portfolio" : id;
+    const source = await readFile(`src/content/projects/${file}.md`, "utf8");
     const listed = source
-      .match(/technologies:([\s\S]*?)\n\s*\n?contribution:/)![1]!
+      .match(/technologies:([\s\S]*?)\n\s*\n?role:/)![1]!
       .split(/[\n,[\]]/)
       .map((item) => item.replace(/[-"\s]*(.*?)["\s]*$/, "$1"))
       .filter(Boolean);
@@ -1482,7 +1490,8 @@ for (const slides of [true, false])
       });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    await ready(page);
+    // Its first pass goes over the link, and a click then would take hold of it.
+    await settled(page);
     await page.evaluate(() => {
       const seen = { places: [scrollY], shown: new Set<string>(), ways: "" };
       Object.assign(window, { seen });

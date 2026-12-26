@@ -1,230 +1,56 @@
-﻿import { createTimeline } from "animejs";
-import { motionEasings } from "./config";
+import { clamp, offsetIn, type Tail } from "./drawing";
+import { mergeEntry } from "./pullRequest";
 
-/** Cached geometry, native scroll, one scheduler; each scene has its own rhythm. */
-export function setupJourney(prepare = true) {
-  type Scene = {
-    element: HTMLElement;
-    timeline: ReturnType<typeof createTimeline>;
-    range: "enter" | "travel" | "transition" | "exit";
-    start: number;
-    distance: number;
-    last: number;
-  };
-  const scenes: Scene[] = [];
-  const mobile = window.matchMedia("(max-width: 47.99rem)").matches;
-  const add = (
-    selector: string,
-    range: Scene["range"],
-    build: (timeline: Scene["timeline"], element: HTMLElement) => void,
-  ) => {
-    document.querySelectorAll<HTMLElement>(selector).forEach((element) => {
-      const timeline = createTimeline({
-        autoplay: false,
-        defaults: { ease: "linear" },
-      });
-      build(timeline, element);
-      scenes.push({
-        element,
-        timeline,
-        range,
-        start: 0,
-        distance: 1,
-        last: -1,
-      });
-    });
-  };
-  document.documentElement.dataset.journeyMotion = "true";
-  add("#home", "exit", (timeline, element) => {
-    timeline
-      .add(
-        element.querySelector(".opening-identity")!,
-        {
-          translateY: [0, mobile ? -18 : -64],
-          duration: 1000,
-        },
-        0,
-      )
-      .add(
-        element.querySelector(".lab-grid")!,
-        {
-          scale: [1, 1.08],
-          rotate: [0, 3],
-          opacity: [1, 0.3],
-          duration: 1000,
-        },
-        0,
-      );
-  });
-  add("#about", "travel", (timeline, element) => {
-    timeline.add(
-      element.querySelector("[data-thread-line]")!,
-      {
-        [mobile ? "scaleX" : "scaleY"]: [0, 1],
-        duration: 1000,
-      },
-      0,
-    );
-    element.querySelectorAll(".about-thread .mono").forEach((step, i) => {
-      timeline.add(
-        step,
-        {
-          color: ["#5e5e6b", "#6b469c"],
-          duration: 230,
-        },
-        i * 300,
-      );
-    });
-  });
-  add(".capability", "enter", (timeline, element) => {
-    timeline.add(
-      element,
-      {
-        translateY: [mobile ? 24 : 60, 0],
-        clipPath: ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"],
-        duration: 1000,
-        ease: motionEasings.scrub,
-      },
-      0,
-    );
-  });
-  add(".tech-stack", "travel", (timeline, element) => {
-    element.querySelectorAll("[data-tech-plane]").forEach((plane, i) => {
-      timeline.add(
-        plane,
-        {
-          translateX: [0, (i - 1) * (mobile ? 18 : 42)],
-          translateY: [0, (i - 1) * 24],
-          rotate: [-30, -12 + i * 12],
-          duration: 1000,
-        },
-        0,
-      );
-    });
-  });
-  add(".tech-row", "enter", (timeline, element) => {
-    timeline.add(
-      element.querySelector(".tech-number")!,
-      {
-        translateY: [mobile ? 8 : 16, 0],
-        color: ["#5e5e6b", "#6b469c"],
-        duration: 700,
-      },
-      0,
-    );
-  });
-  add(".work-bridge", "transition", (timeline, element) => {
-    timeline
-      .add(
-        element.querySelector("[data-environment-light]")!,
-        {
-          clipPath: [
-            "ellipse(100% 100% at 50% 0%)",
-            "ellipse(12% 0% at 50% 0%)",
-          ],
-          duration: 1000,
-        },
-        0,
-      )
-      .add(
-        element.querySelector(".mono")!,
-        {
-          translateY: [mobile ? 18 : 45, -12],
-          duration: 1000,
-        },
-        0,
-      );
-  });
-  // The Selected Work controller retains exclusive ownership of its sticky stage.
-  if (
-    !window.matchMedia("(min-width: 64rem) and (min-height: 45rem)").matches
-  ) {
-    add(".story-inline-media", "enter", (timeline, element) => {
-      timeline.add(
-        element,
-        {
-          opacity: [0, 1],
-          scale: [0.94, 1],
-          translateY: [20, 0],
-          duration: 1000,
-        },
-        0,
-      );
-    });
-  }
-  add(".daybreak-bridge", "transition", (timeline, element) => {
-    timeline.add(
-      element.querySelector("[data-daybreak]")!,
-      {
-        clipPath: [
-          "ellipse(25% 0% at 50% 100%)",
-          "ellipse(100% 110% at 50% 100%)",
-        ],
-        duration: 1000,
-      },
-      0,
-    );
-  });
-  add("#more-work .project-image-link", "enter", (timeline, element) => {
-    timeline
-      .add(
-        element,
-        {
-          clipPath: [
-            "inset(12% 5% 0% 5% round 16px)",
-            "inset(0% 0% 0% 0% round 16px)",
-          ],
-          opacity: [0, 1],
-          duration: 1000,
-        },
-        0,
-      )
-      .add(
-        element.querySelector("img")!,
-        { scale: [1.12, 1], translateY: [mobile ? 12 : 24, 0], duration: 1000 },
-        0,
-      );
-  });
-  add("#contact", "enter", (timeline, element) => {
-    timeline
-      .add(
-        element.querySelector("[data-contact-orbit]")!,
-        {
-          scale: [0.7, 1.2],
-          translateY: [60, -30],
-          duration: 1000,
-        },
-        0,
-      )
-      .add(
-        element.querySelector("[data-contact-light]")!,
-        {
-          scale: [0.55, 1.15],
-          opacity: [0.2, 0.8],
-          duration: 1000,
-        },
-        0,
-      );
-  });
-  const rail = document.querySelector<HTMLElement>("[data-reading-progress]");
+/** How much of the way is the line itself; the dots to where it joins are the rest. */
+const drawn = 0.86;
+
+/** What follows the ordinary scroll, outside the held scenes: the line along the
+ *  top bar, and the one running into the merge, beside the project's own. */
+export function setupJourney() {
+  const contact = document.querySelector<HTMLElement>("#contact");
+  const box = contact?.querySelector<HTMLElement>("[data-merge]");
+  const line = contact?.querySelector<SVGPathElement>("[data-merge-line]");
+  const lane = contact?.querySelector<HTMLElement>("[data-merge-lane]");
+  const dots = contact?.querySelector<SVGPathElement>("[data-merge-dots]");
+  const bar = document.querySelector<HTMLElement>("[data-bar-line]");
+  const steps = dots ? Math.ceil(dots.getTotalLength() / 10) : 0;
   let maxScroll = 1;
+  let start = 0;
+  let distance = 1;
   let frame = 0;
   let alive = true;
+  const tail: Tail = {
+    value: 0,
+    target: (scroll) => {
+      const share = (scroll - start) / distance;
+      // It can only join once it's there.
+      return box?.dataset.merge === "merged" && share > 0 ? 1 : share;
+    },
+    render: () => {
+      if (!line || !dots) return;
+      const share = clamp(tail.value / drawn);
+      line.style.visibility = share ? "" : "hidden";
+      line.style.strokeDasharray = share < 1 ? `${share} 1` : "";
+      // One after the other, from the end of the line.
+      const seen = Math.round(
+        steps * clamp((tail.value - drawn) / (1 - drawn)),
+      );
+      dots.style.opacity = seen ? "" : "0";
+      dots.style.strokeDasharray =
+        seen < steps ? `${"0.1 9.9 ".repeat(seen)}0 1000` : "";
+    },
+  };
   const update = () => {
     frame = 0;
     if (!alive || document.hidden) return;
     const y = window.scrollY;
-    if (rail)
-      rail.style.transform = `scaleX(${Math.min(1, Math.max(0, y / maxScroll))})`;
-    for (const scene of scenes) {
-      const progress =
-        !prepare && scene.range === "enter"
-          ? 1
-          : Math.min(1, Math.max(0, (y - scene.start) / scene.distance));
-      if (progress === scene.last) continue;
-      scene.last = progress;
-      scene.timeline.seek(progress * scene.timeline.duration, true);
-    }
+    if (bar) bar.style.transform = `scaleX(${clamp(y / maxScroll)})`;
+    // With scenes, those move the line, when it has come all the way down to here.
+    if (tail.moved) return;
+    const next = clamp(tail.target(y));
+    if (next === tail.value) return;
+    tail.value = next;
+    tail.render();
   };
   const schedule = () => {
     if (!frame && !document.hidden) frame = requestAnimationFrame(update);
@@ -232,74 +58,54 @@ export function setupJourney(prepare = true) {
   const measure = () => {
     if (!alive) return;
     const height = window.innerHeight;
-    const header =
-      document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
-    const available = Math.max(1, height - header);
     maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
-    // Sticky offsets depend on scroll position. Measure their normal flow once,
-    // without changing sizing, then restore before the browser paints.
-    const sticky = [
-      ...document.querySelectorAll<HTMLElement>(
-        ".about-statement, .tech-heading",
-      ),
-    ]
-      .filter((element) => getComputedStyle(element).position === "sticky")
-      .map((element) => ({ element, position: element.style.position }));
-    sticky.forEach(({ element }) => {
-      element.style.position = "relative";
-    });
-    for (const scene of scenes) {
-      // Offset geometry is unaffected by the scene's own animated transform.
-      let top = 0;
-      let node: HTMLElement | null = scene.element;
-      while (node) {
-        top += node.offsetTop;
-        node = node.offsetParent as HTMLElement | null;
-      }
-      const size = scene.element.offsetHeight;
-      // Decorative journeys follow section travel; media establish at their
-      // upper third so the composition is readable before it passes the header.
-      scene.start =
-        scene.range === "exit" ? top : top - header - available * 0.88;
-      const focus =
-        header +
-        available *
-          (scene.range === "transition" ? 0.35 : mobile ? 0.68 : 0.62);
-      const anchor =
-        scene.range === "travel"
-          ? Math.max(
-              Math.min(size / 2, available * 0.5),
-              size - available * 0.45,
-            )
-          : Math.min(size * 0.3, available * 0.32);
-      const end = scene.range === "exit" ? top + size : top + anchor - focus;
-      scene.distance = Math.max(1, Math.min(maxScroll, end) - scene.start);
-      scene.last = -1;
+    if (contact && box && line && lane) {
+      const top = contact.offsetTop;
+      const { enter } = mergeEntry(box, contact);
+      const { x, y, width } = offsetIn(lane, contact);
+      const at = y + lane.offsetHeight / 2;
+      const r = Math.min(20, x - enter);
+      // Down beside the box, and along its own lane. A little over the end of the
+      // line above, or a gap could show between the sections.
+      line.setAttribute(
+        "d",
+        `M${enter} -1V${at - r}q0 ${r} ${r} ${r}H${x + width}`,
+      );
+      // The tip starts with the section, and is there by the time the button is
+      // where you'd press it, or the section fills the screen.
+      start = top - height;
+      const end = Math.min(maxScroll, top, top + at - height * 0.42);
+      distance = Math.max(1, end - start);
     }
-    sticky.forEach(({ element, position }) => {
-      if (position) element.style.position = position;
-      else element.style.removeProperty("position");
-    });
     update();
+    tail.moved?.();
   };
   const observer = new ResizeObserver(measure);
-  observer.observe(document.body);
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", measure);
-  window.addEventListener("pageshow", measure);
-  document.addEventListener("visibilitychange", schedule);
-  void document.fonts.ready.then(measure);
-  measure();
-  return () => {
-    alive = false;
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    window.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", measure);
-    window.removeEventListener("pageshow", measure);
-    document.removeEventListener("visibilitychange", schedule);
-    scenes.forEach((scene) => scene.timeline.revert());
-    rail?.style.removeProperty("transform");
-    delete document.documentElement.dataset.journeyMotion;
+  return {
+    tail,
+    start: () => {
+      document.documentElement.dataset.journeyMotion = "true";
+      observer.observe(document.body);
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", measure);
+      window.addEventListener("pageshow", measure);
+      document.addEventListener("visibilitychange", schedule);
+      void document.fonts.ready.then(measure);
+      tail.render();
+      measure();
+    },
+    stop: () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pageshow", measure);
+      document.removeEventListener("visibilitychange", schedule);
+      bar?.style.removeProperty("transform");
+      line?.removeAttribute("style");
+      dots?.removeAttribute("style");
+      delete document.documentElement.dataset.journeyMotion;
+    },
   };
 }

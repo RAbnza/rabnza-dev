@@ -1,29 +1,28 @@
 ---
-title: RADMedics website
-summary: An informational website presenting emergency medical services, education, and community resources.
-type: website
+title: RADMedics
+summary: A company website for people who work in emergency medicine, or want to.
 priority: 5
-status: archived
 technologies: [Laravel, PHP, Tailwind CSS]
-contribution:
-  role: Website project
-  teamContext: Retained from the original portfolio as a website project. No employment, internship, or client relationship is asserted.
+role: Internship at RADMedics Corporation
+dates: August – September 2025
 cover:
   src: ../../assets/projects/archive/radmedics.webp
-  alt: RADMedics informational website as shown in the original portfolio.
-  caption: Historical screenshot; the current public website may have changed.
+  alt: The top of the RADMedics website, with its menu and the company's name.
 links:
-  demo: https://www.radmedicsph.com/
+  - label: Visit the website
+    href: https://www.radmedicsph.com/
+screens:
+  - title: The first thing people see.
+    note: I organized the pages so courses and services are easy to find.
+    src: ../../assets/projects/archive/radmedics.webp
+    alt: The top of the RADMedics website, with its menu and the company's name.
+    mark: [828, 22, 626, 62]
+    exit: 1548
+    near: [828, 0, 772, 130]
 publication:
   published: true
 ---
 
-## Information for a specialist audience
+I built the company’s website with Laravel and Tailwind CSS, with pages that fit any screen and parts that can be reused.
 
-The RADMedics website presents information for aspiring and active emergency medical professionals. The original portfolio describes a Laravel and Tailwind CSS implementation organized around education and community resources.
-
-## Presentation and scope
-
-This archive preserves the website's visual reference and project context. A content-led website benefits from clear navigation, readable typography, and a hierarchy that helps visitors locate relevant information.
-
-The public website is linked as a reference. Its current content and infrastructure may differ from this historical screenshot. Source code, individual responsibilities, and testing evidence are not available for this review, so no claims about performance improvements or sole authorship are made.
+I also deployed it, and made it load faster with smaller files, images that load when they’re needed, and caching. This picture is from back then, so it may look different today.

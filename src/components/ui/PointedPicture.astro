@@ -1,0 +1,99 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { loop, type Box } from "@/lib/pointer";
+
+/** A picture where the line goes around one part, and then out to a note about it. */
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  mark?: Box;
+  exit?: number;
+  near?: Box;
+  note?: string;
+  /** `phone` for a picture taken on one. */
+  shape?: "wide" | "phone";
+  class?: string;
+}
+const {
+  src,
+  alt,
+  mark,
+  exit,
+  near,
+  note,
+  shape = "wide",
+  class: extra,
+} = Astro.props;
+const { width, height } = src;
+const share = (value: number, of: number) =>
+  `${((value / of) * 100).toFixed(3)}%`;
+const part = (value: number) => (value / width).toFixed(5);
+/** With a larger piece under it, the line goes straight down to that. */
+const down = near && mark && mark[0] + mark[2] / 2;
+const routes = mark
+  ? [
+      { d: loop(mark, src, exit), at: exit, on: near ? "large" : "all" },
+      ...(near ? [{ d: loop(mark, src, down), at: down, on: "small" }] : []),
+    ]
+  : [];
+const sizes = shape === "phone" ? "300px" : "(min-width: 80rem) 1200px, 94vw";
+---
+
+<figure
+  class:list={["pointed", `pointed-${shape}`, extra]}
+  data-pointer
+  style={`--w:${width}`}
+>
+  <div class="pointed-frame">
+    <Image
+      src={src}
+      alt={alt}
+      widths={
+        shape === "phone" ? [320, 480, 640, 824] : [480, 800, 1200, 1600, width]
+      }
+      sizes={sizes}
+      loading="lazy"
+    />
+    {routes.flatMap(({ d, on }) =>
+      ["pointed-edge", undefined].map((edge) => (
+        <svg
+          class:list={["pointed-line", `on-${on}`, edge]}
+          viewBox={`0 0 ${width} ${height}`}
+          aria-hidden="true"
+        >
+          <path d={d} pathLength="1" />
+        </svg>
+      )),
+    )}
+    {mark && (
+      <i
+        class="pointed-mark"
+        data-mark
+        style={`left:${share(mark[0], width)};top:${share(mark[1], height)};width:${share(mark[2], width)};height:${share(mark[3], height)}`}
+      />
+    )}
+  </div>
+  {near && (
+    <div class="pointed-near on-small" style={`--share:${part(down!)}`}>
+      <div style={`aspect-ratio:${near[2]}/${near[3]}`}>
+        <Image
+          src={src}
+          alt=""
+          widths={[800, 1200, width]}
+          sizes={`${Math.round((width / near[2]) * 92)}vw`}
+          loading="lazy"
+          style={`width:${share(width, near[2])};left:${share(-near[0], near[2])};top:${share(-near[1], near[3])}`}
+        />
+      </div>
+    </div>
+  )}
+  {note && (
+    <figcaption
+      class:list={[{ "note-left": exit! > width / 2, "has-near": near }]}
+      style={`--share:${part(exit!)}`}
+    >
+      {note}
+    </figcaption>
+  )}
+</figure>

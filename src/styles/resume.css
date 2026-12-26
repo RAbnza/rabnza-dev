@@ -1,0 +1,266 @@
+/* The résumé: a sheet of paper with the line down its margin. */
+.resume {
+  padding: clamp(16px, 3vw, 40px) clamp(12px, 4vw, 40px) clamp(56px, 8vw, 96px);
+  color: var(--violet-deep);
+  background: var(--wall);
+}
+.sheet {
+  /* The line's place, and the room for it beside the text. */
+  --dot: 16px;
+  --margin: clamp(30px, 5vw, 44px);
+  max-width: 54rem;
+  margin-inline: auto;
+  padding: clamp(24px, 6vw, 64px) clamp(18px, 6vw, 64px);
+  border: 3px solid var(--violet-deep);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 8px 8px 0 rgb(74 42 128 / 0.28);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.sheet header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 24px;
+  align-items: center;
+}
+.sheet header > :not(h1, .outline-button) {
+  grid-column: 1 / -1;
+}
+.sheet h1 {
+  font-size: clamp(2.125rem, 6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.sheet-role {
+  margin-top: 14px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.sheet-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet-contact li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sheet a:not(.outline-button) {
+  text-decoration-line: underline;
+  text-decoration-color: #a985fa;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.sheet a:not(.outline-button):hover {
+  color: var(--violet-line);
+  text-decoration-color: currentcolor;
+}
+.sheet-contact a,
+.sheet-tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sheet-intro {
+  max-width: 60ch;
+  margin-top: 8px;
+}
+.sheet-part {
+  position: relative;
+  padding: 0 0 clamp(36px, 5vw, 52px) var(--margin);
+}
+.sheet header + .sheet-part {
+  margin-top: clamp(32px, 5vw, 48px);
+}
+.sheet-part:last-child {
+  padding-bottom: 0;
+}
+/* From each dot to the next. */
+.sheet-part:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: -16px;
+  left: calc(var(--dot) / 2 - 2px);
+  width: 4px;
+  background: var(--violet-line);
+  transform: scaleY(var(--drawn, 1));
+  transform-origin: top;
+}
+.sheet-part h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+.sheet-part h2::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 0;
+  width: var(--dot);
+  height: var(--dot);
+  border: 4px solid var(--violet-line);
+  border-radius: 50%;
+  background: var(--violet-line);
+  transition: background 240ms;
+}
+/* Before the line has come to it. Until the script runs, that's all of them. */
+html[data-motion-boot="pending"] .sheet-part {
+  --drawn: 0;
+}
+html:is([data-motion-boot="pending"], [data-resume-motion])
+  .sheet-part:not([data-reached])
+  h2::before {
+  background: #fff;
+}
+.sheet-entry {
+  margin-top: 14px;
+}
+.sheet-entry + .sheet-entry {
+  margin-top: 30px;
+}
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+}
+.sheet h3 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.sheet h3 a {
+  display: inline-block;
+  margin-block: -8px;
+  padding-block: 8px;
+}
+.sheet-dates,
+.sheet-tools {
+  color: #5b4a80;
+}
+.sheet-about {
+  font-weight: 500;
+}
+.sheet-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+/* As tall as a finger, without pushing the lines apart. */
+.sheet-tools a {
+  margin-block: -9px;
+  color: var(--violet-deep);
+}
+.sheet-entry ul {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.sheet-entry li {
+  margin-top: 4px;
+  text-wrap: pretty;
+}
+.sheet-entry li::marker {
+  color: var(--violet-line);
+}
+.sheet dl {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.sheet dl > div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0 20px;
+}
+.sheet dt {
+  font-weight: 600;
+}
+.sheet dd {
+  margin: 0;
+}
+@media (max-width: 40rem) {
+  .sheet {
+    box-shadow: 5px 5px 0 rgb(74 42 128 / 0.28);
+  }
+  .sheet header {
+    display: block;
+  }
+  .outline-button {
+    margin-block: 18px 4px;
+  }
+  .sheet-contact {
+    margin-top: 8px;
+  }
+  .sheet-contact li:first-child {
+    min-height: 0;
+  }
+  .sheet-contact li:nth-child(-n + 2) {
+    flex-basis: 100%;
+  }
+  .sheet-head {
+    display: block;
+  }
+  .sheet dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+@page {
+  margin: 14mm;
+}
+@media print {
+  .resume,
+  .sheet {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .sheet {
+    --margin: 30px;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .outline-button {
+    display: none;
+  }
+  .sheet header {
+    display: block;
+  }
+  .sheet :is(.sheet-contact li, a:not(.outline-button)) {
+    min-height: 0;
+  }
+  .sheet-part {
+    --drawn: 1 !important;
+    padding-bottom: 22px;
+  }
+  .sheet-part::before,
+  .sheet-part h2::before {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .sheet-part h2::before {
+    background: var(--violet-line) !important;
+  }
+  .sheet-part h2,
+  .sheet-head {
+    break-after: avoid;
+  }
+  .sheet-entry,
+  .sheet dl {
+    break-inside: avoid;
+  }
+}

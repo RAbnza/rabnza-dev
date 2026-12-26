@@ -1,0 +1,160 @@
+---
+import { Image } from "astro:assets";
+import Icon from "@/components/ui/Icon.astro";
+import LineDrawing from "@/components/ui/LineDrawing.astro";
+import portrait from "@/assets/projects/personal/portrait-cutout.webp";
+import { portraitOutline } from "@/data/drawings";
+import { resumeFile } from "@/data/profile";
+
+// The line that moves the line, from src/lib/motion/landing.ts.
+const source = [
+  "<b>const</b> x = start +",
+  "  (<em>100</em> - start) * scrolled;",
+  "field.style.<b>setProperty</b>(",
+  '  <em>"--sweep"</em>, <em>`${x}%`</em>',
+  ");",
+].join("<br />");
+---
+
+{/* Two versions of one page, stacked. The top one is the unfinished build; a
+     line uncovers the finished page beneath it. Both use the same boxes, so
+     every wireframe sits exactly over the thing it becomes. */}
+<section
+  id="home"
+  class="scene landing"
+  data-journey="home"
+  aria-labelledby="hero-title"
+>
+  <div class="nav-area" data-nav-area aria-hidden="true"></div>
+  <div class="scene-stage">
+    <div class="landing-screen" data-landing-screen>
+      <div class="landing-field" data-landing-field>
+        <div class="landing-layer landing-finished">
+          <canvas
+            class="landing-tiles"
+            data-landing-tiles
+            aria-hidden="true"
+          ></canvas>
+          <h1 id="hero-title" class="landing-name">
+            <span data-echo="Rendel">Rendel</span>{" "}
+            <span class="landing-last" data-echo="Abainza">
+              Abainza
+            </span>
+          </h1>
+          <svg class="line-overlay" aria-hidden="true">
+            <path class="line" data-landing-link></path>
+            <path class="line" data-landing-link></path>
+            <path class="line" data-landing-link></path>
+          </svg>
+          <div class="landing-figure">
+            <div class="piece piece-wide">
+              <LineDrawing name="editor" />
+            </div>
+            <div class="piece piece-left">
+              <LineDrawing name="window" />
+            </div>
+            <div class="piece piece-right">
+              <LineDrawing name="database" />
+            </div>
+            <div class="landing-portrait">
+              <Image
+                src={portrait}
+                alt="Rendel Abainza smiling in a dark suit jacket and a patterned navy shirt."
+                widths={[420, 640, 840]}
+                sizes="(min-width: 48rem) 36vw, 70vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+          </div>
+          <div class="landing-words">
+            <p>I build apps, from the screen you tap to the data behind it.</p>
+            <div class="landing-actions">
+              <a class="build-button" href="#work">
+                <span>See my work</span>
+                <span class="build-button-cell">
+                  <Icon name="ArrowDown" size={20} />
+                </span>
+              </a>
+              <a
+                class="resume-button"
+                href={resumeFile}
+                target="_blank"
+                rel="noopener"
+              >
+                See my résumé
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="landing-layer landing-build" aria-hidden="true">
+          <div class="landing-name">
+            <span>Rendel</span> <span class="landing-last">Abainza</span>
+            <code class="tag tag-name" data-tag-name>
+              &lt;h1&gt;
+            </code>
+          </div>
+          <svg class="line-overlay" aria-hidden="true">
+            <path class="line" data-landing-link></path>
+            <path class="line" data-landing-link></path>
+            <path class="line" data-landing-link></path>
+          </svg>
+          <div class="landing-figure">
+            <div class="piece piece-wide">
+              <LineDrawing name="editor" />
+            </div>
+            <div class="piece piece-left">
+              <LineDrawing name="window" />
+              <code class="tag">&lt;path&gt;</code>
+            </div>
+            <div class="piece piece-right">
+              <LineDrawing name="database" />
+              <code class="tag">&lt;path&gt;</code>
+            </div>
+            <div class="landing-portrait">
+              <svg viewBox="0 0 500 679">
+                <path
+                  class="line"
+                  data-landing-outline
+                  d={portraitOutline}
+                ></path>
+              </svg>
+            </div>
+          </div>
+          <code class="tag tag-source" set:html={source} />
+          <div class="landing-words">
+            <p>I build apps, from the screen you tap to the data behind it.</p>
+            <div class="landing-actions">
+              <span class="build-button">
+                <span>See my work</span>
+                <span class="build-button-cell">
+                  <Icon name="ArrowDown" size={20} />
+                </span>
+                <code class="tag">&lt;a href="#work"&gt;</code>
+              </span>
+              <span class="resume-button">See my résumé</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="landing-sweep"
+          data-landing-sweep
+          role="slider"
+          tabindex="0"
+          aria-label="Finished page, compared with the build underneath"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="100"
+        >
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path>
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

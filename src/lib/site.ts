@@ -7,6 +7,9 @@ import {
 } from "./motion/preferences";
 import { setupNavigation } from "./navigation";
 import { setupContactForm } from "./contact";
+import { setupOtherProjects } from "./otherProjects";
+import { setupShots } from "./shots";
+import { setupSkillsSearch } from "./skillsSearch";
 
 let initialized = false;
 export function setupSite() {
@@ -28,6 +31,9 @@ export function setupSite() {
   const stopPreference = observeMotionPreference(update);
   const stopNavigation = setupNavigation();
   const stopContact = setupContactForm();
+  const stopSkillsSearch = setupSkillsSearch();
+  const stopOtherProjects = setupOtherProjects();
+  const stopShots = setupShots();
   const copy = document.querySelector<HTMLButtonElement>("[data-copy-email]");
   copy?.removeAttribute("hidden");
   copy?.addEventListener("click", async () => {
@@ -46,10 +52,10 @@ export function setupSite() {
   const load = async () => {
     try {
       const { setupMotion } = await import("./motion/portfolio");
-      if (!disposed)
-        disposeMotion = setupMotion(document.querySelector("[data-story]"));
+      if (!disposed) disposeMotion = setupMotion();
     } catch {
-      document.documentElement.removeAttribute("data-intro");
+      document.documentElement.removeAttribute("data-scenes");
+      document.documentElement.removeAttribute("data-field");
       document.documentElement.removeAttribute("data-motion-boot");
     }
   };
@@ -62,5 +68,8 @@ export function setupSite() {
     stopPreference();
     stopNavigation();
     stopContact();
+    stopSkillsSearch();
+    stopOtherProjects();
+    stopShots();
   });
 }

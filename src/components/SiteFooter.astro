@@ -1,25 +1,61 @@
 ---
+import IdentityMark from "@/components/ui/IdentityMark.astro";
+import { navigationItems } from "@/data/navigation";
 import { profile } from "@/data/profile";
+const isHome = Astro.url.pathname === "/";
 ---
 
-<footer class="site-footer container-main">
-  <div>
-    <a class="footer-name" href="/">
-      Rendel Abainza<span aria-hidden="true">.</span>
-    </a>
-    <p>From interface to system.</p>
-  </div>
-  <div class="motion-control" hidden>
-    <label for="motion-preference">Motion</label>
-    <select id="motion-preference">
-      <option value="system">Follow device</option>
-      <option value="full">Full motion</option>
-      <option value="reduced">Reduced motion</option>
-    </select>
-  </div>
-  <div class="footer-links">
-    <a href={profile.github}>GitHub</a>
-    <a href={profile.linkedin}>LinkedIn</a>
-    <a href="/#contact">Contact</a>
+{/* The same on every page. */}
+<footer class="site-footer" data-site-footer>
+  <div class="container-main">
+    <div class="footer-top">
+      <div class="footer-intro">
+        <a
+          class="footer-name"
+          href={isHome ? "/#home" : "/"}
+          aria-label="Rendel Abainza, portfolio home"
+        >
+          <IdentityMark class="footer-mark" />
+          <span>Rendel Abainza</span>
+        </a>
+        <p>I build apps, from the screen you tap to the data behind it.</p>
+      </div>
+      <nav aria-labelledby="footer-pages">
+        <h2 id="footer-pages">Pages</h2>
+        <ul>
+          {navigationItems.map(({ label, href }) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div>
+        <h2 id="footer-find">Find me</h2>
+        <ul aria-labelledby="footer-find">
+          <li>
+            <a href={profile.github}>GitHub</a>
+          </li>
+          <li>
+            <a href={profile.linkedin}>LinkedIn</a>
+          </li>
+          <li>
+            <a href={`mailto:${profile.email}`}>Email</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© {new Date().getFullYear()} Rendel Abainza</p>
+      <div class="motion-control" hidden>
+        <label for="motion-preference">Motion</label>
+        <select id="motion-preference">
+          <option value="full">Full motion</option>
+          <option value="reduced">Reduced motion</option>
+          <option value="system">Follow device</option>
+        </select>
+      </div>
+      <a href={isHome ? "/#home" : "#main-content"}>Back to top</a>
+    </div>
   </div>
 </footer>

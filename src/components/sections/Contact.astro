@@ -1,0 +1,129 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import RequestBadge from "@/components/ui/RequestBadge.astro";
+import ContactForm from "@/components/sections/ContactForm.astro";
+import { profile, resumeFile } from "@/data/profile";
+import { changes } from "@/data/pullRequest";
+---
+
+{/* Merging the pull request is writing to me. The form is open until `contact.ts`
+     closes it behind the button, so it's there without a script. From then on it
+     takes the place of everything under the lanes while it's open. It's on the
+     ordinary page, because a phone's keyboard changes the screen's height, which a
+     held scene would follow. */}
+<section
+  id="contact"
+  class="contact"
+  data-journey="contact"
+  aria-labelledby="contact-title"
+>
+  <svg class="line-overlay" aria-hidden="true">
+    <path class="line" data-merge-line pathLength="1"></path>
+  </svg>
+  <div class="container-main contact-grid">
+    <div class="contact-intro">
+      <h2 id="contact-title">Ready to merge</h2>
+      <p class="contact-lead">
+        Have a project in mind, or just a question? Press the button, or email
+        me.
+      </p>
+    </div>
+    <div class="merge" data-merge>
+      <div class="merge-graph" data-merge-graph aria-hidden="true">
+        <code>your-project</code>
+        <i class="lane lane-yours"></i>
+        <code>me</code>
+        <i class="lane lane-mine" data-merge-lane></i>
+        <svg class="merge-join" viewBox="0 0 100 60">
+          <path
+            class="join-dots"
+            data-merge-dots
+            d="M0 50C46 50 34 10 80 10"
+          ></path>
+          <path
+            class="join-line"
+            pathLength="1"
+            d="M0 50C46 50 34 10 80 10"
+          ></path>
+          <circle cx="80" cy="10" r="8"></circle>
+        </svg>
+      </div>
+      <div class="merge-facts" data-merge-rest>
+        <ul>
+          {[
+            `${changes.length} checks have passed`,
+            "No conflicts with your project",
+          ].map((fact) => (
+            <li>
+              <svg viewBox="0 0 28 28" data-check data-done aria-hidden="true">
+                <circle cx="14" cy="14" r="11.5" />
+                <path d="M8.8 14.4l3.6 3.6 7-7.6" />
+              </svg>
+              {fact}
+            </li>
+          ))}
+        </ul>
+        <RequestBadge />
+      </div>
+
+      <div class="merge-start" data-merge-start hidden>
+        <button class="merge-button" type="button" data-merge-open>
+          Merge me into your project
+        </button>
+        <p>Opens a message to me.</p>
+      </div>
+      <div class="merge-message" data-merge-message>
+        <h3 id="merge-title">Write the merge message</h3>
+        <p class="merge-intro">What are you working on? Or just say hello.</p>
+        <ContactForm />
+      </div>
+      <p class="merge-done" role="status" tabindex="-1" data-merge-done></p>
+
+      <div class="merge-file" data-merge-rest>
+        <svg class="file-icon" viewBox="0 0 48 60" aria-hidden="true">
+          <path d="M6 2H31L46 17V54Q46 58 42 58H6Q2 58 2 54V6Q2 2 6 2Z"></path>
+          <path d="M31 2V13Q31 17 35 17H46M13 30H35M13 39H35M13 48H26"></path>
+        </svg>
+        <code>rendel-abainza-resume.pdf</code>
+        <span>
+          <a class="text-link" href={resumeFile} target="_blank" rel="noopener">
+            View my résumé
+          </a>
+          <a class="text-link" href="/resume/">
+            Read it as a page
+          </a>
+        </span>
+      </div>
+    </div>
+
+    <div class="contact-details">
+      <a class="email-link" href={`mailto:${profile.email}`}>
+        {profile.email}
+        <Icon name="ArrowUpRight" size={20} />
+      </a>
+      <button
+        class="text-link copy-button"
+        type="button"
+        data-copy-email={profile.email}
+        hidden
+      >
+        <Icon name="Copy" size={16} />
+        Copy email address
+      </button>
+      <p
+        class="copy-status"
+        data-copy-status
+        role="status"
+        aria-live="polite"
+      ></p>
+      <div class="contact-socials">
+        <a class="text-link" href={profile.github}>
+          GitHub <Icon name="ArrowUpRight" size={16} />
+        </a>
+        <a class="text-link" href={profile.linkedin}>
+          LinkedIn <Icon name="ArrowUpRight" size={16} />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

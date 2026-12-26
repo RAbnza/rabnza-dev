@@ -1,5 +1,4 @@
 ---
-import Icon from "@/components/ui/Icon.astro";
 const configured = Boolean(
   import.meta.env.PUBLIC_EMAILJS_SERVICE_ID &&
   import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID &&
@@ -10,11 +9,9 @@ const configured = Boolean(
 <form
   class="contact-form"
   data-contact-form
-  aria-labelledby="form-title"
+  aria-labelledby="merge-title"
   method="post"
 >
-  <h3 id="form-title">Leave a message.</h3>
-  <p class="form-intro">A role, an idea, or a simple hello.</p>
   <div class="form-row">
     <div class="field">
       <label for="contact-name">Name</label>
@@ -43,12 +40,6 @@ const configured = Boolean(
     </div>
   </div>
   <div class="field">
-    <label for="contact-subject">
-      Subject <span>(optional)</span>
-    </label>
-    <input id="contact-subject" name="subject" maxlength="150" />
-  </div>
-  <div class="field">
     <label for="contact-message">Message</label>
     <textarea
       id="contact-message"
@@ -70,13 +61,18 @@ const configured = Boolean(
       autocomplete="off"
     />
   </div>
-  <p class="form-privacy">
-    Your message is used to reply to your enquiry. Please don’t include
-    sensitive information.
-  </p>
-  <button class="button" type="submit" data-send-message disabled>
-    Send message <Icon name="ArrowUpRight" />
-  </button>
+  <div class="form-send">
+    <button class="button" type="submit" data-send-message disabled>
+      Confirm merge
+    </button>
+    <button class="text-link" type="button" data-merge-cancel hidden>
+      Cancel
+    </button>
+    <p class="form-privacy">
+      It goes straight to my email, and I only use it to reply. Please leave out
+      anything sensitive.
+    </p>
+  </div>
   <p class="form-status" role="status" aria-live="polite" data-form-status>
     {configured
       ? ""

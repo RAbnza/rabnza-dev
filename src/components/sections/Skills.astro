@@ -1,0 +1,502 @@
+---
+import type { ComponentProps } from "astro/types";
+import OtherProjects from "./OtherProjects.astro";
+import Shots from "./Shots.astro";
+import Icon from "@/components/ui/Icon.astro";
+import homeroom from "@/assets/projects/archive/homeroom.webp";
+import travelwise from "@/assets/projects/archive/travelwise.webp";
+import desk from "@/assets/projects/portfolio/desk.webp";
+import history from "@/assets/projects/portfolio/history.webp";
+import landing from "@/assets/projects/portfolio/landing.webp";
+import merge from "@/assets/projects/portfolio/merge.webp";
+import request from "@/assets/projects/portfolio/request.webp";
+import debtsPhone from "@/assets/projects/salapiya/android-light-debts.png";
+import groupsPhone from "@/assets/projects/salapiya/android-light-groups.png";
+import lifePhone from "@/assets/projects/salapiya/android-light-life.png";
+import moneyPhone from "@/assets/projects/salapiya/android-light-money.png";
+import debts from "@/assets/projects/salapiya/windows-light-debts.png";
+import groups from "@/assets/projects/salapiya/windows-light-groups.png";
+import life from "@/assets/projects/salapiya/windows-light-life.png";
+import money from "@/assets/projects/salapiya/windows-light-money.png";
+import overview from "@/assets/projects/salapiya/windows-light-overview.png";
+import audit from "@/assets/projects/tindatrack/audit.png";
+import dashboard from "@/assets/projects/tindatrack/dashboard.png";
+import movements from "@/assets/projects/tindatrack/movements.png";
+import review from "@/assets/projects/tindatrack/review.png";
+import sell from "@/assets/projects/tindatrack/sell.png";
+import {
+  alsoUsed,
+  boyerMoore,
+  branches,
+  colors,
+  laneX,
+  layouts,
+  others,
+  rows,
+  rowsOf,
+  rowY,
+  tools,
+  track,
+  usedIn,
+  type BranchId,
+} from "@/data/skills";
+
+const last = rows.length - 1;
+const drawn = [...branches.map(({ id }) => id), "other-projects" as const];
+const logs = (["wide", "tall"] as const).map((name) => {
+  const layout = layouts[name];
+  return {
+    name,
+    width: laneX(layout, "salapiya") + 20,
+    tracks: drawn.map((id) => ({ id, ...track(layout, id) })),
+    bottom: rowY(layout, rows.length),
+  };
+});
+const { mini } = layouts;
+const miniEnd = rowY(mini, last);
+const counts = Object.keys(tools)
+  .map((id) => ({ id, name: tools[id]!.name, count: usedIn(id).length }))
+  .sort((a, b) => b.count - a.count);
+const sizes = Object.entries(layouts)
+  .flatMap(([name, layout]) =>
+    Object.entries(layout).map(([key, value]) => `--${name}-${key}:${value}`),
+  )
+  .join(";");
+const nameOf = Object.fromEntries(branches.map(({ id, name }) => [id, name]));
+/** On main, on a branch, and where a branch ends. */
+const dotOf = (i: number) =>
+  "checkout" in rows[i]!
+    ? "main"
+    : rows[i]!.branch === "other-projects"
+      ? "closed"
+      : rows[i + 1]?.branch === rows[i]!.branch
+        ? "commit"
+        : "tip";
+/** Each project's pictures. Buttons appear when there's more than one. */
+const pictures: Partial<
+  Record<BranchId, ComponentProps<typeof Shots>["shots"]>
+> = {
+  salapiya: [
+    {
+      src: overview,
+      alt: "Salapiya's Overview on Windows, with this month's money at a glance.",
+    },
+    {
+      src: money,
+      alt: "The Money screen, with the balance of each account.",
+    },
+    {
+      src: debts,
+      alt: "The Debts screen, with what's owed and what's due.",
+    },
+    {
+      src: groups,
+      alt: "The Groups screen, for expenses shared with others.",
+    },
+    {
+      src: life,
+      alt: "The Life screen, with a calendar of tasks and bills.",
+    },
+    {
+      src: [moneyPhone, debtsPhone, groupsPhone, lifePhone],
+      alt: "The Money, Debts, Groups, and Life screens on Android, side by side.",
+    },
+  ],
+  travelwise: [
+    {
+      src: travelwise,
+      alt: "TravelWise's logo, a plane inside a map pin.",
+    },
+  ],
+  homeroom: [
+    {
+      src: homeroom,
+      alt: "HomeRoom's dashboard for landlords, with announcements and maintenance requests.",
+    },
+  ],
+  tindatrack: [
+    {
+      src: dashboard,
+      alt: "TindaTrack's dashboard, with today's sales and low stock.",
+    },
+    { src: sell, alt: "Recording a new sale with three items." },
+    { src: movements, alt: "Every stock change, with who made it." },
+    { src: audit, alt: "The history of what each person did." },
+    { src: review, alt: "The report of a day's sales." },
+  ],
+  portfolio: [
+    {
+      src: landing,
+      alt: "My portfolio's first screen, half finished and half still being built.",
+    },
+    { src: desk, alt: "The drawing of my desk." },
+    {
+      src: history,
+      alt: "My projects as a git history, with Salapiya's branch open.",
+    },
+    {
+      src: request,
+      alt: "A pull request that adds me to your next project, with three changes.",
+    },
+    { src: merge, alt: "The merge box at the end, where you can reach me." },
+  ],
+};
+const more = `${others.length} more`;
+/** Opens the closed branch. Without JavaScript it goes to the projects page. */
+const opens = {
+  href: "/projects/",
+  "data-open-others": "",
+  "aria-haspopup": "dialog",
+} as const;
+---
+
+{/* The third part of the drawn line. It lies over the end of the desk: the screen
+     there turns into a terminal, the camera goes into it, and the line is main in a
+     git history where every project is a branch. */}
+<section
+  id="capabilities"
+  class="scene skills"
+  data-journey="capabilities"
+  aria-labelledby="capabilities-title"
+  style={`${sizes};--last:${last}`}
+>
+  {/* Links to my work come here. */}
+  <span id="work" class="work-anchor"></span>
+  <div class="scene-stage skills-stage" data-skills-stage>
+    <div class="skills-ground" data-skills-ground aria-hidden="true"></div>
+    <div class="note" data-panel data-side="right">
+      <h2 id="capabilities-title">What I’ve been building</h2>
+      <p>
+        Every branch is a project I’ve worked on, and every commit is a piece of
+        it, with the tools I used.
+      </p>
+      <p>
+        These are the main ones. If you’d like to see more, open{" "}
+        <a class="text-link log-word" {...opens}>
+          other-projects
+        </a>
+        . I’ll keep adding to it.
+      </p>
+    </div>
+
+    <div class="log" data-log>
+      <div class="log-list" data-log-list>
+        <i></i>
+        <code aria-hidden="true">$ git branch</code>
+        <ul aria-label="Branches">
+          {branches.map(({ id }) => (
+            <li style={`--c:${colors[id]}`}>
+              <a href={`#branch-${id}`}>{id}</a>
+            </li>
+          ))}
+          <li style={`--c:${colors["other-projects"]}`}>
+            <a {...opens}>
+              other-projects<span>{more}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="log-lines" data-log-lines aria-hidden="true">
+        {logs.map(({ name, width, tracks, bottom }) => (
+          <svg
+            class={`log-ghost log-${name}`}
+            viewBox={`0 0 ${width} ${bottom}`}
+            style={`--w:${width};--y:0;--h:${bottom}`}
+          >
+            {tracks.map(({ d }) => (
+              <path d={d} />
+            ))}
+          </svg>
+        ))}
+        <i class="log-main log-ghost"></i>
+        <i class="log-main" data-main></i>
+        <i class="log-main log-exit log-ghost"></i>
+        <i class="log-main log-exit" data-main></i>
+        {logs.map(({ name, width, tracks }) =>
+          tracks.map(({ id, d, top, bottom }) => (
+            <svg
+              class={`log-${name}`}
+              data-track={`${name}-${id}`}
+              data-closed={id === "other-projects" ? "" : undefined}
+              viewBox={`0 ${top - 4} ${width} ${bottom - top + 8}`}
+              style={`--w:${width};--y:${top - 4};--h:${bottom - top + 8};--c:${colors[id]}`}
+            >
+              <path d={d} pathLength="1" />
+            </svg>
+          )),
+        )}
+        {rows.map(({ branch, tools }, i) => (
+          <i
+            class="log-dot"
+            data-dot={dotOf(i)}
+            data-tools={tools.join(" ")}
+            style={`--i:${i};--lane:${branch === "main" ? 0 : 1};--c:${colors[branch]}`}
+          >
+            <i />
+          </i>
+        ))}
+      </div>
+      <ol
+        class="log-rows"
+        data-log-rows
+        aria-label="My projects as a git history"
+      >
+        {rows.map((row, i) => (
+          <li
+            data-row
+            data-tools={row.tools.join(" ")}
+            data-checkout={"checkout" in row ? row.checkout : undefined}
+            style={`--i:${i};--c:${colors["checkout" in row ? row.checkout : row.branch]}`}
+          >
+            {"checkout" in row ? (
+              <code>
+                $ git checkout <b>{row.checkout}</b>
+              </code>
+            ) : "kind" in row ? (
+              <>
+                <span class="sr-only">{nameOf[row.branch]}: </span>
+                <code>
+                  <b>{row.kind}: </b>
+                  {row.text}
+                </code>
+                {row.tools.length > 0 && (
+                  <span class="log-tools">
+                    {row.tools.map((id) => (
+                      <span data-tool-tag={id}>{tools[id]!.name}</span>
+                    ))}
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                <code class="log-aside"># want to see my other projects?</code>
+                {/* The list above already has this one for the keyboard. */}
+                <a class="log-open" {...opens} tabindex="-1">
+                  Open other-projects
+                </a>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+      <span class="log-head" data-log-head aria-hidden="true"></span>
+    </div>
+
+    {/* The same history without the words, for when all of it has to fit a small
+         screen. Its rows line up with the full one's as they swap. */}
+    <div class="mini" data-mini aria-hidden="true">
+      <svg viewBox={`0 0 ${mini.text} ${miniEnd + 40}`}>
+        <path
+          style={`--c:${colors.main}`}
+          stroke-width="3.6"
+          d={`M${laneX(mini, "main")} ${rowY(mini, 0)}V${miniEnd + 2}`}
+        />
+        {drawn.map((id) => (
+          <path
+            style={`--c:${colors[id]}`}
+            stroke-width="3"
+            d={track(mini, id).d}
+            pathLength="1"
+            data-closed={id === "other-projects" ? "" : undefined}
+          />
+        ))}
+      </svg>
+      <i class="mini-exit" data-mini-exit></i>
+      {rows.map(({ branch, tools }, i) => (
+        <i
+          class="mini-dot"
+          data-dot-kind={dotOf(i)}
+          data-tools={tools.join(" ")}
+          style={`--i:${i};--lane:${branch === "main" ? 0 : 1};--c:${colors[branch]}`}
+        />
+      ))}
+      {branches.map(({ id, name }) => (
+        <span
+          class="mini-name"
+          data-mini-name={id}
+          style={`--i:${(rowsOf(id).first + rowsOf(id).last) / 2};--c:${colors[id]}`}
+        >
+          {name}
+        </span>
+      ))}
+    </div>
+
+    {/* One card where there's room; on a phone, one after the other. */}
+    <div class="skills-beside">
+      <div class="note skills-end" data-skills-end data-side="end">
+        <div class="note skills-usual" data-side="end">
+          <h3>So, what do I usually use?</h3>
+          <p>
+            It depends on the project. For the front end, it’s mostly React and
+            TypeScript. Behind that it’s Node.js, often with Express, and
+            PostgreSQL or MySQL, whichever fits.
+          </p>
+          <p>
+            I know them best, TypeScript catches my mistakes, and I just enjoy
+            using them.
+          </p>
+          <p class="skills-also">Also used: {alsoUsed.join(", ")}.</p>
+        </div>
+        <div class="note skills-search" data-skills-search data-side="end">
+          <p class="skills-command" aria-hidden="true">
+            <code>
+              $ git log<span data-search-term></span>
+            </code>
+          </p>
+          <p class="skills-answer" data-search-answer aria-live="polite">
+            Pick a tool to see where I used it.
+          </p>
+          <ul class="skills-tools" aria-label="Tools I've used">
+            {counts.map(({ id, name, count }) => (
+              <li>
+                <button
+                  type="button"
+                  data-tool={id}
+                  aria-pressed="false"
+                  aria-label={
+                    count > 1 ? `${name}, in ${count} projects` : name
+                  }
+                  disabled
+                >
+                  <span>
+                    {name}
+                    {count > 1 && <small>{count}</small>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p class="skills-more">
+            <a class="text-link" {...opens}>
+              See my other projects
+            </a>
+          </p>
+          <a class="skills-on" href="#pull-request">
+            <span>
+              <span class="skills-so-far">That’s my history so far. </span>
+              <b>Keep scrolling, there’s more below.</b>
+            </span>
+            <Icon name="ArrowDown" size={20} />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {branches.map(({ id, name }) => (
+      <div
+        class="note pull"
+        id={`branch-${id}`}
+        tabindex="-1"
+        data-panel
+        data-project={id}
+        data-side="end"
+      >
+        <p class="pull-branch" style={`--c:${colors[id]}`}>
+          <code>{id}</code>
+        </p>
+        <Shots
+          class="pull-picture"
+          name={name}
+          shots={pictures[id]!}
+          widths={[480, 960, 1440]}
+          sizes="(min-width: 48rem) 45vw, 90vw"
+        />
+        <h3>{name}</h3>
+        {id === "travelwise" && (
+          <>
+            <p>
+              This was a school team project, written in Java. You give it a
+              budget, and it plans a trip that fits.
+            </p>
+            <p>
+              I worked on two algorithms here. {boyerMoore} handles the search,
+              and branch and bound picks the activities that fit the money you
+              have.
+            </p>
+          </>
+        )}
+        {id === "homeroom" && (
+          <>
+            <p>
+              We built this one as a team, for landlords and their tenants. It
+              was my first real Laravel project, so I was learning it along the
+              way.
+            </p>
+            <p>
+              I helped with the planning, and worked on payment tracking and
+              parts of the dashboards.
+            </p>
+          </>
+        )}
+        {id === "tindatrack" && (
+          <>
+            <p>
+              Say there’s one item left and two people sell it at the same time.
+              Only one sale should go through, and there’s a test that checks
+              exactly that.
+            </p>
+            <p>
+              This is the project where I learned to test properly. Nobody can
+              just edit the stock, either. Every change is saved with who made
+              it and why.
+            </p>
+          </>
+        )}
+        {id === "portfolio" && (
+          <>
+            <p>
+              I keep changing my portfolio. As I get better, I want it to get
+              better too, because it shows where I am and whatever I’ve been
+              curious about.
+            </p>
+            <p>
+              This time I wanted to try animation, and to make something that
+              didn’t feel like every other portfolio.
+            </p>
+          </>
+        )}
+        {id === "salapiya" && (
+          <>
+            <p>
+              I wanted to learn Flutter, and I wanted an app that runs on both
+              Windows and Android. Salapiya let me do both.
+            </p>
+            <p>
+              Getting two devices to agree with each other was hard. So was
+              getting every centavo right, and designing screens that hold that
+              much. React and TypeScript are for its website.
+            </p>
+          </>
+        )}
+        <p>
+          <a class="text-link" href={`/projects/${id}/`}>
+            {id === "portfolio" ? "See the old and the new" : `See ${name}`}
+          </a>
+        </p>
+      </div>
+    ))}
+
+    {/* What the desk's screen turns into. It lies over the glass on the way in, and
+         is set out exactly like the start of the history underneath. */}
+    <div class="skills-card" data-skills-card aria-hidden="true">
+      <div class="log-list" data-skills-terminal>
+        <i></i>
+        <code>$ git branch</code>
+        <ul>
+          {branches.map(({ id }) => (
+            <li style={`--c:${colors[id]}`}>
+              <b>{id}</b>
+            </li>
+          ))}
+          <li style={`--c:${colors["other-projects"]}`}>
+            <b>
+              other-projects<span>{more}</span>
+            </b>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <OtherProjects />
+</section>

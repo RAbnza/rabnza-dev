@@ -1,0 +1,233 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Icon from "@/components/ui/Icon.astro";
+import RequestBadge from "@/components/ui/RequestBadge.astro";
+import phone from "@/assets/projects/salapiya/android-light-money.png";
+import overview from "@/assets/projects/salapiya/windows-light-overview.png";
+import { art, changes, outline } from "@/data/pullRequest";
+
+const title = "Add me to your next project";
+const share = (value: number, of: number) => `${(value / of) * 100}%`;
+/** Something at a place in the drawing. */
+const place = ({ x, y, width, height }: typeof art.screen) =>
+  `left:${share(x, art.width)};top:${share(y, art.height)};` +
+  `width:${share(width, art.width)};height:${share(height, art.height)}`;
+const picture = (src: ImageMetadata, widths: number[]) => ({
+  src,
+  widths,
+  loading: "lazy" as const,
+  // Small enough to be ready the moment its part is drawn.
+  decoding: "sync" as const,
+  alt: "",
+});
+---
+
+{/* A pull request that adds me to your project, shown as what it changes. Each
+     change does something to one picture, which one line draws. In there,
+     `data-draw="1 0.4 0.8"` is a line drawn from 0.4 to 0.8 of the second change's
+     time, and `data-fade` something that appears in it. */}
+<section
+  id="pull-request"
+  class="scene request"
+  data-journey="pull-request"
+  aria-labelledby="request-title"
+>
+  <div class="scene-stage">
+    <div class="work-bridge" data-bridge aria-hidden="true">
+      <span class="bridge-line" data-bridge-line></span>
+    </div>
+    <div class="request-view" data-request-view>
+      <svg class="line-overlay request-links" aria-hidden="true">
+        <path class="line" data-request-link pathLength="1"></path>
+        <path class="line" data-request-link pathLength="1"></path>
+      </svg>
+      <div class="request-bar" data-request-bar>
+        <span class="request-small" data-request-small aria-hidden="true">
+          {title}
+        </span>
+        <div class="request-status" data-request-status>
+          <RequestBadge />
+          <span class="request-checks" aria-hidden="true">
+            {changes.map(() => (
+              <svg viewBox="0 0 28 28" data-check data-done>
+                <circle cx="14" cy="14" r="11.5"></circle>
+                <path d="M8.8 14.4l3.6 3.6 7-7.6"></path>
+              </svg>
+            ))}
+          </span>
+        </div>
+      </div>
+
+      <div class="request-body">
+        <div class="request-words">
+          <div class="request-title" data-request-title>
+            <h2 id="request-title">{title}</h2>
+            <p>Here’s what changes.</p>
+          </div>
+          <div class="diff" data-diff>
+            <p class="diff-file" data-diff-file>
+              <code>your-next-project</code>
+            </p>
+            {changes.map((change) => (
+              <div class="diff-change" data-change={change.id}>
+                <p class="diff-line diff-without" data-without>
+                  <span class="sr-only">Without me: </span>
+                  <del data-strike>{change.without}</del>
+                </p>
+                <p class="diff-line diff-with" data-with>
+                  <span class="sr-only">With me: </span>
+                  <ins>{change.with}</ins>
+                </p>
+                <p class="diff-proof" data-proof>
+                  {change.proof}{" "}
+                  {"link" in change && (
+                    <a
+                      class="text-link"
+                      href={change.link.href}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {change.link.text}
+                      <Icon name="ArrowUpRight" size={16} />
+                    </a>
+                  )}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="request-room">
+          <div class="request-art" data-request-art>
+            <svg viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true">
+              {/* What there was before the app: sums on whatever was nearby. */}
+              <g data-slip style="transform-origin:150px 150px">
+                <g transform="rotate(-8 150 150)">
+                  <path
+                    class="slip"
+                    d="M84 58H216V236l-11-10-11 10-11-10-11 10-11-10-11 10-11-10-11 10-11-10-11 10-11-10-11 10Z"
+                  />
+                  <text x="100" y="92">
+                    rice
+                  </text>
+                  <text x="200" y="92" text-anchor="end">
+                    250
+                  </text>
+                  <text x="100" y="122">
+                    load
+                  </text>
+                  <text x="200" y="122" text-anchor="end">
+                    100
+                  </text>
+                  <text x="100" y="152">
+                    fare
+                  </text>
+                  <text x="200" y="152" text-anchor="end">
+                    45?
+                  </text>
+                  <path class="slip-rule" d="M100 168H200" />
+                  <text x="200" y="198" text-anchor="end">
+                    ???
+                  </text>
+                </g>
+              </g>
+              <g data-slip style="transform-origin:482px 128px">
+                <g transform="rotate(7 482 128)">
+                  <path
+                    class="slip slip-pink"
+                    d="M416 62H548V172L526 194H416Z"
+                  />
+                  <text x="432" y="106">
+                    who paid
+                  </text>
+                  <text x="432" y="134">
+                    for lunch?
+                  </text>
+                </g>
+              </g>
+              <g data-slip style="transform-origin:330px 330px">
+                <g transform="rotate(-3 330 330)">
+                  <path class="slip slip-lavender" d="M226 280H434V384H226Z" />
+                  <text x="244" y="322">
+                    bank + wallet
+                  </text>
+                  <text x="244" y="352">
+                    = not sure
+                  </text>
+                </g>
+              </g>
+              {/* Then the plain app. */}
+              <path
+                class="wire wire-paper"
+                data-fade="0 0.75 0.95"
+                d={outline}
+              />
+              <g class="wire">
+                <path pathLength="1" data-draw="0 0.6 0.8" d="M138 48V357" />
+                <path
+                  pathLength="1"
+                  data-draw="0 0.66 0.82"
+                  d="M60 78H118M60 108H110M60 132H104M60 156H112M60 180H100"
+                />
+                <path
+                  pathLength="1"
+                  data-draw="0 0.72 0.92"
+                  d="M158 72H282V136H158ZM298 72H402V136H298ZM418 72H522V136H418Z"
+                />
+                <path
+                  pathLength="1"
+                  data-draw="0 0.8 1"
+                  d="M158 156H522V340H158ZM180 320V290M214 320V262M248 320V276M282 320V232M316 320V254M350 320V210M384 320V240M418 320V268M452 320V200M486 320V230"
+                />
+              </g>
+            </svg>
+            {/* Which gets its colour. */}
+            <Image
+              {...picture(overview, [480, 720, 1080])}
+              sizes="(min-width: 48rem) 40vw, 76vw"
+              class="art-screen"
+              style={place(art.screen)}
+              data-screen
+            />
+            <svg viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true">
+              <path class="art-sweep" data-sweep d="M40 40V364" />
+              <path
+                class="art-base"
+                data-fade="2 0.1 0.35"
+                d="M8 367H572L562 386Q559 392 551 392H29Q21 392 18 386Z"
+              />
+              <path
+                class="line"
+                pathLength="1"
+                data-draw="2 0 0.45"
+                d="M290 392H29Q21 392 18 386L8 367H572L562 386Q559 392 551 392Z"
+              />
+              <path class="line" data-morph d={outline} pathLength="1" />
+              <g class="art-pill" data-fade="2 0.4 0.6">
+                <rect x="58" y="408" width="108" height="34" rx="17" />
+                <text x="112" y="431" text-anchor="middle">
+                  Windows
+                </text>
+              </g>
+            </svg>
+            <div class="art-phone" style={place(art.phone)} data-phone>
+              <Image
+                {...picture(phone, [160, 320])}
+                sizes="(min-width: 48rem) 9vw, 18vw"
+              />
+            </div>
+            <svg viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true">
+              <g class="art-pill" data-fade="2 0.75 0.95">
+                <rect x="380" y="408" width="98" height="34" rx="17" />
+                <text x="429" y="431" text-anchor="middle">
+                  Android
+                </text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

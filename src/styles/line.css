@@ -1,0 +1,2031 @@
+/* One drawn line: held scenes that scrolling plays. Everything also works as an
+   ordinary stacked page; [data-scenes] switches the held version on. */
+:root {
+  --violet-deep: #2a1650;
+  --violet-line: #6b469c;
+  --wall: #f1ebfd;
+}
+.line:not([fill]) {
+  fill: none;
+}
+.line {
+  stroke: var(--violet-line);
+  stroke-width: calc(4px * var(--line-scale, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line-fill {
+  fill: var(--lavender);
+  opacity: 0.55;
+}
+.line-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.line-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.scene {
+  position: relative;
+}
+html[data-scenes] .scene {
+  /* Links land on the first moment of the scene, not below the header. */
+  scroll-margin-top: calc(-1 * (var(--header-height) + 24px));
+}
+html[data-scenes] .scene-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+/* A link slides to where it leads, as if that were right below or above. The two
+   are pictures of the window that pass by under the header (`travel.ts`). */
+html[data-travel] .site-header {
+  view-transition-name: site-header;
+}
+/* The keyboard carries on from where it went, which isn't something to press. */
+:is([data-journey], .work-anchor):focus {
+  outline: none;
+}
+html[data-travel]::view-transition-old(root),
+html[data-travel]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 800ms cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+html[data-travel="down"]::view-transition-old(root) {
+  animation-name: slide-away;
+  --to: -100%;
+}
+html[data-travel="down"]::view-transition-new(root) {
+  animation-name: slide-in;
+  --from: 100%;
+}
+html[data-travel="up"]::view-transition-old(root) {
+  animation-name: slide-away;
+  --to: 100%;
+}
+html[data-travel="up"]::view-transition-new(root) {
+  animation-name: slide-in;
+  --from: -100%;
+}
+@keyframes slide-away {
+  to {
+    transform: translateY(var(--to));
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+
+/* Landing */
+.landing {
+  --build: #1b0e35;
+  --build-line: #cdbcf7;
+  --tile: 60px;
+  margin-top: calc(-1 * var(--header-height));
+}
+/* 45 for the sweep, then 250 lying over the desk until the app replaces it. The
+   times in desk.ts are thousandths of a screen, so 250svh is 2500 there. */
+html[data-scenes] .landing {
+  height: 395svh;
+}
+html[data-scenes] .landing .nav-area {
+  bottom: auto;
+  height: 125svh;
+}
+/* The last 250 lie under Skills, until the desk is out of sight. */
+html[data-scenes] .about {
+  z-index: 1;
+  height: 850svh;
+  margin-top: -395svh;
+}
+/* After a fast scroll the stage stays while the section goes on. */
+html[data-scenes] .about-stage {
+  background: var(--wall);
+}
+/* Until the history has taken over the screen, 115 into Skills. */
+html[data-scenes] .about .nav-area {
+  top: 125svh;
+  bottom: 235svh;
+}
+/* The menu goes to the whole desk, not to the page still open on it. */
+html[data-scenes] #about.scene {
+  scroll-margin-top: -160svh;
+}
+html[data-field="on"] .site-header {
+  background: transparent;
+}
+html[data-field="on"] .bar-line {
+  opacity: 0;
+}
+html[data-field="on"][data-scenes="on"]
+  .site-header
+  :is(.wordmark > span, nav a) {
+  /* Before the script runs the build covers the page, so start light. */
+  --at: var(--cut, 0px);
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    var(--violet-deep) var(--at),
+    #e6dcff var(--at)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+html[data-field="on"][data-scenes="on"] .wordmark > svg {
+  color: #e6dcff;
+}
+html[data-field="on"][data-scenes="on"] .wordmark > svg[data-over="finished"] {
+  color: var(--violet-deep);
+}
+.landing-screen {
+  position: relative;
+  transform-origin: 0 0;
+}
+html[data-scenes] .landing-screen {
+  height: 100%;
+  will-change: transform;
+}
+/* What counts as being in a section, for the menu. */
+.nav-area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Once finished, the page is only a picture on the desk's screen. */
+html[data-scenes] .landing {
+  z-index: 2;
+  pointer-events: none;
+}
+html[data-scenes] .landing-screen {
+  pointer-events: auto;
+}
+html[data-scenes] .landing[data-done] .landing-screen {
+  pointer-events: none;
+}
+/* Fully covered by then, so there's no need to draw it. */
+html[data-scenes] .landing[data-done] .landing-build {
+  visibility: hidden;
+}
+.landing-field {
+  position: relative;
+  height: max(100svh, 34rem);
+  overflow: hidden;
+  background: var(--lavender);
+  color: var(--violet-deep);
+}
+html[data-scenes] .landing-field {
+  height: 100%;
+}
+.landing-layer {
+  position: absolute;
+  inset: 0;
+}
+.landing-tiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landing-finished {
+  /* The same squares without a script. */
+  background:
+    linear-gradient(rgb(255 255 255 / 0.28) 2px, transparent 2px) 0 0 / 100%
+      var(--tile),
+    linear-gradient(90deg, rgb(255 255 255 / 0.28) 2px, transparent 2px) 0 0 /
+      var(--tile) 100%;
+}
+html[data-scenes] .landing-finished {
+  background: none;
+}
+
+.landing-name {
+  position: absolute;
+  top: calc(var(--header-height) + 2svh);
+  left: 0;
+  right: 0;
+  font-size: min(28.5vw, 47svh);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  text-align: center;
+  white-space: nowrap;
+}
+.landing-name > span {
+  position: relative;
+  display: inline-block;
+}
+/* On wide screens the surname stays in the heading for screen readers; the
+   header shows the full name right above. */
+.landing-last:not(#_) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The outline the letters were built from, still showing at their edge. */
+.landing-finished .landing-name > span::before {
+  content: attr(data-echo) / "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  color: transparent;
+  -webkit-text-stroke: clamp(1.5px, 0.007em, 3px) #8f6bd6;
+  transform: translate(0.028em, 0.028em);
+}
+.landing-finished .landing-name {
+  isolation: isolate;
+}
+
+.landing-figure {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 67svh;
+  aspect-ratio: 1069 / 1451;
+  /* Half its width, a touch to the right. */
+  margin-left: -23.7svh;
+}
+.landing-portrait {
+  position: absolute;
+  inset: 0;
+}
+.landing-portrait :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.landing-finished .landing-portrait {
+  filter: drop-shadow(-0.9vw 0.5vw 0 rgb(74 42 128 / 0.42));
+}
+
+/* One line runs behind you and makes these on the way. */
+.piece {
+  position: absolute;
+  width: 45%;
+}
+.piece-left {
+  right: 89%;
+  top: 34%;
+}
+.piece-right {
+  left: 86%;
+  top: 36%;
+}
+.piece-wide {
+  display: none;
+}
+.landing-finished .line {
+  stroke: var(--violet-deep);
+  stroke-width: calc(5px * var(--line-scale, 1));
+}
+.landing-finished .line-fill {
+  fill: #fff;
+  opacity: 1;
+}
+.landing-finished .piece-right .line-fill {
+  fill: var(--pink-mist);
+}
+.landing-finished .piece .line-fill {
+  filter: drop-shadow(-14px 10px 0 rgb(74 42 128 / 0.3));
+}
+
+/* The unfinished build */
+.landing-build {
+  display: none;
+  background:
+    linear-gradient(rgb(205 188 247 / 0.1) 1px, transparent 1px) 0 0 / 100%
+      var(--tile),
+    linear-gradient(90deg, rgb(205 188 247 / 0.1) 1px, transparent 1px) 0 0 /
+      var(--tile) 100%,
+    var(--build);
+  color: var(--build-line);
+  clip-path: inset(0 0 0 var(--sweep, 0%));
+  pointer-events: none;
+  user-select: none;
+}
+html[data-scenes] .landing-build {
+  display: block;
+}
+.landing-build .landing-name > span {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--build-line);
+}
+.landing-build .line {
+  stroke: var(--build-line);
+  stroke-width: 2.6;
+  fill: var(--build);
+}
+.landing-build .piece .line {
+  stroke-width: calc(2.6px * var(--line-scale, 1));
+  fill: none;
+}
+.landing-build .line-overlay .line {
+  fill: none;
+}
+.landing-build .line-fill {
+  opacity: 0;
+}
+.tag {
+  position: absolute;
+  font: 500 13px/1.6 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--pink-mist);
+  white-space: pre;
+  -webkit-text-stroke: 0;
+}
+.piece .tag {
+  left: 40%;
+  top: 100%;
+}
+.piece-right .tag {
+  left: 112%;
+}
+.tag-name {
+  right: 4vw;
+  top: -6px;
+}
+.tag-source {
+  right: 4vw;
+  bottom: 7svh;
+  text-align: left;
+  color: var(--build-line);
+}
+.tag-source b {
+  font-weight: 500;
+  color: #a98bf0;
+}
+.tag-source em {
+  font-style: normal;
+  color: var(--pink-mist);
+}
+
+.landing-words {
+  position: absolute;
+  left: max(20px, calc((100% - var(--container-main)) / 2));
+  bottom: 7svh;
+}
+.landing-words p {
+  width: min(19.5vw, 17.5rem);
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
+  font-weight: 500;
+}
+.landing-actions {
+  display: flex;
+  gap: 19px;
+  width: fit-content;
+  margin-top: 24px;
+}
+.build-button {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 12px;
+  background: var(--violet-deep);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  isolation: isolate;
+}
+.build-button > span:first-child {
+  padding: 15px 20px;
+}
+.build-button-cell {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  margin: 4px;
+  border-radius: 9px;
+  background: var(--pink-mist);
+  color: var(--violet-deep);
+  overflow: hidden;
+}
+/* Its own outline, slightly out of place until you point at it. */
+.build-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 2px solid var(--violet-deep);
+  border-radius: 12px;
+  transform: translate(7px, 7px);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.build-button:is(:hover, :focus-visible)::before {
+  transform: none;
+}
+.build-button:active {
+  scale: 0.98;
+}
+html:not([data-motion="reduced"])
+  a.build-button:is(:hover, :focus-visible)
+  svg {
+  animation: build-button-drop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes build-button-drop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(36px);
+  }
+  46% {
+    transform: translateY(-36px);
+  }
+}
+/* The same shape, but only an outline. It opens in another tab. */
+.resume-button {
+  display: grid;
+  place-items: center;
+  padding: 0 18px;
+  border: 2px solid var(--violet-deep);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.4);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 180ms;
+}
+a.resume-button:hover {
+  background: #fff;
+}
+.resume-button:active {
+  scale: 0.98;
+}
+.landing-build .resume-button {
+  border: 2px dashed var(--build-line);
+  background: none;
+  color: var(--build-line);
+}
+.landing-build .build-button {
+  background: none;
+  color: var(--build-line);
+  outline: 2px dashed var(--build-line);
+  outline-offset: -2px;
+}
+.landing-build .build-button::before {
+  display: none;
+}
+.landing-build .build-button-cell {
+  background: rgb(205 188 247 / 0.22);
+  color: var(--build-line);
+}
+.landing-build .build-button .tag {
+  left: 0;
+  top: calc(100% + 6px);
+}
+
+.landing-sweep {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 48px;
+  margin-left: -24px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+html[data-scenes] .landing-sweep {
+  display: block;
+}
+.landing-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0 22px;
+  background: var(--violet-line);
+}
+.landing-sweep span {
+  position: absolute;
+  top: 78%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--violet-deep);
+  box-shadow: 0 6px 20px rgb(27 14 53 / 0.35);
+  transform: translate(-50%, -50%);
+  transition: scale 180ms;
+}
+.landing-sweep svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing-sweep:is(:hover, [data-dragging]) span {
+  scale: 1.1;
+}
+.landing-sweep:focus-visible span {
+  outline: 3px solid var(--violet-line);
+  outline-offset: 3px;
+}
+
+/* Short laptop screens: keep the words below the line. */
+@media (max-height: 47rem) and (min-width: 48rem) {
+  .landing-words {
+    bottom: 5svh;
+  }
+  .landing-words p {
+    font-size: 1.0625rem;
+  }
+  .landing-actions {
+    margin-top: 14px;
+  }
+}
+/* Where the portrait is too close, one goes under the other. */
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1000) and (max-width: 74.99rem),
+  (min-width: 48rem) and (min-aspect-ratio: 1001/1000) and (min-height: 62rem) {
+  .landing-words {
+    bottom: max(14px, 7svh - 58px);
+  }
+  .landing-actions {
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .resume-button {
+    min-height: 46px;
+  }
+  .landing-build .build-button .tag {
+    display: none;
+  }
+}
+
+/* Phones and upright tablets: name, then you, then the words, all centred. */
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  .landing {
+    --tile: 48px;
+  }
+  .landing-layer {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    padding: calc(var(--header-height) + 1.5svh) 20px max(22px, 3.5svh);
+  }
+  .landing-build {
+    display: none;
+  }
+  html[data-scenes] .landing-build {
+    display: grid;
+  }
+  .landing-name {
+    position: relative;
+    top: auto;
+    font-size: min(25vw, 13svh);
+  }
+  .landing-name > span,
+  .landing-last:not(#_) {
+    position: relative;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .landing-figure {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    /* As tall as its room, but no wider than 86% of the screen. */
+    height: min(100% + 3svh, 86vw * 1451 / 1069);
+    align-self: end;
+    margin: -1svh 0 -2svh;
+  }
+  .landing-portrait {
+    -webkit-mask: linear-gradient(#000 82%, transparent);
+    mask: linear-gradient(#000 82%, transparent);
+  }
+  .landing-finished .landing-portrait {
+    filter: drop-shadow(-7px 4px 0 rgb(74 42 128 / 0.42));
+  }
+  .piece {
+    display: none;
+  }
+  /* One window behind you, centred, so the lean in the photo reads as a pose.
+     --window-top is where its top edge meets you: 0% hair, 21% top of the ears. */
+  .piece-wide {
+    --window-top: 25%;
+    --window-width: min(126%, 100vw);
+    display: block;
+    top: var(--window-top);
+    left: calc(50% - var(--window-width) / 2);
+    width: var(--window-width);
+    /* The drawing has this much air above the window. */
+    margin-top: calc(var(--window-width) * -0.125);
+  }
+  .landing-finished .piece-wide .line-fill {
+    filter: drop-shadow(-6px 5px 0 rgb(74 42 128 / 0.3));
+  }
+  /* The title bar */
+  .landing-finished .piece-wide .line:nth-child(4) {
+    fill: #cbb4f2;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(-n + 3) {
+    stroke-width: 6px;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(3) {
+    stroke: #7b4fc9;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(2) {
+    stroke: #cbb4f2;
+  }
+  .landing-finished .piece-wide .line:nth-last-child(1) {
+    stroke: #e6bcd6;
+  }
+  .landing-finished .line {
+    stroke-width: calc(3.5px * var(--line-scale, 1));
+  }
+  .landing-words {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 25rem;
+    text-align: center;
+  }
+  .landing-words p {
+    width: auto;
+    text-wrap: balance;
+  }
+  /* Side by side, so the portrait keeps its room. */
+  .landing-actions {
+    gap: 17px;
+    margin: 16px auto 0;
+    /* The outline behind the first one. */
+    padding-bottom: 7px;
+  }
+  @media (max-width: 27rem) {
+    .landing-words :is(.build-button, .resume-button) {
+      font-size: 0.9375rem;
+    }
+    .landing-words .build-button > span:first-child {
+      padding: 14px 8px 14px 14px;
+    }
+    .landing-words .build-button-cell {
+      width: 38px;
+    }
+    .resume-button {
+      padding: 0 12px;
+    }
+  }
+  @media (max-width: 22.4rem) {
+    .landing-actions {
+      gap: 12px;
+    }
+    .landing-words :is(.build-button, .resume-button) {
+      font-size: 0.875rem;
+    }
+    .landing-words .build-button > span:first-child {
+      padding: 13px 5px 13px 11px;
+    }
+    .landing-words .build-button-cell {
+      width: 32px;
+    }
+    .resume-button {
+      padding: 0 8px;
+    }
+  }
+  .landing-sweep span {
+    top: 64%;
+  }
+  .tag {
+    font-size: 11px;
+  }
+  .tag-name {
+    right: 0;
+    top: -14px;
+  }
+  .tag-source,
+  .landing-build .build-button .tag,
+  .piece .tag {
+    display: none;
+  }
+}
+
+/* About: one drawn desk, visited by a camera. */
+.about {
+  background: var(--wall);
+}
+.about-stage {
+  overflow: clip;
+}
+.about-world {
+  position: relative;
+  /* The desk is drawn past its edges, for the camera to look at. */
+  overflow: clip;
+}
+.desk {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-weight: 600;
+}
+/* From .desk-art, not .desk: the crops copy the drawing with <use>, and only
+   styles that start inside it follow. */
+.desk-art .line {
+  stroke: var(--violet-deep);
+  stroke-width: 4.5;
+}
+/* Thicker parts, and drawings shown at 60% of their size. */
+.desk-art .line[data-width="7.5"] {
+  stroke-width: 7.5;
+}
+.desk-art .line[data-width="8"] {
+  stroke-width: 8;
+}
+.desk-art .line[data-width="9"] {
+  stroke-width: 9;
+}
+.desk-art .line[data-width="14"] {
+  stroke-width: 14;
+}
+.desk-art .cast {
+  fill: rgb(74 42 128 / 0.2);
+}
+.desk-art [data-glow] {
+  opacity: 0.75;
+}
+.desk-art :is([data-swing], [data-reel]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.desk-art [data-swing] {
+  transform-origin: 50% 0;
+}
+.desk-art [data-note] {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .desk-art .lift {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .desk-art [data-item]:hover .lift {
+    transform: translateY(-8px);
+  }
+}
+/* A screen's glass, in the drawing's own units (1500 by 860). */
+.about-screen {
+  --wipe: 100%;
+  --x: 396;
+  --y: 396;
+  --w: 448;
+  --h: 280;
+  position: absolute;
+  left: calc(var(--x) / 1500 * 100%);
+  top: calc(var(--y) / 860 * 100%);
+  width: calc(var(--w) / 1500 * 100%);
+  height: calc(var(--h) / 860 * 100%);
+  pointer-events: none;
+}
+.about-phone {
+  --x: 258;
+  --y: 544;
+  --w: 84;
+  --h: 180;
+  overflow: hidden;
+  border-radius: 9% / 4.2%;
+}
+.about-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+  clip-path: inset(0 calc(100% - var(--wipe)) 0 0);
+}
+.about-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--wipe) - 1%);
+  width: 1%;
+  background: var(--violet-line);
+  opacity: 0;
+}
+.about-screen[data-on="true"]::after {
+  opacity: 1;
+}
+/* Without motion: the whole desk, then each thing beside its note. */
+.about-notes {
+  display: grid;
+  gap: clamp(40px, 6vw, 72px);
+  width: min(100% - 40px, 62rem);
+  margin-inline: auto;
+  padding-block: 40px 80px;
+}
+.note-view {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--violet-deep);
+  border-radius: 14px;
+  background: var(--wall);
+  box-shadow: 8px 8px 0 rgb(74 42 128 / 0.28);
+}
+.note-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-weight: 600;
+}
+/* The monitor's glass within its view of 508 by 386. */
+.note-view img {
+  position: absolute;
+  left: calc(30 / 508 * 100%);
+  top: calc(30 / 386 * 100%);
+  width: calc(448 / 508 * 100%);
+  height: calc(280 / 386 * 100%);
+  object-fit: cover;
+  object-position: 0 0;
+}
+html:not([data-scenes]) .note:not(:has(.note-view)) {
+  justify-self: center;
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  html:not([data-scenes]) .note:has(.note-view) {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+  html:not([data-scenes]) .note:nth-child(odd):has(.note-view) {
+    grid-template-columns: 1fr 1.35fr;
+  }
+  html:not([data-scenes]) .note:nth-child(odd) .note-view {
+    order: 1;
+  }
+}
+html:not([data-scenes]) .note-view {
+  margin-bottom: 20px;
+}
+html[data-scenes] .note-view {
+  display: none;
+}
+.note :is(h2, h3) {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--violet-deep);
+}
+.note p {
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: #43355f;
+}
+.note p + p {
+  margin-top: 10px;
+}
+.about-notes .note[data-side="bottom"] p {
+  text-wrap: balance;
+}
+.note .text-link {
+  display: inline;
+  font-size: inherit;
+  white-space: nowrap;
+  color: var(--violet-line);
+}
+html[data-scenes] .about-world {
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1500px;
+  transform-origin: 0 0;
+}
+html[data-scenes] .about-notes {
+  position: static;
+  width: auto;
+  padding: 0;
+}
+html[data-scenes] .note {
+  position: absolute;
+  width: min(24rem, 32vw);
+  padding: 20px 24px 22px;
+  border: 3px solid var(--violet-deep);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 8px 8px 0 rgb(74 42 128 / 0.28);
+}
+html[data-scenes] .note[data-side="left"] {
+  left: max(32px, calc((100% - var(--container-main)) / 2));
+  top: 34%;
+}
+html[data-scenes] .note[data-side="right"] {
+  right: max(40px, calc((100% - var(--container-main)) / 2));
+  top: 30%;
+}
+html[data-scenes] .note[data-side="bottom"] {
+  left: 50%;
+  bottom: 32px;
+  width: min(36rem, 60vw);
+  margin-left: calc(-1 * min(18rem, 30vw));
+}
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  html[data-scenes] .note[data-side] {
+    inset: auto auto 24px 50%;
+    width: min(100% - 32px, 34rem);
+    margin-left: calc(-1 * min(50% - 16px, 17rem));
+    padding: 16px 18px 18px;
+  }
+  .note p {
+    font-size: 1rem;
+  }
+}
+/* The smallest phones: leave room for the thing the note is about. */
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  html[data-scenes] .note[data-side] {
+    bottom: 14px;
+    width: calc(100% - 20px);
+    margin-left: calc(10px - 50%);
+    padding: 12px 14px 13px;
+  }
+  html[data-scenes] .note :is(h2, h3) {
+    margin-bottom: 4px;
+    font-size: 1.125rem;
+  }
+  html[data-scenes] .note p {
+    font-size: 0.9375rem;
+    line-height: 1.38;
+  }
+  html[data-scenes] .note p + p {
+    margin-top: 6px;
+  }
+}
+/* Skills: the desk's screen turns into a terminal, the line is main, and every
+   project is a branch to check out. The history is measured in its own units (--u), so it scales
+   as one. Its sizes come from data/skills.ts. */
+.skills {
+  --night: #1b0e35;
+  --ghost: #4d3a7c;
+  --row: var(--tall-row);
+  --lane-gap: var(--tall-lane);
+  --left: var(--tall-left);
+  --top: var(--tall-top);
+  --text: var(--tall-text);
+  background: var(--night);
+}
+html[data-scenes] .skills {
+  z-index: 3;
+  height: 940svh;
+  margin-top: -350svh;
+  background: none;
+  pointer-events: none;
+}
+/* A link here goes to the first note. */
+html[data-scenes] #capabilities.scene {
+  scroll-margin-top: -150svh;
+}
+/* Asleep until it's near, so it costs nothing while the page is starting. Until
+   the scene wakes, nothing in it shows. */
+html[data-scenes] .skills-stage {
+  content-visibility: auto;
+}
+html[data-scenes] .skills .note {
+  z-index: 2;
+  opacity: 0;
+}
+html[data-scenes] .skills-stage[data-on="true"] {
+  background: var(--night);
+}
+.skills-ground {
+  display: none;
+}
+.log {
+  position: relative;
+  height: calc((var(--top) + var(--last) * var(--row) + 36) * var(--u));
+}
+.log-lines :is(svg, i) {
+  position: absolute;
+}
+.log-lines svg {
+  left: 0;
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  max-width: none;
+  overflow: visible;
+}
+.log-lines path {
+  fill: none;
+  stroke: var(--c, var(--ghost));
+  stroke-width: 5;
+}
+.log-lines [data-closed] path {
+  stroke-dasharray: 0.09 0.05;
+}
+.log-main {
+  left: calc((var(--left) - 3) * var(--u));
+  top: calc(var(--top) * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(var(--last) * var(--row) * var(--u));
+  background: var(--lavender);
+  transform-origin: top;
+}
+.log-exit {
+  top: calc((var(--top) + var(--last) * var(--row)) * var(--u));
+  height: var(--exit-length, 0);
+}
+.log-main.log-ghost {
+  background: var(--ghost);
+}
+/* Undrawn at first, with the drawn one growing over it. */
+.log-dot {
+  --size: calc(16 * var(--u));
+  left: calc((var(--left) + var(--lane) * var(--lane-gap)) * var(--u));
+  top: calc((var(--top) + var(--i) * var(--row)) * var(--u));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--ghost);
+}
+.log-dot[data-dot="main"] {
+  --size: calc(15 * var(--u));
+}
+.log-dot > i {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--night);
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--c);
+}
+.log-dot:is([data-dot="main"], [data-dot="tip"]) > i {
+  background: var(--c);
+}
+/* What the desk's screen shows, and where the history starts. */
+.log-list {
+  --rest: calc(1.35 * var(--row) * var(--u));
+  position: absolute;
+  left: calc(var(--text) * var(--u));
+  bottom: calc(100% - var(--top) * var(--u) + var(--rest));
+  width: max-content;
+  color: #b9a9dc;
+  font: 700 calc(14.5 * var(--u) * var(--fit, 1)) / 2.5 var(--font-mono);
+}
+.log-list > i {
+  position: absolute;
+  left: calc((var(--left) - var(--text) - 3) * var(--u));
+  top: 1.25em;
+  bottom: calc(-1 * var(--rest));
+  width: calc(6 * var(--u));
+  background: var(--lavender);
+}
+.log-list > i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  border-radius: 50%;
+  background: inherit;
+  translate: -50% -50%;
+}
+.log-list :is(code, ul) {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+.log-list li {
+  padding-left: 1.2em;
+}
+.log-list li:last-child {
+  margin-top: 0.7em;
+}
+.log-list :is(a, b) {
+  display: inline-block;
+  color: var(--c);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--c) 45%, transparent);
+  text-underline-offset: 0.32em;
+}
+.log-list a:hover,
+.log-list a:focus-visible {
+  text-decoration-color: currentColor;
+}
+.log-list :is(a, b) > span {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0 0.7em;
+  border: 1.5px solid var(--c);
+  border-radius: 99px;
+  color: #f3eeff;
+  font: 600 0.82em / 1.75 var(--font-sans);
+}
+/* A name in the middle of a sentence. */
+.note .log-word {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 700;
+}
+.log-rows {
+  position: absolute;
+  inset: 0;
+  color: #f3eeff;
+}
+.log-rows li {
+  position: absolute;
+  left: calc(var(--text) * var(--u));
+  top: calc((var(--top) + var(--i) * var(--row)) * var(--u));
+  display: grid;
+  justify-items: start;
+  gap: calc(5 * var(--u));
+  width: calc(252 * var(--u));
+  translate: 0 -50%;
+}
+.log-rows code {
+  font: 400 calc(14.5 * var(--u)) / 1.2 var(--font-mono);
+}
+.log-rows b {
+  font-weight: 700;
+  color: var(--c);
+}
+.log-rows [data-checkout],
+.log-aside {
+  color: #b9a9dc;
+}
+.log-rows .log-open {
+  padding: 0 calc(11 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--c);
+  border-radius: 99px;
+  background: var(--night);
+  color: var(--c);
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  line-height: calc(25 * var(--u));
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.log-rows .log-open:hover {
+  background: var(--c);
+  color: var(--night);
+}
+.log-tools {
+  display: flex;
+  gap: calc(5 * var(--u));
+}
+.log-tools span {
+  padding: 0 calc(8 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--c);
+  border-radius: 99px;
+  background: #2c1b52;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  line-height: calc(20 * var(--u));
+  white-space: nowrap;
+}
+.log-wide {
+  display: none;
+}
+@media (min-width: 75rem) and (min-aspect-ratio: 1001/1000) {
+  html[data-scenes] .skills {
+    --row: var(--wide-row);
+    --lane-gap: var(--wide-lane);
+    --left: var(--wide-left);
+    --top: var(--wide-top);
+    --text: var(--wide-text);
+  }
+  html[data-scenes] .log-list {
+    font-size: calc(17 * var(--u) * var(--fit, 1));
+    line-height: 2.3;
+  }
+  html[data-scenes] .log-list > i {
+    top: 1.15em;
+  }
+  html[data-scenes] .log-wide {
+    display: block;
+  }
+  html[data-scenes] .log-tall {
+    display: none;
+  }
+  html[data-scenes] .log-rows li {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    width: max-content;
+  }
+  html[data-scenes] .log-rows code {
+    font-size: calc(17 * var(--u));
+    white-space: nowrap;
+  }
+  html[data-scenes] .log-tools span {
+    padding-inline: calc(9 * var(--u));
+    font-size: calc(13.5 * var(--u));
+    line-height: calc(23 * var(--u));
+  }
+}
+.log-head {
+  display: none;
+}
+
+/* The held version */
+html[data-scenes] .skills-ground {
+  display: block;
+  position: absolute;
+  inset: -60px;
+  background:
+    linear-gradient(rgb(205 188 247 / 0.07) 2px, transparent 2px) 0 0 / 60px
+      60px,
+    linear-gradient(90deg, rgb(205 188 247 / 0.07) 2px, transparent 2px) 0 0 /
+      60px 60px;
+}
+/* Rows fade out under the header instead of being cut off by it. */
+html[data-scenes] .skills-stage[data-on="true"]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--header-height) + 34px);
+  background: linear-gradient(var(--night) calc(100% - 34px), transparent);
+}
+html[data-scenes] :is(.log, .mini) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+html[data-scenes] :is(.log, .mini, .skills-ground) {
+  visibility: hidden;
+}
+/* See-through until it's in view, so Tab can reach it before that. */
+html[data-scenes] .log > .log-list {
+  visibility: visible;
+  opacity: 0;
+}
+html[data-scenes] .skills-stage[data-on="true"] > .skills-ground {
+  visibility: visible;
+}
+html[data-scenes] .log {
+  width: 1px;
+}
+html[data-scenes] .log-head {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 calc(9 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--c);
+  color: var(--night);
+  font: 700 calc(13.5 * var(--u)) / calc(25 * var(--u)) var(--font-mono);
+  white-space: nowrap;
+}
+.mini {
+  display: none;
+}
+html[data-scenes] .mini {
+  display: block;
+}
+.mini :is(svg, i, span) {
+  position: absolute;
+}
+.mini svg {
+  left: 0;
+  top: 0;
+  width: calc(var(--mini-text) * var(--m));
+  height: auto;
+  max-width: none;
+  overflow: visible;
+}
+.mini path {
+  fill: none;
+  stroke: var(--c);
+}
+.mini [data-closed] {
+  stroke-dasharray: 0.14 0.1;
+}
+.mini-exit {
+  left: calc(var(--mini-left) * var(--m));
+  top: calc((var(--mini-top) + var(--last) * var(--mini-row)) * var(--m));
+  width: calc(3.6 * var(--m));
+  height: 100vh;
+  margin-left: calc(-1.8 * var(--m));
+  background: var(--lavender);
+  transform-origin: top;
+}
+.mini-dot {
+  --size: calc(9.5 * var(--m));
+  left: calc((var(--mini-left) + var(--lane) * var(--mini-lane)) * var(--m));
+  top: calc((var(--mini-top) + var(--i) * var(--mini-row)) * var(--m));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow: inset 0 0 0 calc(2.4 * var(--m)) var(--c);
+}
+.mini-dot[data-dot-kind="main"] {
+  --size: calc(7.5 * var(--m));
+}
+.mini-dot:is([data-dot-kind="main"], [data-dot-kind="tip"]) {
+  background: var(--c);
+}
+.mini-name {
+  left: calc(var(--mini-text) * var(--m));
+  top: calc((var(--mini-top) + var(--i) * var(--mini-row)) * var(--m));
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--c);
+  color: var(--night);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+/* Each project's note says which branch it's about. */
+.pull[tabindex]:focus {
+  outline: none;
+}
+.note .pull-branch {
+  max-width: none;
+  margin-bottom: 12px;
+}
+.pull-branch + :is(h3, div) {
+  margin-top: 0;
+}
+.pull-branch code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 6px;
+  background: var(--night);
+  color: var(--c);
+  font: 700 0.875rem / 28px var(--font-mono);
+}
+.pull-branch code::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pull-picture {
+  height: clamp(110px, 100svh - 500px, 262px);
+  margin-bottom: 14px;
+}
+.pull:not([data-project="salapiya"]) .pull-picture {
+  height: clamp(100px, 100svh - 540px, 220px);
+}
+.pull-picture .shots-row {
+  height: 100%;
+  aspect-ratio: auto;
+  border: 3px solid var(--violet-deep);
+  border-radius: 9px;
+  background: var(--wall);
+}
+/* Its buttons are across from the branch's name, so they don't cover it. */
+.pull-picture .shots-nav {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  color: var(--violet-deep);
+  --c: var(--violet-deep);
+}
+
+/* Searching the history */
+.skills:not([data-searchable]) .skills-search {
+  display: none;
+}
+.note .skills-also {
+  padding-top: 10px;
+  border-top: 2px solid var(--lavender);
+  font-size: 0.9375rem;
+}
+.note .skills-command {
+  max-width: none;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--night);
+  color: #e9defd;
+  overflow: hidden;
+}
+.skills-command code {
+  font: 500 0.875rem / 36px var(--font-mono);
+  white-space: nowrap;
+}
+.note .skills-more {
+  margin-top: 12px;
+}
+/* So nobody takes the search for the end. On the ordinary page it comes first. */
+.skills-on {
+  display: none;
+}
+html[data-scenes] .skills-on {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(43 22 80 / 0.25);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.skills-on b {
+  font-weight: 600;
+}
+/* Laptops and phones with little height only have room for one line. */
+@media (max-height: 50rem) {
+  html[data-scenes] .skills-on {
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    font-size: 0.875rem;
+  }
+  .skills-so-far {
+    display: none;
+  }
+}
+.skills-on:hover b {
+  color: var(--violet-line);
+}
+.skills-on svg {
+  flex: none;
+}
+html:not([data-motion="reduced"]) .skills-on svg {
+  animation: skills-on 1.8s ease-in-out infinite;
+}
+@keyframes skills-on {
+  50% {
+    transform: translateY(5px);
+  }
+}
+.note .skills-answer {
+  min-height: 3em;
+  max-width: none;
+  margin-top: 10px;
+  font-size: 1rem;
+}
+.skills-tools {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 6px -3px -4px;
+}
+.skills-tools button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: var(--violet-deep);
+  cursor: pointer;
+  outline: none;
+}
+.skills-tools button > span {
+  padding: 0 10px;
+  border: 1.5px solid #c5b4ea;
+  border-radius: 99px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 25px;
+  white-space: nowrap;
+}
+.skills-tools small {
+  margin-left: 5px;
+  font-size: 0.75rem;
+  color: var(--violet-line);
+}
+.skills-tools button[aria-pressed="true"] > span {
+  border-color: var(--violet-line);
+  background: var(--violet-line);
+  color: #fff;
+}
+.skills-tools [aria-pressed="true"] small {
+  color: inherit;
+}
+.skills-tools button:focus-visible > span {
+  outline: 3px solid var(--violet-line);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .skills-tools button:hover > span {
+    border-color: var(--violet-line);
+  }
+}
+/* The commits it found, and the rest stepped back. Dots get darker rather than
+   see-through, or the line would show through them. */
+[data-picked] :is(.log-lines > svg, .log-main, .mini svg, .mini-exit) {
+  opacity: 0.38;
+}
+[data-picked] :is(.log-dot > i, .mini-dot) {
+  --c2: color-mix(in srgb, var(--c) 40%, var(--night));
+}
+[data-picked] .log-dot > i {
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--c2);
+}
+[data-picked] .mini-dot {
+  box-shadow: inset 0 0 0 calc(2.4 * var(--m)) var(--c2);
+}
+[data-picked]
+  :is(
+    .log-dot:is([data-dot="main"], [data-dot="tip"]) > i,
+    .mini-dot:is([data-dot-kind="main"], [data-dot-kind="tip"])
+  ) {
+  background: var(--c2);
+}
+[data-picked] .log-dot[data-dot][data-lit] > i {
+  background: var(--c);
+  box-shadow: 0 0 0 calc(6 * var(--u))
+    color-mix(in srgb, var(--c) 35%, transparent);
+}
+[data-picked] .mini-dot[data-tools][data-lit] {
+  background: var(--c);
+  box-shadow: 0 0 0 calc(4 * var(--m))
+    color-mix(in srgb, var(--c) 35%, transparent);
+}
+[data-picked] .log-rows li:not([data-lit]) {
+  opacity: 0.3;
+}
+.log-tools span[data-lit] {
+  background: var(--c);
+  color: var(--night);
+}
+[data-picked] .mini-name:not([data-lit]) {
+  background: color-mix(in srgb, var(--c) 28%, var(--night));
+  color: #d9cfee;
+}
+
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1000) {
+  /* The cards beside the history use the window's whole height. The picture takes
+     what the words leave, and they all get wider and larger with the window. */
+  html[data-scenes] .skills {
+    --edge: clamp(14px, 3svh, 36px);
+    --high: calc(100svh - var(--header-height) - 2 * var(--edge));
+    --card: min(80vw - 19.5rem, 0.95 * var(--high));
+    --words: clamp(0.9375rem, min(1.25vw, 2.1svh), 1.5rem);
+  }
+  html[data-scenes] .skills-stage > .note[data-side="end"] {
+    top: calc(var(--header-height) + var(--edge));
+    right: max(32px, 15vw - 16rem);
+    bottom: var(--edge);
+    width: var(--card);
+    height: fit-content;
+    max-height: var(--high);
+    margin-block: auto;
+  }
+  html[data-scenes] .skills .note[data-side="end"] p {
+    max-width: 62ch;
+    font-size: var(--words);
+    line-height: 1.45;
+  }
+  html[data-scenes] .skills .note[data-side="end"] h3 {
+    font-size: calc(1.2 * var(--words));
+  }
+  html[data-scenes] .pull {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-scenes] .pull > * {
+    flex: none;
+  }
+  html[data-scenes] .pull .pull-picture {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 0 1 calc(var(--card) / 1.42);
+    height: auto;
+    min-height: 0;
+  }
+  html[data-scenes] .skills-end > .note {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+  }
+  .skills-usual {
+    margin-bottom: calc(0.9 * var(--words));
+  }
+  html[data-scenes] .skills .skills-end .skills-also {
+    font-size: calc(0.9 * var(--words));
+  }
+  html[data-scenes]
+    .skills
+    .note[data-side="end"]
+    :is(.skills-command, .skills-answer) {
+    max-width: none;
+  }
+  .skills-command code {
+    font-size: calc(0.85 * var(--words));
+    line-height: 2.6;
+  }
+  .skills-tools button {
+    height: calc(2.15 * var(--words));
+  }
+  .skills-tools button > span {
+    font-size: calc(0.8 * var(--words));
+    line-height: 1.9;
+  }
+  .skills-tools small {
+    font-size: 0.92em;
+  }
+}
+/* From here each message has its tools beside it, so the history is wider. */
+@media (min-width: 75rem) and (min-aspect-ratio: 1001/1000) {
+  html[data-scenes] .skills {
+    --card: min(64vw - 21rem, 0.95 * var(--high));
+  }
+}
+/* Laptops with little height. */
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1000) and (max-height: 50rem) {
+  html[data-scenes] .skills .skills-end :is(.skills-also, code) {
+    font-size: 0.8125rem;
+  }
+  html[data-scenes] .skills-tools button {
+    height: 31px;
+  }
+}
+.skills-card {
+  display: none;
+}
+html[data-scenes] .skills-card {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+  /* The glass can be a hair wider than the window's shape. */
+  box-shadow: 0 0 0 0.9vw var(--night);
+  transform-origin: 0 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.skills-card .log-list {
+  bottom: auto;
+}
+
+/* The other projects, in a terminal of their own over the page. */
+.others {
+  --night: #1b0e35;
+  width: min(50rem, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--lavender);
+  border-radius: 16px;
+  background: var(--night);
+  color: #f3eeff;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.others::backdrop {
+  background: rgb(15 6 33 / 0.72);
+}
+.others-body {
+  padding: 22px 26px 0;
+}
+.others p {
+  max-width: none;
+  margin: 0;
+}
+.others code {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.others-command {
+  color: #b9a9dc;
+  font-size: clamp(0.8125rem, 4vw, 0.9375rem);
+}
+.others-command b,
+.others li code {
+  color: var(--c);
+  font-weight: 700;
+}
+.others h3 {
+  margin: 12px 0 0;
+  color: inherit;
+  font-size: 1.25rem;
+}
+/* Its own little branch, each project with its pictures. */
+.others-list {
+  display: grid;
+  gap: 26px;
+  margin: 18px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.others-list > li {
+  position: relative;
+  display: grid;
+  gap: 12px 22px;
+  padding-left: 32px;
+}
+.others-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--c);
+  border-radius: 50%;
+  background: var(--night);
+}
+.others-list > li:last-child::before {
+  background: var(--c);
+}
+.others-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 21px;
+  width: 4px;
+  height: calc(100% + 10px);
+  background: var(--c);
+}
+.others-text a {
+  font-size: 1.0625rem;
+  text-decoration: underline var(--c);
+  text-underline-offset: 4px;
+}
+.others .others-text p {
+  margin: 4px 0 10px;
+  line-height: 1.45;
+}
+.shots {
+  min-width: 0;
+}
+.shots-row {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--lavender);
+  border-radius: 10px;
+  background: #2c1b52;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shot {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 2%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* All of the picture shows, whatever its shape. */
+.shot img {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: contain;
+}
+.shot .shot-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  object-fit: cover;
+  filter: blur(14px) brightness(0.95) saturate(1.3);
+  scale: 1.2;
+}
+.shots-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #d9cfee;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.shots-nav[hidden] {
+  display: none;
+}
+.shots-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c);
+  cursor: pointer;
+}
+.shots-nav svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.others .shots-nav button:hover svg {
+  color: #fff;
+}
+@media (min-width: 48rem) {
+  .others-list > li {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.others-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.others-tools span {
+  padding: 0 10px;
+  border: 1.5px solid var(--c);
+  border-radius: 99px;
+  background: #2c1b52;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 24px;
+}
+/* Always in reach, even where the rest has to scroll. */
+.others-end {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding-block: 12px 20px;
+  background: var(--night);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.others-end a {
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.others-end button {
+  min-height: 44px;
+  padding: 0 clamp(14px, 5vw, 20px);
+  border: 0;
+  border-radius: 10px;
+  background: var(--lavender);
+  color: var(--night);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.others :is(a, button):focus-visible,
+.shots :is(button, .shots-row):focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  html[data-scenes] .skills {
+    height: 995svh;
+  }
+  .pull .pull-picture.pull-picture {
+    height: clamp(84px, 18svh, 240px);
+  }
+  html[data-scenes] .skills-end {
+    display: contents;
+  }
+}
+.skills .note p {
+  text-wrap: pretty;
+}
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  html[data-scenes] .pull .pull-picture.pull-picture {
+    height: 92px;
+    margin-bottom: 10px;
+  }
+}
+/* The smallest phones only have room for the words. */
+@media (max-width: 47.99rem) and (max-height: 37.99rem) {
+  html[data-scenes] .pull .pull-picture {
+    display: none;
+  }
+}
+/* On a short phone the tools are one row to swipe, so the history has room. */
+@media (max-width: 47.99rem) and (max-height: 46rem) {
+  html[data-scenes] .skills-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -14px;
+    padding-inline: 11px;
+    scrollbar-width: none;
+  }
+  html[data-scenes] .skills-tools button {
+    height: 44px;
+  }
+}
+
+/* The ordinary page: the finished history, with the search beside it, then a
+   card for each project. */
+html:not([data-scenes]) .skills-stage {
+  display: grid;
+  gap: clamp(28px, 4vw, 44px);
+  width: min(100% - 24px, 62rem);
+  margin-inline: auto;
+  padding-block: 80px;
+  container-type: inline-size;
+}
+html:not([data-scenes]) .log {
+  margin-top: calc((14.5 * 18.6 + 1.35 * var(--row)) * var(--u));
+  --u: clamp(0.78px, 100cqw / 346, 1.15px);
+}
+html:not([data-scenes]) .log-ghost {
+  display: none;
+}
+html:not([data-scenes]) .skills .note {
+  justify-self: stretch;
+  padding: 20px 24px 22px;
+  border-radius: 14px;
+  background: #fff;
+  text-align: left;
+}
+/* As tall as the history, so the search stays with it but not past it. */
+html[data-scenes] .skills-beside {
+  display: contents;
+}
+html:not([data-scenes]) .skills-end > .note {
+  padding: 0;
+}
+html:not([data-scenes]) .pull {
+  position: relative;
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+html:not([data-scenes]) .skills-usual {
+  margin-bottom: 16px;
+}
+@media (min-width: 60rem) {
+  html:not([data-scenes]) .skills-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+  html:not([data-scenes])
+    .skills-stage
+    > :is(.skills-ground + .note, [data-project="salapiya"]) {
+    grid-column: 1 / -1;
+  }
+  html:not([data-scenes]) .pull[data-project="salapiya"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto) 1fr;
+    column-gap: 28px;
+  }
+  html:not([data-scenes]) .pull[data-project="salapiya"] > * {
+    grid-column: 2;
+  }
+  html:not([data-scenes]) .pull[data-project="salapiya"] > .pull-picture {
+    grid-area: 1 / 1 / -1;
+    height: auto;
+    aspect-ratio: 1.6;
+    margin: 0;
+  }
+  html:not([data-scenes]) .skills .skills-end {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    align-self: start;
+  }
+}
+@media print {
+  html[data-scenes] :is(.skills-card, .mini, .log-ghost) {
+    display: none;
+  }
+  html[data-scenes]
+    :is(.scene, .scene-stage, .about-world, .about-notes, .note, .log) {
+    position: relative;
+    inset: auto !important;
+    width: auto;
+    height: auto;
+    margin: 0 !important;
+    overflow: visible;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

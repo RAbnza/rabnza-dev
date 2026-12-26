@@ -3,11 +3,13 @@ export type MotionPreference = "system" | "full" | "reduced";
 const STORAGE_KEY = "portfolio-motion-preference";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const MOTION_PREFERENCE_EVENT = "portfolio:motion-preference-change";
+/** Everyone starts with full motion; the footer can reduce it or follow the device. */
+const DEFAULT_PREFERENCE: MotionPreference = "full";
 let sessionPreference: MotionPreference | undefined;
 
 export function getStoredMotionPreference(): MotionPreference {
   if (typeof window === "undefined") {
-    return "system";
+    return DEFAULT_PREFERENCE;
   }
 
   if (sessionPreference) return sessionPreference;
@@ -16,14 +18,14 @@ export function getStoredMotionPreference(): MotionPreference {
   try {
     stored = window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return "system";
+    return DEFAULT_PREFERENCE;
   }
 
   if (stored === "system" || stored === "full" || stored === "reduced") {
     return stored;
   }
 
-  return "system";
+  return DEFAULT_PREFERENCE;
 }
 
 export function setStoredMotionPreference(preference: MotionPreference): void {
@@ -33,8 +35,7 @@ export function setStoredMotionPreference(preference: MotionPreference): void {
 
   sessionPreference = preference;
   try {
-    if (preference === "system") window.localStorage.removeItem(STORAGE_KEY);
-    else window.localStorage.setItem(STORAGE_KEY, preference);
+    window.localStorage.setItem(STORAGE_KEY, preference);
   } catch {
     // Keep applying the preference when browser storage is unavailable.
   }

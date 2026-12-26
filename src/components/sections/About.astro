@@ -1,0 +1,104 @@
+---
+import { Image } from "astro:assets";
+import app from "@/assets/projects/salapiya/windows-light-overview.png";
+import phoneApp from "@/assets/projects/salapiya/android-light-money.png";
+import Desk from "@/components/ui/Desk.astro";
+
+const picture = {
+  src: app,
+  widths: [480, 800, 1200] as number[],
+  sizes: "(min-width: 48rem) 50vw, 90vw",
+  loading: "lazy" as const,
+};
+---
+
+<section
+  id="about"
+  class="scene about"
+  data-journey="about"
+  aria-labelledby="about-title"
+>
+  <div class="nav-area" data-nav-area aria-hidden="true"></div>
+  <div class="scene-stage about-stage">
+    <div class="about-world" data-about-world>
+      <Desk />
+      <div class="about-screen" data-about-screen>
+        <Image
+          {...picture}
+          alt="Salapiya’s overview screen on Windows, open on the monitor."
+        />
+      </div>
+      <div class="about-screen about-phone" data-about-phone>
+        <Image
+          src={phoneApp}
+          widths={[240, 420, 824]}
+          sizes="(min-width: 48rem) 12vw, 60vw"
+          loading="lazy"
+          alt="Salapiya’s Money screen on Android, open on the phone."
+        />
+      </div>
+    </div>
+    {/* Without motion there's no camera, so each note brings its own view of
+         the desk. */}
+    <div class="about-notes">
+      <div class="note" data-panel data-side="bottom">
+        <div>
+          <h2 id="about-title">Hi, I’m Rendel</h2>
+          <p>
+            Welcome to my desk. Here’s a bit about me before we get to my work.
+          </p>
+        </div>
+      </div>
+      <div class="note" data-panel data-side="right">
+        <div class="note-view note-view-screen" aria-hidden="true">
+          <svg viewBox="366 366 508 386">
+            <use href="#desk-art"></use>
+          </svg>
+          <Image {...picture} alt="" />
+        </div>
+        <div>
+          <h3>What I do</h3>
+          <p>
+            I’m a developer. I like working on the whole app: the screens people
+            use, and the data and logic behind them.
+          </p>
+          <p>
+            On my screen is Salapiya, a money app and one of the projects I’ve
+            built. There’s more about it further down.
+          </p>
+        </div>
+      </div>
+      <div class="note" data-panel data-side="left">
+        <div class="note-view" aria-hidden="true">
+          <svg viewBox="1000 30 330 290">
+            <use href="#desk-art"></use>
+          </svg>
+        </div>
+        <div>
+          <h3>School</h3>
+          <p>
+            I took up Computer Science at PUP and graduated cum laude, which I’m
+            still really proud of.
+          </p>
+        </div>
+      </div>
+      <div class="note" data-panel data-side="bottom">
+        <div>
+          <h3>That’s pretty much me</h3>
+          <p>
+            When I’m not coding, I’m usually watching anime, playing RPGs, or
+            singing along to OPM.
+          </p>
+          <p>
+            Next up are the projects I’ve built and the tools I used. And if
+            you’d like to work together,{" "}
+            <a class="text-link" href="/resume/">
+              here’s my résumé
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

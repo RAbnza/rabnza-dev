@@ -287,14 +287,9 @@
   }
 }
 
+/* Without the script there's no motion setting, so follow the device. */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion]) {
     scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
   }
 }

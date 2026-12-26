@@ -8,3 +8,5 @@ export const profile = {
   university: "Polytechnic University of the Philippines",
   academicHonors: "Cum Laude",
 } as const;
+
+export const resumeFile = "/resume/rendel-abainza-resume.pdf";

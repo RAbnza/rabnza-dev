@@ -1,0 +1,71 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+/** Pictures to swipe through, always whole: a blurred copy fills the space around
+ *  one that has another shape. With more than one, there are buttons too, which
+ *  `shots.ts` shows when they work. */
+interface Props {
+  name: string;
+  /** Several in one `src` are shown side by side. */
+  shots: { src: ImageMetadata | ImageMetadata[]; alt: string }[];
+  widths: number[];
+  sizes: string;
+  class?: string;
+}
+const { name, shots, widths, sizes, class: extra } = Astro.props;
+---
+
+<div
+  class:list={["shots", extra]}
+  data-shots
+  role="group"
+  aria-label={`Pictures of ${name}`}
+>
+  <div
+    class="shots-row"
+    data-shots-row
+    tabindex={shots.length > 1 ? 0 : undefined}
+  >
+    {shots.map(({ src, alt }) => {
+      const all = [src].flat();
+      return (
+        <div class="shot">
+          <Image
+            class="shot-fill"
+            src={all[0]!}
+            width={64}
+            loading="lazy"
+            alt=""
+          />
+          {all.map((one, i) => (
+            <Image
+              src={one}
+              widths={widths}
+              sizes={sizes}
+              loading="lazy"
+              alt={i ? "" : alt}
+            />
+          ))}
+        </div>
+      );
+    })}
+  </div>
+  {shots.length > 1 && (
+    <div class="shots-nav" data-shots-nav hidden>
+      <button type="button" data-shot="-1" aria-label="Previous picture">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <span data-shot-count aria-live="polite">
+        1 / {shots.length}
+      </span>
+      <button type="button" data-shot="1" aria-label="Next picture">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  )}
+</div>

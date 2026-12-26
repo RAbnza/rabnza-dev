@@ -9,6 +9,87 @@ const config: ContactConfig = {
   publicKey: import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY ?? "",
 };
 
+/** The merge button opens the form as its message, in place of the rest of the box,
+ *  and Cancel puts it away with what was typed. */
+function setupMerge(form: HTMLFormElement) {
+  const box = form.closest<HTMLElement>("[data-merge]")!;
+  const start = box.querySelector<HTMLElement>("[data-merge-start]")!;
+  const opens = start.querySelector<HTMLButtonElement>("[data-merge-open]")!;
+  const message = box.querySelector<HTMLElement>("[data-merge-message]")!;
+  const cancel = form.querySelector<HTMLButtonElement>("[data-merge-cancel]")!;
+  const done = box.querySelector<HTMLElement>("[data-merge-done]")!;
+  const rest = box.querySelectorAll<HTMLElement>("[data-merge-rest]");
+  const set = (state: "ready" | "open" | "merged") => {
+    const from = box.dataset.merge && box.offsetHeight;
+    box.dataset.merge = state;
+    start.hidden = state !== "ready";
+    message.hidden = state !== "open";
+    rest.forEach((part) => (part.hidden = state === "open"));
+    if (!from || document.documentElement.dataset.motion === "reduced") return;
+    // One box that changes size, not two.
+    box.getAnimations().forEach((animation) => animation.cancel());
+    return box.animate(
+      [
+        { height: `${from}px`, overflow: "clip" },
+        { height: `${box.offsetHeight}px`, overflow: "clip" },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    ).finished;
+  };
+  const open = () => {
+    const opened = set("open");
+    form.querySelector("input")!.focus({ preventScroll: true });
+    // Then it may need more room than there's left on the screen.
+    void Promise.allSettled([opened]).then(() => {
+      if (box.dataset.merge !== "open") return;
+      const { top, bottom, height } = box.getBoundingClientRect();
+      const { scrollPaddingTop } = getComputedStyle(document.documentElement);
+      const header = parseFloat(scrollPaddingTop) || 0;
+      if (bottom <= window.innerHeight && top >= header) return;
+      // All of the box where that fits, or else from the title on.
+      const fits = height + header <= window.innerHeight;
+      (fits ? box : message).scrollIntoView({ block: "start" });
+    });
+  };
+  const close = () => {
+    void set("ready");
+    opens.focus();
+  };
+  opens.addEventListener("click", open);
+  cancel.addEventListener("click", close);
+  cancel.hidden = false;
+  void set("ready");
+  return {
+    merged: (text: string) => {
+      void set("merged");
+      done.textContent = text;
+      done.focus({ preventScroll: true });
+      // The box gets shorter, which could take it off a small screen.
+      box.scrollIntoView({ block: "start" });
+      markMerged();
+    },
+    stop: () => {
+      opens.removeEventListener("click", open);
+      cancel.removeEventListener("click", close);
+      cancel.hidden = true;
+      box.dataset.merge = "";
+      start.hidden = true;
+      message.hidden = false;
+      rest.forEach((part) => (part.hidden = false));
+    },
+  };
+}
+
+/** Only for a message that was really sent. */
+function markMerged() {
+  document
+    .querySelectorAll<HTMLElement>("[data-request-badge]")
+    .forEach((badge) => {
+      badge.dataset.requestBadge = "merged";
+      badge.querySelector("[data-badge-text]")!.textContent = "Merged";
+    });
+}
+
 export function setupContactForm(settings: ContactConfig = config) {
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
   if (!form) return () => {};
@@ -17,7 +98,9 @@ export function setupContactForm(settings: ContactConfig = config) {
   if (!settings.service || !settings.template || !settings.publicKey)
     return () => {};
   button.disabled = false;
+  status.textContent = "";
   form.noValidate = true;
+  const merge = setupMerge(form);
   let sending = false;
   let nextAllowed = 0;
   let request: AbortController | undefined;
@@ -83,7 +166,7 @@ export function setupContactForm(settings: ContactConfig = config) {
             template_params: {
               from_name: name,
               reply_to: email,
-              subject: field("subject").value.trim() || "Portfolio enquiry",
+              subject: `Message from ${name}`,
               message,
             },
           }),
@@ -93,7 +176,8 @@ export function setupContactForm(settings: ContactConfig = config) {
         throw new Error(response.status === 429 ? "rate-limit" : "send-failed");
       form.reset();
       nextAllowed = Date.now() + 30000;
-      status.textContent = "Message sent. Thank you for getting in touch.";
+      status.textContent = "";
+      merge.merged("Merged! Thanks for the message. I’ll reply by email.");
     } catch (error) {
       nextAllowed = Date.now() + 2000;
       status.textContent =
@@ -110,6 +194,7 @@ export function setupContactForm(settings: ContactConfig = config) {
   form.addEventListener("submit", submit);
   return () => {
     request?.abort();
+    merge.stop();
     form.removeEventListener("submit", submit);
   };
 }

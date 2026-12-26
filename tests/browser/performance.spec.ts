@@ -58,7 +58,10 @@ test("production asset budgets and repeatable throttled load", async ({
     });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("[data-startup]")).not.toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-journey-motion",
+      "true",
+    );
     await page.evaluate(
       () =>
         new Promise<void>((resolve) =>

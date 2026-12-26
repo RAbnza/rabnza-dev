@@ -1,0 +1,17 @@
+---
+import { drawings } from "@/data/drawings";
+interface Props {
+  name: keyof typeof drawings;
+}
+const drawing = drawings[Astro.props.name];
+---
+
+<div class="line-drawing" data-drawing aria-hidden="true">
+  <svg viewBox="0 60 400 300">
+    <path class="line-fill" data-fill d={drawing.fill}></path>
+    <path class="line" data-line d={drawing.line}></path>
+    {drawing.details.map((detail) => (
+      <path class="line" data-detail d={detail} />
+    ))}
+  </svg>
+</div>

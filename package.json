@@ -14,6 +14,7 @@
     "test:motion": "playwright test -g motion",
     "test:performance": "npm run build && playwright test performance.spec.ts",
     "assets:brand": "node scripts/brand-assets.mjs",
+    "assets:social": "node scripts/social-card.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",

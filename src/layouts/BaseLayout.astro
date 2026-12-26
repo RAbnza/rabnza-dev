@@ -126,15 +126,48 @@ const socialImage = siteOrigin
           delete root.dataset.motionBoot;
         }, 1400);
         // Without its script a held scene can't be played, so show the plain page.
-        const scenesTimer = setTimeout(() => {
+        const plain = () => {
+          stop();
+          if (!root.dataset.scenes) return;
+          // It's a different height, so a link has to find its place again.
+          const goal = linked();
+          const there =
+            goal &&
+            (scrollY < innerHeight ||
+              Math.abs(
+                goal.getBoundingClientRect().top -
+                  parseFloat(getComputedStyle(goal).scrollMarginTop),
+              ) < innerHeight);
           delete root.dataset.scenes;
           delete root.dataset.field;
+          if (there) goal.scrollIntoView({ behavior: "instant" });
+        };
+        const linked = () =>
+          location.hash !== "#home" &&
+          document.getElementById(location.hash.slice(1));
+        // The first screen can wait: it's a sketch until the script finishes it.
+        // Once someone wants to see more, the page has to work.
+        const moved = () => {
+          if (scrollY >= 50) plain();
+        };
+        const failed = (event) => {
+          if (event.target instanceof HTMLScriptElement) plain();
+        };
+        const stop = () => {
+          clearTimeout(scenesTimer);
+          removeEventListener("scroll", moved);
+          removeEventListener("error", failed, true);
+        };
+        const scenesTimer = setTimeout(() => {
+          if (scrollY >= 50 || linked()) plain();
+          else addEventListener("scroll", moved);
         }, 5000);
+        addEventListener("error", failed, true);
         document.addEventListener(
           "portfolio:motion-ready",
           () => {
             clearTimeout(timer);
-            clearTimeout(scenesTimer);
+            stop();
           },
           { once: true },
         );

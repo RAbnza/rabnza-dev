@@ -4,10 +4,13 @@ import { clamp, drawable, offsetIn, undraw, type Scene } from "./drawing";
 const root = document.documentElement;
 export const stackedQuery = "(max-width: 47.99rem), (max-aspect-ratio: 1/1)";
 
+/** All of it: the build is drawn, then finished by the line. Or only the line. */
+export type Entrance = "all" | "line" | "none";
+
 /** The page builds itself: a line sweeps over the unfinished version and leaves
  *  the finished one. Visitors can drag it back; scrolling completes it. Then the
  *  desk scene pulls back and the page turns out to be on a screen there. */
-export function landingScene(section: HTMLElement, entrance: boolean): Scene {
+export function landingScene(section: HTMLElement, entrance: Entrance): Scene {
   const get = <T extends Element = HTMLElement>(name: string) =>
     section.querySelector<T & HTMLElement>(`[data-landing-${name}]`)!;
   const stage = section.querySelector<HTMLElement>(".scene-stage")!;
@@ -55,7 +58,8 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
 
   // How far the line has come in, and how far back it has settled. Dragging
   // takes over from both.
-  const sweep = { in: entrance ? 0 : 1, back: entrance ? 0 : 1 };
+  const finished = entrance === "none" ? 1 : 0;
+  const sweep = { in: finished, back: finished };
   let rest = 70;
   let dragged: number | undefined;
   const position = () => dragged ?? sweep.in * 100 - (100 - rest) * sweep.back;
@@ -83,7 +87,7 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
   // Entrance: draw the build, sweep it finished, then come back a little so
   // it's clear there's something underneath.
   const opening = createTimeline({ autoplay: false, onUpdate: paint });
-  if (entrance) {
+  if (entrance === "all")
     opening
       .add(
         drawable(outline),
@@ -105,9 +109,16 @@ export function landingScene(section: HTMLElement, entrance: boolean): Scene {
         section.querySelectorAll(".landing-build .tag"),
         { opacity: [0, 1], duration: 450, ease: "outQuad" },
         650,
-      )
-      .add(sweep, { in: [0, 1], duration: 1500, ease: "inOutCubic" }, 1350)
-      .add(sweep, { back: [0, 1], duration: 1100, ease: "inOutCubic" }, 3150);
+      );
+  if (!finished) {
+    const at = entrance === "all" ? 1350 : 150;
+    opening
+      .add(sweep, { in: [0, 1], duration: 1500, ease: "inOutCubic" }, at)
+      .add(
+        sweep,
+        { back: [0, 1], duration: 1100, ease: "inOutCubic" },
+        at + 1800,
+      );
     opening.seek(0, true);
     opening.play();
   }

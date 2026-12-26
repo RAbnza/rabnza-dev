@@ -18,10 +18,8 @@ export function setupMotion() {
   let entrance = !window.location.hash && window.scrollY < 50;
   // After a very late load the plain page may already be being read. Switching to
   // held scenes would change its height, so leave it until motion is next rebuilt.
-  let held =
-    document.documentElement.dataset.scenes === "on" ||
-    shouldReduceMotion() ||
-    window.scrollY < 50;
+  const waiting = document.documentElement.dataset.scenes === "on";
+  let held = waiting || shouldReduceMotion();
   const tallQuery = window.matchMedia(scenesQuery);
   const mobileQuery = window.matchMedia("(max-width: 47.99rem)");
   const rebuild = () => {
@@ -32,7 +30,11 @@ export function setupMotion() {
     const stopProjects = setupProjects();
     const stopScenes =
       tallQuery.matches && held
-        ? setupScenes(prepare && entrance, journey.tail)
+        ? setupScenes(
+            // Late, the sketch is there already and only has to be finished.
+            entrance ? (prepare ? "all" : waiting ? "line" : "none") : "none",
+            journey.tail,
+          )
         : () => {};
     // It measures the page, so only once the scenes have given it its height.
     journey.start();

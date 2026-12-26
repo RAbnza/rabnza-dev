@@ -1,5 +1,5 @@
 import { deskScene } from "./desk";
-import { landingScene } from "./landing";
+import { landingScene, type Entrance } from "./landing";
 import { pullRequestScene } from "./pullRequest";
 import { skillsScene } from "./skills";
 import { clamp, type Scene, type Tail } from "./drawing";
@@ -8,7 +8,7 @@ import { travel } from "./travel";
 export const scenesQuery = "(min-height: 34rem)";
 const root = document.documentElement;
 
-export function setupScenes(entrance: boolean, tail: Tail) {
+export function setupScenes(entrance: Entrance, tail: Tail) {
   const home = document.querySelector<HTMLElement>("#home.scene");
   const about = document.querySelector<HTMLElement>("#about.scene");
   const skills = document.querySelector<HTMLElement>("#capabilities.scene");

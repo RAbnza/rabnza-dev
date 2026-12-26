@@ -6,8 +6,11 @@ import Icon from "@/components/ui/Icon.astro";
 import homeroom from "@/assets/projects/archive/homeroom.webp";
 import travelwise from "@/assets/projects/archive/travelwise.webp";
 import desk from "@/assets/projects/portfolio/desk.webp";
+import history from "@/assets/projects/portfolio/history.webp";
 import landing from "@/assets/projects/portfolio/landing.webp";
+import merge from "@/assets/projects/portfolio/merge.webp";
 import music from "@/assets/projects/portfolio/music.webp";
+import request from "@/assets/projects/portfolio/request.webp";
 import shelf from "@/assets/projects/portfolio/shelf.webp";
 import debtsPhone from "@/assets/projects/salapiya/android-light-debts.png";
 import groupsPhone from "@/assets/projects/salapiya/android-light-groups.png";
@@ -134,6 +137,15 @@ const pictures: Partial<
       alt: "A closer look at the shelf of anime, manga, and light novels.",
     },
     { src: music, alt: "The headphones and tapes on the desk." },
+    {
+      src: history,
+      alt: "My projects as a git history, with Salapiya's branch open.",
+    },
+    {
+      src: request,
+      alt: "A pull request that adds me to your next project, with three changes.",
+    },
+    { src: merge, alt: "The merge box at the end, where you can reach me." },
   ],
 };
 const more = `${others.length} more`;

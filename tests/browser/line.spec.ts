@@ -25,10 +25,7 @@ const sizes = [
 ] as const;
 
 /** Where each note on the desk comes to rest, in thousandths of a screen. */
-const rests = {
-  wide: [1300, 2720, 3700, 4930, 5980, 7130, 8180, 9000],
-  upright: [1300, 2720, 3700, 5730, 6780, 7930, 8980, 9800],
-};
+const rests = [1300, 2720, 3700, 4550];
 /** The desk waits under the landing for this much of a screen. */
 const lead = 0.45;
 
@@ -37,11 +34,7 @@ const subjects = (upright: boolean) => [
   "",
   upright ? "[data-about-phone]" : "[data-about-screen]",
   "[data-swing]",
-  upright ? "[data-item]:nth-of-type(-n + 6)" : "[data-item]",
-  "[data-hat]",
-  "[data-pad]",
-  '#about .about-world [data-part="music"] text',
-  "[data-about-screen]",
+  upright ? "[data-about-phone]" : "[data-about-screen]",
 ];
 
 /** The scene is being played, not just laid out. */
@@ -93,6 +86,11 @@ const scrollAbout = async (page: Page, progress: number) => {
     },
     [progress, lead] as const,
   );
+  // The desk waits for the landing to finish, which can stand still for a moment
+  // on its way there.
+  await expect(page.locator("html")).toHaveAttribute("data-field", "off", {
+    timeout: 12000,
+  });
   // The scene eases to the scroll position, so wait until it stops moving.
   await page.evaluate(
     () =>
@@ -101,14 +99,11 @@ const scrollAbout = async (page: Page, progress: number) => {
           document.querySelector("[data-about-world]")!,
           document.querySelector("[data-about-screen]")!,
           document.querySelector("[data-swing]")!,
-          document.querySelector("[data-hat]")!,
-          document.querySelector("[data-pad]")!,
-          ...document.querySelectorAll(
-            "#about :is(path.line, [data-panel], [data-item])",
-          ),
+          ...document.querySelectorAll("#about :is(path.line, [data-panel])"),
         ];
         let last = "";
         let since = performance.now();
+        let quiet = 0;
         const check = () => {
           const now = moving
             .map(
@@ -116,10 +111,15 @@ const scrollAbout = async (page: Page, progress: number) => {
                 `${el.getAttribute("style")}${el.getAttribute("stroke-dasharray")}`,
             )
             .join();
-          // Long enough to tell apart from a pause between two moves.
-          if (now !== last) since = performance.now();
+          // Long enough to tell apart from a pause between two moves, and from
+          // a slow frame on a busy computer.
+          quiet++;
+          if (now !== last) {
+            since = performance.now();
+            quiet = 0;
+          }
           last = now;
-          if (performance.now() - since > 250) resolve();
+          if (quiet > 10 && performance.now() - since > 250) resolve();
           else requestAnimationFrame(check);
         };
         check();
@@ -422,9 +422,14 @@ for (const [width, height] of sizes)
     await page.evaluate(() => document.fonts.ready);
     await ready(page);
     const upright = width < 768 || width <= height;
-    const times = upright ? rests.upright : rests.wide;
-    for (const [index, rest] of times.entries()) {
-      await scrollAbout(page, rest / times.at(-1)!);
+    // My work comes soon after the landing, not after a tour of my hobbies.
+    await expect(page.locator("#about [data-panel]")).toHaveCount(rests.length);
+    const about = await page.evaluate(
+      () => document.querySelector<HTMLElement>("#about")!.offsetHeight,
+    );
+    expect(about / height).toBeLessThan(8.6);
+    for (const [index, rest] of rests.entries()) {
+      await scrollAbout(page, rest / rests.at(-1)!);
       const words = `#about [data-panel]:nth-of-type(${index + 1})`;
       expect(
         await problems(page, words),
@@ -477,7 +482,7 @@ test("motion About plays forwards and backwards to the same picture", async ({
       ),
       moves: [
         ...document.querySelectorAll<SVGElement>(
-          "#about :is([data-panel], [data-item], [data-swing], [data-hat], [data-pad])",
+          "#about :is([data-panel], [data-swing])",
         ),
       ].map((el) => el.style.transform + el.style.opacity),
       lines: [...document.querySelectorAll<SVGElement>("#about path.line")].map(

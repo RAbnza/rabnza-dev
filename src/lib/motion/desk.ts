@@ -13,7 +13,7 @@ import {
 import { stackedQuery } from "./landing";
 
 /** About: one drawn desk. The page you were just on turns out to be open on a
- *  screen there; the camera pulls back from it, visits each thing on the desk,
+ *  screen there; the camera pulls back from it, goes to the monitor and the degree,
  *  then pulls back again.
  *
  *  Time is in thousandths of a screen of scrolling, so it matches the heights
@@ -39,83 +39,45 @@ interface Tour {
   /** The landing's page gives way to the app. */
   wipe: Span;
   swing: number;
-  /** When the first title moves, and the time between titles. */
-  anime: Span;
-  books: Span;
-  hat: number;
-  play: number;
   music: number;
   /** A resting point for each note. */
   rests: number[];
 }
 
-const whole: Frame = [40, 24, 1420, 754];
-const wide: Tour = {
-  length: 9000,
+// Both take the same time, so the section has one height.
+const timing = {
+  length: 4550,
+  notes: [
+    [820, 1500],
+    [2200, 2910],
+    [3180, 3910],
+    [4230, 9999],
+  ] as Span[],
+  wipe: [1850, 2400] as Span,
+  swing: 3100,
+  music: 4300,
+  rests: [1300, 2720, 3700, 4550],
+};
+const visit = (whole: Frame, screen: Frame, degree: Frame): Tour => ({
+  ...timing,
   stops: [
     { at: [950, 1400], frame: whole, note: 0 },
-    { at: [1950, 2800], frame: [366, 356, 508, 390], note: 1 },
-    { at: [3300, 3800], frame: [980, 4, 380, 340], note: 2 },
-    { at: [4350, 5000], frame: [96, 20, 880, 344], note: 3 },
-    { at: [5450, 6050], frame: [90, 16, 400, 330], note: 4 },
-    { at: [6600, 7200], frame: [862, 420, 300, 350], note: 5 },
-    { at: [7650, 8250], frame: [1110, 420, 360, 350], note: 6 },
-    { at: [8850, 9000], frame: whole, note: 7 },
+    { at: [1950, 2800], frame: screen, note: 1 },
+    { at: [3300, 3800], frame: degree, note: 2 },
+    { at: [4400, 4550], frame: whole, note: 3 },
   ],
-  notes: [
-    [820, 1500],
-    [2200, 2910],
-    [3180, 3910],
-    [4230, 5110],
-    [5330, 6160],
-    [6480, 7310],
-    [7530, 8360],
-    [8680, 9999],
-  ],
-  wipe: [1850, 2400],
-  swing: 3100,
-  anime: [4400, 55],
-  books: [4650, 40],
-  hat: 5450,
-  play: 6600,
-  music: 7450,
-  rests: [1300, 2720, 3700, 4930, 5980, 7130, 8180, 9000],
-};
-// Upright screens show the landing on the phone, and can't fit a shelf at a
-// readable size, so the camera pans along it.
-const near: Frame = [226, 90, 648, 690];
-const upright: Tour = {
-  length: 9800,
-  stops: [
-    { at: [950, 1400], frame: near, note: 0 },
-    { at: [1950, 2800], frame: [214, 526, 172, 220], note: 1 },
-    { at: [3300, 3800], frame: [1022, 34, 296, 272], note: 2 },
-    { at: [4350, 4750], frame: [494, 90, 456, 250], note: 3 },
-    { at: [5250, 5800], frame: [112, 20, 388, 320], note: 3 },
-    { at: [6250, 6850], frame: [92, 22, 384, 200], note: 4 },
-    { at: [7400, 8000], frame: [884, 440, 276, 330], note: 5 },
-    { at: [8450, 9050], frame: [1120, 430, 340, 350], note: 6 },
-    { at: [9650, 9800], frame: near, note: 7 },
-  ],
-  notes: [
-    [820, 1500],
-    [2200, 2910],
-    [3180, 3910],
-    [4230, 5910],
-    [6130, 6960],
-    [7280, 8110],
-    [8330, 9160],
-    [9480, 10999],
-  ],
-  wipe: [1850, 2400],
-  swing: 3100,
-  anime: [5300, 70],
-  books: [4400, 45],
-  hat: 6250,
-  play: 7400,
-  music: 8250,
-  rests: [1300, 2720, 3700, 5730, 6780, 7930, 8980, 9800],
-};
+});
+const wide = visit(
+  [40, 24, 1420, 754],
+  [366, 356, 508, 390],
+  [980, 4, 380, 340],
+);
+// Upright screens show the landing on the phone.
+const upright = visit(
+  [92, 24, 880, 756],
+  [214, 526, 172, 220],
+  [1022, 34, 296, 272],
+);
 const tour = () => (window.matchMedia(stackedQuery).matches ? upright : wide);
 
 export interface DeskScene extends Scene {
@@ -142,9 +104,6 @@ const drawOrder = [
 ] as const;
 const drawnBy = 1330;
 
-/** 0 to 1 and back to 0 across `span`, starting at `from`. */
-const bump = (time: number, from: number, span: number) =>
-  Math.sin(Math.PI * clamp((time - from) / span));
 const within = (time: number, [from, to]: Span) =>
   clamp((time - from) / (to - from));
 
@@ -196,11 +155,8 @@ export function deskScene(
   );
   const pictures = [...world.querySelectorAll("img")];
   const swing = one("[data-swing]");
-  const hat = one("[data-hat]");
-  const pad = one("[data-pad]");
+
   const song = one("[data-song]");
-  const items = all("[data-item]");
-  const presses = all("[data-press]");
 
   const slab = one<SVGPathElement>("[data-desk-line]");
   const timeline = createTimeline({
@@ -472,24 +428,6 @@ export function deskScene(
     const since = clamp((time - plan.swing) / 1000);
     swing.style.transform = `rotate(${since ? 6 * Math.sin(since * 16) * (1 - since) ** 1.6 : 0}deg)`;
 
-    // Titles slide off the shelf one after another.
-    items.forEach((item, i) => {
-      const flat = i < 6;
-      const [from, gap] = flat ? plan.anime : plan.books;
-      const lift = bump(time, from + (flat ? i : i - 6) * gap, 260);
-      item.style.transform = flat
-        ? `translateX(${lift * 16}px)`
-        : `translateY(${lift * -18}px)`;
-    });
-    const hop = bump(time, plan.hat, 420);
-    hat.style.transform = `translateY(${hop * -24}px) rotate(${hop * -8}deg)`;
-
-    const play = clamp((time - plan.play) / 800);
-    pad.style.transform = `rotate(${Math.sin(play * 19) * 4 * Math.sin(Math.PI * play)}deg)`;
-    presses.forEach((press, i) => {
-      const down = bump(time, plan.play + 80 + i * 110, 150);
-      press.style.transform = `scale(${1 - down * 0.4})`;
-    });
     const volume = clamp((time - plan.music) / 250);
     song.style.opacity = String(volume);
     near = volume > 0;
@@ -552,12 +490,8 @@ export function deskScene(
         glass,
         page,
         swing,
-        hat,
-        pad,
         song,
         ...notes,
-        ...items,
-        ...presses,
         ...shapes.map(({ path }) => path),
         ...inks.map(({ ink }) => ink),
       ].forEach((el) => el.removeAttribute("style"));

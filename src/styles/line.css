@@ -106,7 +106,7 @@ html[data-scenes] .landing .nav-area {
 /* The last 250 lie under Skills, until the desk is out of sight. */
 html[data-scenes] .about {
   z-index: 1;
-  height: 1295svh;
+  height: 850svh;
   margin-top: -395svh;
 }
 /* After a fast scroll the stage stays while the section goes on. */
@@ -121,11 +121,6 @@ html[data-scenes] .about .nav-area {
 /* The menu goes to the whole desk, not to the page still open on it. */
 html[data-scenes] #about.scene {
   scroll-margin-top: -160svh;
-}
-@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
-  html[data-scenes] .about {
-    height: 1375svh;
-  }
 }
 html[data-field="on"] .site-header {
   background: transparent;
@@ -773,7 +768,7 @@ html[data-scenes] .landing-sweep {
 .desk-art [data-glow] {
   opacity: 0.75;
 }
-.desk-art :is([data-swing], [data-hat], [data-pad], [data-press], [data-reel]) {
+.desk-art :is([data-swing], [data-reel]) {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -905,6 +900,9 @@ html[data-scenes] .note-view {
 }
 .note p + p {
   margin-top: 10px;
+}
+.about-notes .note[data-side="bottom"] p {
+  text-wrap: balance;
 }
 .note .text-link {
   display: inline;

@@ -1,8 +1,9 @@
 ---
-import { anime, games, lightNovels, manga, opm } from "@/data/favorites";
+import { anime } from "@/data/favorites";
 
 // Everything stands on the shelf (y 300) or the desk (y 740). `.line` shapes are
-// drawn, then filled; `data-ink` fades in with them.
+// drawn, then filled; `data-ink` fades in with them. Only the anime have
+// names; the rest is just there, because the desk is about my work.
 const paper = "#fff";
 const lavender = "#cbb4f2";
 const pale = "#e9defc";
@@ -22,20 +23,16 @@ const cases = anime.map((title, i) => ({
 const spineColors = [pink, violet, pale, deep, lavender];
 let edge = 508;
 const spines = [
-  ...manga.map((title, i) => ({
-    lines: [title],
+  ...[178, 186, 172, 184, 176].map((height, i) => ({
     fill: spineColors[i]!,
     width: 44,
-    height: [178, 186, 172, 184, 176][i]!,
-    size: 15.5,
-    gap: i === manga.length - 1 ? 22 : 0,
+    height,
+    gap: i === 4 ? 22 : 0,
   })),
-  ...lightNovels.map((title, i) => ({
-    lines: title.includes(": ") ? title.split(": ") : [title],
+  ...[170, 164, 172, 160, 166].map((height, i) => ({
     fill: [violet, paper, lavender, deep, pink][i]!,
     width: 38,
-    height: [170, 164, 172, 160, 166][i]!,
-    size: title.includes(": ") ? 11.5 : title.length > 20 ? 12 : 13.5,
+    height,
     gap: 0,
   })),
 ].map((book) => {
@@ -44,15 +41,13 @@ const spines = [
   return { ...book, x };
 });
 
-const discs = games.map((game, i) => ({
-  title: game.spine ?? game.name,
-  fill: [violet, paper, lavender, pink][i]!,
+const discs = [violet, paper, lavender, pink].map((fill, i) => ({
+  fill,
   x: 902 + [4, 0, 8, 2][i]!,
   y: 636 + i * 26,
 }));
-const tapes = opm.map((name, i) => ({
-  name,
-  fill: [lavender, pink, violet][i]!,
+const tapes = [lavender, pink, violet].map((fill, i) => ({
+  fill,
   x: 1328 + [6, 0, 4][i]!,
   y: 545 + i * 65,
 }));
@@ -72,11 +67,11 @@ const melody: [number, number, boolean, string][] = [
 
     <!-- Desk -->
     <g data-part="desk">
-      <path data-ink d="M-700 756H2200V3200H-700Z" fill="#d8c6f8"></path>
+      <path data-ink d="M-1500 756H3000V3200H-1500Z" fill="#d8c6f8"></path>
       <path
         class="line"
         data-desk-line
-        d="M-700 740H2200V772H-700Z"
+        d="M-1500 740H3000V772H-1500Z"
         fill={lavender}
       ></path>
       <g data-ink>
@@ -114,7 +109,7 @@ const melody: [number, number, boolean, string][] = [
           </g>
         </g>
       ))}
-      <g data-hat>
+      <g>
         <path
           class="line"
           d="M206 124C238 106 368 106 402 126C356 142 250 142 206 124Z"
@@ -131,7 +126,7 @@ const melody: [number, number, boolean, string][] = [
           fill={pink}
         ></path>
       </g>
-      {spines.map(({ lines, fill, x, width, height, size }) => (
+      {spines.map(({ fill, x, width, height }, i) => (
         <g data-item>
           <g class="lift">
             <path
@@ -145,17 +140,20 @@ const melody: [number, number, boolean, string][] = [
                 stroke={on(fill)}
                 stroke-width="3"
               />
-              {lines.map((text, i) => (
-                <text
-                  transform={`translate(${x + width / 2 + (lines.length > 1 ? 7 - i * 14 : 0)} ${295 - height / 2}) rotate(90)`}
-                  text-anchor="middle"
-                  dy={size * 0.35}
-                  font-size={size}
+              {i % 3 === 0 ? (
+                <circle
+                  cx={x + width / 2}
+                  cy={300 - height / 2}
+                  r="8"
                   fill={on(fill)}
-                >
-                  {text}
-                </text>
-              ))}
+                />
+              ) : (
+                <path
+                  d={`M${x + width / 2} ${300 - height / 2 - 26}v${i % 3 === 1 ? 52 : 30}`}
+                  stroke={on(fill)}
+                  stroke-width="5"
+                />
+              )}
             </g>
           </g>
         </g>
@@ -243,16 +241,19 @@ const melody: [number, number, boolean, string][] = [
 
     <!-- Games -->
     <g data-part="games">
-      {discs.map(({ title, fill, x, y }) => (
+      {discs.map(({ fill, x, y }) => (
         <g data-game>
           <path class="line" d={`M${x} ${y}h236v26h-236z`} fill={fill} />
-          <text data-ink x={x + 16} y={y + 18} font-size="13" fill={on(fill)}>
-            {title}
-          </text>
+          <path
+            data-ink
+            d={`M${x + 16} ${y + 7}v12M${x + 194} ${y + 13}h26`}
+            stroke={on(fill)}
+            stroke-width="4"
+          />
         </g>
       ))}
       <g transform="translate(904 453.6) scale(.6)">
-        <g data-pad>
+        <g>
           <path
             class="line"
             data-width="7.5"
@@ -266,10 +267,10 @@ const melody: [number, number, boolean, string][] = [
               stroke-width="12"
               stroke-linecap="round"
             ></path>
-            <circle data-press cx="262" cy="206" r="10" fill={violet}></circle>
-            <circle data-press cx="286" cy="186" r="10" fill={pink}></circle>
-            <circle data-press cx="262" cy="166" r="10" fill={violet}></circle>
-            <circle data-press cx="238" cy="186" r="10" fill={pink}></circle>
+            <circle cx="262" cy="206" r="10" fill={violet}></circle>
+            <circle cx="286" cy="186" r="10" fill={pink}></circle>
+            <circle cx="262" cy="166" r="10" fill={violet}></circle>
+            <circle cx="238" cy="186" r="10" fill={pink}></circle>
           </g>
         </g>
       </g>
@@ -326,7 +327,7 @@ const melody: [number, number, boolean, string][] = [
           </g>
         ))}
       </g>
-      {tapes.map(({ name, fill, x, y }) => (
+      {tapes.map(({ fill, x, y }) => (
         <g>
           <path
             class="line"
@@ -335,15 +336,11 @@ const melody: [number, number, boolean, string][] = [
           />
           <g data-ink>
             <path d={`M${x + 9} ${y + 8}h98v21h-98z`} fill="#fff" />
-            <text
-              x={x + 58}
-              y={y + 23}
-              font-size="11"
-              text-anchor="middle"
-              fill={deep}
-            >
-              {name}
-            </text>
+            <path
+              d={`M${x + 20} ${y + 18.5}h76`}
+              stroke={lavender}
+              stroke-width="4"
+            />
             <path
               d={`M${x + 36} ${y + 46}h44`}
               stroke={deep}

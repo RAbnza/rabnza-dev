@@ -3,13 +3,7 @@ import { Image } from "astro:assets";
 import app from "@/assets/projects/salapiya/windows-light-overview.png";
 import phoneApp from "@/assets/projects/salapiya/android-light-money.png";
 import Desk from "@/components/ui/Desk.astro";
-import { anime, games, lightNovels, manga, opm } from "@/data/favorites";
 
-const titles = [
-  ["Anime", anime],
-  ["Manga", manga],
-  ["Light novels", lightNovels],
-] as const;
 const picture = {
   src: app,
   widths: [480, 800, 1200] as number[],
@@ -51,8 +45,7 @@ const picture = {
         <div>
           <h2 id="about-title">Hi, I’m Rendel</h2>
           <p>
-            Welcome to my desk. Pretty much everything on it says something
-            about me, so have a look around.
+            Welcome to my desk. Here’s a bit about me before we get to my work.
           </p>
         </div>
       </div>
@@ -90,106 +83,15 @@ const picture = {
         </div>
       </div>
       <div class="note" data-panel data-side="bottom">
-        <div class="note-view" aria-hidden="true">
-          <svg viewBox="96 24 880 340">
-            <use href="#desk-art"></use>
-          </svg>
-        </div>
-        <div>
-          <h3>What I do for fun</h3>
-          <p>
-            When I’m not coding, I’m usually watching anime or reading manga and
-            light novels.
-          </p>
-          <p>
-            Future Diary started it. It was the first series I watched all the
-            way through, and I’ve been hooked ever since.
-          </p>
-          <dl class="sr-only">
-            {titles.map(([kind, list]) => (
-              <>
-                <dt>{kind}</dt>
-                {list.map((title) => (
-                  <dd>{title}</dd>
-                ))}
-              </>
-            ))}
-          </dl>
-        </div>
-      </div>
-      <div class="note" data-panel data-side="right">
-        <div class="note-view" aria-hidden="true">
-          <svg viewBox="84 24 410 312">
-            <use href="#desk-art"></use>
-          </svg>
-        </div>
-        <div>
-          <h3>My favorite of them all</h3>
-          <p>
-            I’ve gone through a lot of stories since then, but Wandering Witch
-            is the one I love most.
-          </p>
-          <p>
-            I love everything about it: the traveling, the art, Elaina herself,
-            and how one story can feel so cozy and the next one so sad.
-          </p>
-        </div>
-      </div>
-      <div class="note" data-panel data-side="left">
-        <div class="note-view" aria-hidden="true">
-          <svg viewBox="840 456 330 324">
-            <use href="#desk-art"></use>
-          </svg>
-        </div>
-        <div>
-          <h3>Any kind of RPG</h3>
-          <p>
-            I love JRPGs like Trails and Ys, wandering around open worlds like
-            Genshin Impact, and D&amp;D-style games like Baldur’s Gate. Honkai
-            Impact 3rd and Star Rail are in the mix too.
-          </p>
-          <p>
-            They all play so differently, but I get attached to the characters
-            every time, and the soundtracks stay in my head for days.
-          </p>
-          <dl class="sr-only">
-            <dt>Games</dt>
-            {games.map(({ name }) => (
-              <dd>{name}</dd>
-            ))}
-          </dl>
-        </div>
-      </div>
-      <div class="note" data-panel data-side="left">
-        <div class="note-view" aria-hidden="true">
-          <svg viewBox="1138 440 334 340">
-            <use href="#desk-art"></use>
-          </svg>
-        </div>
-        <div>
-          <h3>What’s playing while I code</h3>
-          <p>
-            Mostly OPM. I grew up with Parokya ni Edgar, and now Cup of Joe and
-            Munimuni are on there too.
-          </p>
-          <p>And yes, I sing along.</p>
-          <dl class="sr-only">
-            <dt>OPM</dt>
-            {opm.map((name) => (
-              <dd>{name}</dd>
-            ))}
-          </dl>
-        </div>
-      </div>
-      <div class="note" data-panel data-side="bottom">
         <div>
           <h3>That’s pretty much me</h3>
           <p>
-            Thanks for looking around! Next up are the tools I work with and the
-            projects I’ve built with them.
+            When I’m not coding, I’m usually watching anime, playing RPGs, or
+            singing along to OPM.
           </p>
           <p>
-            And if you’d like to work together,{" "}
+            Next up are the projects I’ve built and the tools I used. And if
+            you’d like to work together,{" "}
             <a class="text-link" href="/resume/">
               here’s my résumé
             </a>

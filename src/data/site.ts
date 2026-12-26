@@ -1,8 +1,7 @@
 export const siteConfig = {
   name: "Rendel Abainza",
   title: "Rendel Abainza — Developer Portfolio",
-  description:
-    "Portfolio of Rendel Abainza, a developer focused on thoughtful interfaces and dependable systems.",
+  description: "I build apps, from the screen you tap to the data behind it.",
 } as const;
 
 // Set the owner-confirmed origin at build time; previews remain unindexed.

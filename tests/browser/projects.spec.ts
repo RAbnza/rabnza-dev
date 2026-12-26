@@ -30,6 +30,28 @@ const line = (page: Page) =>
         }),
     );
 
+/** It glides after the scroll, in as many frames as the computer can give it. Between
+ *  two pieces nothing changes for a while, so that alone doesn't mean it's there. */
+const glided = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const paths = [...document.querySelectorAll("[data-bend] path")];
+        let last = "";
+        let quiet = 0;
+        const check = () => {
+          const now = paths
+            .map((path) => getComputedStyle(path).strokeDashoffset)
+            .join();
+          quiet = now === last ? quiet + 1 : 0;
+          last = now;
+          if (quiet > 60) resolve();
+          else requestAnimationFrame(check);
+        };
+        check();
+      }),
+  );
+
 test("every project is on the list once, in order, and opens", async ({
   page,
   browser,
@@ -72,8 +94,7 @@ for (const [width, height] of [
     const down: number[][] = [];
     for (let step = 0; step <= 8; step++) {
       await go(page, (end * step) / 8);
-      // It glides there.
-      await page.waitForTimeout(900);
+      await glided(page);
       const drawn = await line(page);
       expect(drawn).toHaveLength(names.length);
       // Never a later piece before the one it comes from is done.

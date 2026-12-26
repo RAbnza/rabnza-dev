@@ -6,8 +6,8 @@ priority: 5
 status: archived
 technologies: [Laravel, PHP, Tailwind CSS]
 contribution:
-  role: Website project
-  teamContext: Retained from the original portfolio as a website project. No employment, internship, or client relationship is asserted.
+  role: Full-stack developer intern
+  teamContext: I built this website during my internship at RADMedics Corporation, from August to September 2025.
 cover:
   src: ../../assets/projects/archive/radmedics.webp
   alt: RADMedics informational website as shown in the original portfolio.
@@ -20,10 +20,12 @@ publication:
 
 ## Information for a specialist audience
 
-The RADMedics website presents information for aspiring and active emergency medical professionals. The original portfolio describes a Laravel and Tailwind CSS implementation organized around education and community resources.
+The RADMedics website presents information for aspiring and active emergency medical professionals. I built it with Laravel and Tailwind CSS, with responsive pages and reusable interface components.
 
-## Presentation and scope
+## Easy to find, quick to load
 
-This archive preserves the website's visual reference and project context. A content-led website benefits from clear navigation, readable typography, and a hierarchy that helps visitors locate relevant information.
+I organized the content and navigation so people can find the company's services and resources on any device.
 
-The public website is linked as a reference. Its current content and infrastructure may differ from this historical screenshot. Source code, individual responsibilities, and testing evidence are not available for this review, so no claims about performance improvements or sole authorship are made.
+I also deployed the site, and made it load faster with compressed assets, lazy loading and caching.
+
+The screenshot is from my earlier portfolio, so the website may look different today.

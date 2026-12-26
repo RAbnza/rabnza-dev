@@ -1,0 +1,30 @@
+---
+import type { Entry } from "@/data/resume";
+interface Props {
+  entry: Entry;
+}
+const { title, about, dates, tools, points, href, source } = Astro.props.entry;
+---
+
+<article class="sheet-entry">
+  <div class="sheet-head">
+    <h3>{href ? <a href={href}>{title}</a> : title}</h3>
+    {dates && <p class="sheet-dates">{dates}</p>}
+  </div>
+  {about && <p class="sheet-about">{about}</p>}
+  {(tools || source) && (
+    <p class="sheet-tools">
+      {tools && <span>{tools.join(" · ")}</span>}
+      {source && (
+        <a href={source} aria-label={`${title} on GitHub`}>
+          GitHub
+        </a>
+      )}
+    </p>
+  )}
+  <ul>
+    {points.map((point) => (
+      <li>{point}</li>
+    ))}
+  </ul>
+</article>

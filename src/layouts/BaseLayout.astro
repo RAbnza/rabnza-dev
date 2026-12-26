@@ -37,7 +37,9 @@ const socialImage = siteOrigin
     <meta name="description" content={description} />
     <meta
       name="theme-color"
-      content={Astro.url.pathname === "/" ? "#f1ebfd" : "#f7f7fa"}
+      content={
+        /^\/(resume\/?)?$/.test(Astro.url.pathname) ? "#f1ebfd" : "#f7f7fa"
+      }
     />
     <meta
       name="robots"

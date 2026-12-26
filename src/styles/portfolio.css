@@ -128,7 +128,7 @@ h3 {
     background 300ms,
     color 300ms;
 }
-.site-header[data-home] {
+.site-header[data-wall] {
   --bar: var(--wall);
   color: var(--violet-deep);
 }
@@ -532,25 +532,6 @@ html[data-bar="night"] .site-header {
   justify-content: space-between;
   gap: 24px;
 }
-.resume-section {
-  border-top: 1px solid var(--divider-light);
-  padding-block: 40px;
-}
-.resume-section h2 {
-  font-size: 28px;
-  margin-bottom: 20px;
-}
-.resume-section p {
-  max-width: 65ch;
-  color: var(--muted-light);
-}
-.resume-project {
-  margin-block: 24px;
-}
-.resume-project h3 {
-  font-size: 20px;
-  margin-bottom: 8px;
-}
 [data-motion="reduced"] *,
 [data-motion="reduced"] {
   scroll-behavior: auto !important;
@@ -651,8 +632,7 @@ html[data-bar="night"] .site-header {
     color: black;
   }
   .section,
-  .page-heading,
-  .resume-section {
+  .page-heading {
     padding-block: 20px;
   }
   a {

@@ -10,7 +10,12 @@ const items = isHome ? navigationItems : secondaryNavigationItems;
 
 {/* On the homepage it takes the colour of the section under it (`navigation.ts`), and
      the line along it follows the scroll (`journey.ts`). */}
-<header class="site-header" data-site-header data-home={isHome || undefined}>
+<header
+  class="site-header"
+  data-site-header
+  data-home={isHome || undefined}
+  data-wall={isHome || /^\/resume\/?$/.test(pathname) || undefined}
+>
   <div class="container-main header-inner">
     <a
       class="wordmark"

@@ -1,6 +1,7 @@
 import { observeMotionPreference, shouldReduceMotion } from "./preferences";
 import { scenesQuery, setupScenes } from "./scenes";
 import { setupJourney } from "./journey";
+import { setupResume } from "./resume";
 import { setupTextReveals } from "./text";
 
 /** Progressive enhancement with pre-paint entrance preparation and static fallback. */
@@ -26,6 +27,7 @@ export function setupMotion() {
     disposeScene();
     if (disposed || shouldReduceMotion()) return;
     const journey = setupJourney();
+    const stopResume = setupResume();
     const stopScenes =
       tallQuery.matches && held
         ? setupScenes(prepare && entrance, journey.tail)
@@ -37,6 +39,7 @@ export function setupMotion() {
     held = true;
     disposeScene = () => {
       journey.stop();
+      stopResume();
       stopScenes();
     };
   };

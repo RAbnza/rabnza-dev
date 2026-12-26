@@ -3,7 +3,7 @@
 export const textTargets = {
   title: ".page-heading h1",
   support:
-    "main h3:not(.scene h3, dialog h3), #contact-title, .prose h2, .resume-section h2, .case-chapter h2",
+    "main h3:not(.scene h3, dialog h3, .sheet h3), #contact-title, .prose h2, .case-chapter h2",
   label: "main .eyebrow",
   body: ".section-intro, .project-card > p, .page-heading .lead, .prose > p, .contact-lead",
   metadata: ".tags",

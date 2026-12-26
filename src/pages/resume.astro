@@ -1,96 +1,87 @@
 ---
-import { existsSync } from "node:fs";
-import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/ui/Icon.astro";
-import { profile } from "@/data/profile";
-import { resolve } from "node:path";
-const resumePath = resolve(
-  process.cwd(),
-  "public/resume/rendel-abainza-resume.pdf",
-);
-
-const hasResume = existsSync(resumePath);
-const projects = (
-  await getCollection("projects", ({ data }) => data.featured)
-).sort((a, b) => a.data.priority - b.data.priority);
+import ResumeEntry from "@/components/ui/ResumeEntry.astro";
+import { profile, resumeFile } from "@/data/profile";
+import {
+  city,
+  experience,
+  graduated,
+  intro,
+  role,
+  skills,
+  work,
+} from "@/data/resume";
+import "@/styles/resume.css";
 ---
 
 <BaseLayout
   title="Résumé — Rendel Abainza"
-  description="Rendel Abainza: Computer Science graduate and full-stack developer. Education, selected projects, and contact information."
+  description="Rendel Abainza: Computer Science graduate and full-stack developer. Experience, projects, skills, and education."
 >
-  <main id="main-content" class="container-main">
-    <header class="page-heading">
-      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-        <a href="/">Portfolio</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Résumé</span>
-      </nav>
-      <p class="eyebrow">Background / Résumé</p>
-      <h1>
-        Rendel Abainza<span class="accent-text">.</span>
-      </h1>
-      <p class="lead">Computer Science graduate and full-stack developer.</p>
-      <div class="actions">
-        {hasResume ? (
-          <a class="button" href="/resume/rendel-abainza-resume.pdf" download>
-            Download résumé <Icon name="Download" />
-          </a>
-        ) : (
-          <a
-            class="button"
-            href={`mailto:${profile.email}?subject=Resume%20request`}
-          >
-            Request PDF résumé <Icon name="Mail" />
-          </a>
-        )}
-        <a class="text-link" href={profile.github}>
-          GitHub <Icon name="ArrowUpRight" />
+  {/* A sheet of paper. Everything on it can be read right away; only the line down its
+      margin moves (`motion/resume.ts`). */}
+  <main id="main-content" class="resume">
+    <div class="sheet">
+      <header>
+        <h1>{profile.name}</h1>
+        <a
+          class="sheet-button"
+          href={resumeFile}
+          target="_blank"
+          rel="noopener"
+        >
+          View the PDF <Icon name="ArrowUpRight" size={18} />
         </a>
-        <a class="text-link" href={profile.linkedin}>
-          LinkedIn <Icon name="ArrowUpRight" />
-        </a>
-      </div>
-    </header>
-    <section class="resume-section">
-      <h2>Profile</h2>
-      <p>
-        A developer focused on usable interfaces and dependable application
-        logic. My portfolio includes a money and life tracker for Windows and
-        Android, inventory and sales software, rental management applications,
-        and algorithm-based travel planning.
-      </p>
-    </section>
-    <section class="resume-section">
-      <h2>Education</h2>
-      <h3 style="font-size:20px">{profile.education}</h3>
-      <p>{profile.university}</p>
-      <p>Graduated {profile.academicHonors}</p>
-    </section>
-    <section class="resume-section">
-      <h2>Selected project work</h2>
-      {projects.map((project) => (
-        <article class="resume-project">
-          <h3>
-            <a class="text-link" href={`/projects/${project.id}/`}>
-              {project.data.title} <Icon name="ArrowUpRight" size={16} />
-            </a>
-          </h3>
-          <p>{project.data.summary}</p>
-          <ul class="tags">
-            {project.data.technologies.slice(0, 6).map((t) => (
-              <li>{t}</li>
-            ))}
-          </ul>
+        <p class="sheet-role">{role}</p>
+        <ul class="sheet-contact" aria-label="Contact">
+          <li>{city}</li>
+          <li>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          </li>
+          <li>
+            <a href={profile.github}>GitHub</a>
+          </li>
+          <li>
+            <a href={profile.linkedin}>LinkedIn</a>
+          </li>
+        </ul>
+        <p class="sheet-intro">{intro}</p>
+      </header>
+      <section class="sheet-part" data-part aria-labelledby="experience">
+        <h2 id="experience">Experience</h2>
+        {experience.map((entry) => (
+          <ResumeEntry entry={entry} />
+        ))}
+      </section>
+      <section class="sheet-part" data-part aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        {work.map((entry) => (
+          <ResumeEntry entry={entry} />
+        ))}
+      </section>
+      <section class="sheet-part" data-part aria-labelledby="skills">
+        <h2 id="skills">Skills</h2>
+        <dl>
+          {skills.map(({ name, list }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{list.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section class="sheet-part" data-part aria-labelledby="education">
+        <h2 id="education">Education</h2>
+        <article class="sheet-entry">
+          <div class="sheet-head">
+            <h3>{profile.education}</h3>
+            <p class="sheet-dates">{graduated}</p>
+          </div>
+          <p class="sheet-about">{profile.university}</p>
+          <p>{profile.academicHonors}</p>
         </article>
-      ))}
-    </section>
-    <section class="resume-section">
-      <h2>Contact</h2>
-      <a class="text-link" href={`mailto:${profile.email}`}>
-        {profile.email}
-      </a>
-    </section>
+      </section>
+    </div>
   </main>
 </BaseLayout>

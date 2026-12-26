@@ -497,10 +497,22 @@ html[data-scenes] .request-art {
   }
 }
 
-/* Contact: merging it is writing to me. */
+/* Contact: merging it is writing to me. It fills the screen, so the footer only
+   comes with more scrolling. */
 .contact {
+  /* Between what's in it with the form closed and open: either way it's close to
+     the middle, and opening the form doesn't move the rest. */
+  --content: 39rem;
   position: relative;
-  padding-block: clamp(56px, 8vw, 96px) clamp(72px, 9vw, 120px);
+  /* The footer lies over its last pixel. */
+  min-height: calc(100svh + 2px);
+  padding-block: max(
+      var(--header-height) + 24px,
+      (100svh + var(--header-height) - var(--content)) / 2
+    )
+    clamp(72px, 9vw, 120px);
+  /* Links land on all of it, with the header over its top. */
+  scroll-margin-top: calc(-1 * (var(--header-height) + 24px));
 }
 .contact .line {
   fill: none;
@@ -811,6 +823,9 @@ html:not([data-motion="reduced"]) {
   }
 }
 @media (min-width: 64rem) {
+  .contact {
+    --content: 33rem;
+  }
   .contact-grid {
     grid-template-columns: var(--split);
     grid-template-rows: auto 1fr;

@@ -72,9 +72,9 @@ export function setupJourney() {
         `M${enter} -1V${at - r}q0 ${r} ${r} ${r}H${x + width}`,
       );
       // The tip starts with the section, and is there by the time the button is
-      // where you'd press it.
+      // where you'd press it, or the section fills the screen.
       start = top - height;
-      const end = Math.min(maxScroll, top + at - height * 0.42);
+      const end = Math.min(maxScroll, top, top + at - height * 0.42);
       distance = Math.max(1, end - start);
     }
     update();

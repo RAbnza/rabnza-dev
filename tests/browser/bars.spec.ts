@@ -167,6 +167,45 @@ test("every page has the same footer, also without motion or scripts", async ({
   await plain.close();
 });
 
+for (const motion of ["full", "reduced"])
+  test(`Contact fills the screen, so the footer takes more scrolling: ${motion}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (motion) => localStorage.setItem("portfolio-motion-preference", motion),
+      motion,
+    );
+    for (const [width, height] of [
+      [390, 844],
+      [820, 1100],
+      [1280, 680],
+      [1700, 955],
+      [2560, 1300],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      if (motion === "full") await ready(page);
+      await menu(page).getByRole("link", { name: "Contact" }).click();
+      const places = () =>
+        page.evaluate(() => {
+          const of = (selector: string) =>
+            document.querySelector(selector)!.getBoundingClientRect();
+          return {
+            top: Math.abs(of("#contact").top),
+            footer: of("[data-site-footer]").top - innerHeight,
+            under: of("#contact-title").top - of(".site-header").bottom,
+          };
+        });
+      const size = `${width}×${height}`;
+      await expect
+        .poll(async () => (await places()).top, { message: size })
+        .toBeLessThan(2);
+      const { footer, under } = await places();
+      expect(footer, size).toBeGreaterThanOrEqual(0);
+      expect(under, size).toBeGreaterThan(0);
+    }
+  });
+
 test("motion the footer's links slide to their sections", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");

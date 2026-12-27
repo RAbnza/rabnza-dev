@@ -15,7 +15,7 @@ export interface Entry {
 export const city = "Mandaluyong City";
 export const role = "Computer Science graduate and full-stack developer";
 export const intro =
-  "I build web, desktop and mobile apps, from the screens people use to the database behind them. I graduated cum laude in Computer Science.";
+  "I build and release full-stack apps, from the screens people use to the database behind them. I graduated cum laude in Computer Science.";
 
 export const experience: Entry[] = [
   {
@@ -23,9 +23,9 @@ export const experience: Entry[] = [
     about: "RADMedics Corporation",
     dates: "August – September 2025",
     points: [
-      "Built the company's website with Laravel and Tailwind CSS, with responsive pages and reusable components.",
-      "Organized its content and navigation so services and resources are easy to find on any device.",
-      "Deployed it and made it load faster with compressed assets, lazy loading and caching.",
+      "Built the landing, updates and contact pages of a new company website with Laravel and Tailwind CSS.",
+      "Assigned and checked my fellow interns' work, taught them, and reported to the company supervisor.",
+      "Handled deployment with my supervisor's guidance, including file compression, lazy loading and caching.",
     ],
   },
 ];
@@ -33,51 +33,59 @@ export const experience: Entry[] = [
 export const work: Entry[] = [
   {
     title: "Salapiya",
-    about: "Money tracker for Windows and Android",
+    about: "Offline finance tracker for Windows and Android",
     dates: "October – December 2026",
-    tools: ["Flutter", "Dart", "SQLite", "PowerSync", "Supabase", "PostgreSQL"],
+    tools: [
+      "Flutter",
+      "Dart",
+      "React",
+      "TypeScript",
+      "PostgreSQL",
+      "Supabase",
+      "PowerSync",
+    ],
     points: [
-      "Works fully offline and keeps its data encrypted on the device.",
-      "Built both apps from one codebase, with optional sync between devices and shared groups.",
-      "Released it with its own download website, which rebuilds itself on every release.",
+      "Built and released an app for both platforms that up to 30 people use to manage their finances.",
+      "Started with a web prototype in Next.js and PostgreSQL, then rebuilt it for Windows and Android.",
+      "Works fully offline with an encrypted local database, and an expense synced twice is only recorded once.",
+      "Built shared groups that split bills to the exact centavo, where a payment only counts once it's confirmed.",
+      "Built its download website in React and TypeScript, with automated accessibility checks.",
     ],
     href: "/projects/salapiya/",
     source: "https://github.com/RAbnza/salapiya-app",
   },
   {
     title: "TindaTrack",
-    about: "Inventory and sales for small stores",
+    about: "Inventory and sales management system",
+    dates: "August – October 2026",
     tools: [
       "React",
       "TypeScript",
+      "Tailwind CSS",
       "Node.js",
       "Express",
       "PostgreSQL",
       "Prisma",
     ],
     points: [
-      "Built and deployed the whole system: products, sales, reports, audit history and access by role.",
-      "Each sale checks stock and prices on the server, then saves the sale, the stock change and the audit record together.",
-      "Stock comes from a record of every movement, so it can always be traced. Tested with Vitest and Supertest.",
+      "Built and deployed the whole system as a prototype for my family's store, with access by role, reports and audit history.",
+      "Each sale checks stock and prices on the server, then saves the sale, its items, the stock changes and the audit record together.",
+      "Stock is worked out from a record of every movement, never from a number someone can edit.",
+      "Prevented overselling with serializable transactions and automatic retries, tested by sending two sales for the last item at once.",
+      "Built the REST APIs with Express, Prisma, Zod and JWT sign-in, tested with Vitest and Supertest.",
     ],
     href: "/projects/tindatrack/",
     source: "https://github.com/RAbnza/TindaTrack",
   },
   {
-    title: "Unified Traffic Violation & Demerit System",
-    tools: ["React", "Vite", "Express", "MySQL", "Tailwind CSS"],
-    points: [
-      "Full-stack system for tickets, violations, payments, users, reports and audit records.",
-      "Built the React and Express workflows, with sign-in, permissions by role and database migrations.",
-    ],
-  },
-  {
     title: "HomeRoom",
-    about: "Team project",
+    about: "Rental management system, a team project",
+    dates: "May – June 2025",
     tools: ["Laravel", "PHP", "Blade", "Tailwind CSS", "SQLite"],
     points: [
-      "Worked on the landlord and tenant sides: rent payments, households, announcements and account history.",
-      "Built reusable dashboard components with Blade and Tailwind CSS.",
+      "Built the payments for both sides: tenants submit GCash, Maya or cash payments, and landlords review and confirm them.",
+      "Required a reference number and receipt photo for e-wallet payments, and showed tenants their landlord's QR code to pay.",
+      "Built most of the landlord and tenant dashboards, including rent due, unpaid balances and announcements.",
     ],
     href: "/projects/homeroom/",
     source: "https://github.com/COMP-016-Web-Development-Group-1/HomeRoom",
@@ -87,11 +95,14 @@ export const work: Entry[] = [
 export const skills: { name: string; list: string[] }[] = [
   {
     name: "Languages",
-    list: ["Java", "Python", "TypeScript", "JavaScript", "PHP", "Dart"],
+    list: ["TypeScript", "JavaScript", "SQL", "PHP", "Dart", "Java"],
   },
-  { name: "Apps and websites", list: ["React", "Flutter", "Tailwind CSS"] },
   {
-    name: "Servers and data",
+    name: "Frontend",
+    list: ["React", "Next.js", "Tailwind CSS", "Flutter", "Vite"],
+  },
+  {
+    name: "Backend",
     list: [
       "Node.js",
       "Express",
@@ -100,10 +111,12 @@ export const skills: { name: string; list: string[] }[] = [
       "PostgreSQL",
       "MySQL",
       "SQLite",
-      "Prisma",
     ],
   },
-  { name: "Tools", list: ["Git"] },
+  {
+    name: "Testing and tools",
+    list: ["Vitest", "React Testing Library", "Git"],
+  },
 ];
 
 export const graduated = "September 2026";

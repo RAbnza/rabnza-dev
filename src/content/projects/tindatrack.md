@@ -17,6 +17,7 @@ technologies:
     Supertest,
   ]
 role: My own project
+dates: August – October 2026
 cover:
   src: ../../assets/projects/tindatrack/dashboard.png
   alt: TindaTrack's dashboard, with today's sales, low stock, and buttons for a new sale or new stock.
@@ -63,6 +64,6 @@ publication:
   published: true
 ---
 
-I built and deployed all of it: products, sales, stock, reports, and accounts for the owner and the staff.
+I built and deployed all of it as a prototype for my family’s store: products, sales, stock, reports, and accounts for the owner and the staff.
 
 The first screen shows what was sold today and what’s running low.

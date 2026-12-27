@@ -13,6 +13,7 @@ technologies:
     GitHub Actions,
     React,
     TypeScript,
+    Next.js,
   ]
 role: My own project
 dates: October – December 2026
@@ -82,11 +83,11 @@ limits:
   - Amounts are in Philippine pesos only, and it isn’t in any app store.
   - Windows shows a warning when you install it, because the installer isn’t signed.
   - Synced data isn’t end-to-end encrypted, so whoever runs the server could read it.
-  - I’ve only tested it on my own devices and emulators.
+  - My own testing was only on my devices and emulators.
 publication:
   published: true
 ---
 
-My money was in banks, e-wallets, cards, debts and shared bills. I wanted a clear, private record of all of it, so I built one, and I use it.
+My money was in banks, e-wallets, cards, debts and shared bills. I wanted a clear, private record of all of it, so I built one. I use it myself, and up to 30 people use it to manage their finances.
 
-One codebase makes both apps. Syncing between devices and sharing groups are there if you want them. React and TypeScript are for the website people download it from.
+It started as a web prototype in Next.js and PostgreSQL, which I rebuilt for Windows and Android. One codebase makes both apps. Syncing between devices and sharing groups are there if you want them. React and TypeScript are for the website people download it from.

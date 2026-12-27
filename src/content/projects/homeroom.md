@@ -2,8 +2,9 @@
 title: HomeRoom
 summary: A shared place for landlords and tenants, with rent, households and announcements.
 priority: 3
-technologies: [Laravel, PHP, Tailwind CSS, SQLite]
+technologies: [Laravel, PHP, Blade, Tailwind CSS, SQLite]
 role: Team project
+dates: May – June 2025
 cover:
   src: ../../assets/projects/archive/homeroom.webp
   alt: HomeRoom's dashboard for landlords, with rent totals, announcements, and maintenance requests.
@@ -22,6 +23,6 @@ publication:
   published: true
 ---
 
-I worked on both sides, the landlord’s and the tenant’s: rent payments, households, announcements and account history.
+I built the payments for both sides. Tenants send what they paid through GCash, Maya or cash, and the landlord checks and confirms it. For e-wallets, tenants see their landlord’s QR code, then add the reference number and a photo of the receipt.
 
-I also built dashboard parts the team could reuse.
+I also built most of the landlord and tenant dashboards, with rent due, unpaid balances and announcements.

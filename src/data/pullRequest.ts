@@ -18,7 +18,8 @@ export const changes = [
     id: "release",
     without: "“Almost done”",
     with: "Out, and ready to download",
-    proof: "Salapiya is out for Windows and Android.",
+    proof:
+      "Salapiya is out for Windows and Android, and up to 30 people use it.",
     link: { text: "Get Salapiya", href: "https://salapiya.vercel.app/" },
   },
 ] as const;

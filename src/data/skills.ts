@@ -85,6 +85,7 @@ export const tools: Record<string, { name: string; covers: string[] }> = {
 };
 
 export const alsoUsed = [
+  "Next.js",
   "Vite",
   "Supertest",
   "React Testing Library",
@@ -136,8 +137,8 @@ export const commits: Commit[] = [
   travelwise("feat", `search places with ${boyerMoore}`),
   travelwise("feat", "fit a budget with branch and bound"),
   homeroom("chore", "learn Laravel along the way", "laravel"),
-  homeroom("feat", "keep track of payments", "sqlite"),
-  homeroom("feat", "build parts of the dashboards", "tailwind"),
+  homeroom("feat", "send and confirm payments", "sqlite"),
+  homeroom("feat", "build most of the dashboards", "tailwind"),
   tindatrack("feat", "build the screens", "react", "typescript", "tailwind"),
   tindatrack("feat", "add the server", "node"),
   tindatrack("feat", "save every stock change", "postgresql", "prisma"),
@@ -169,7 +170,7 @@ export const others: {
   },
   {
     name: "radmedics",
-    about: "The company website I built during my internship.",
+    about: "The company website I worked on during my internship.",
     tools: ["laravel", "tailwind"],
     project: projects.radmedics,
   },
